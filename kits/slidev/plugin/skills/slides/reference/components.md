@@ -389,6 +389,18 @@ All take `width` and `height`; a modeler without a file path starts blank. Put t
 </DiagramFrame>
 ```
 
+To build a Wardley Map up while you talk, use `<WardleyMapExplore>` (needs `slidev-addon-diagram-js` >= 2.16.0): it starts with one component (`start`, by name) and every slide click reveals one more step of the value chain. A step is `{ from, reveal, chain? }`, with `reveal` `'dependencies'` (what `from` needs) or `'dependents'` (what needs it) and `chain: true` for the whole chain instead of one level, or `'all'` for the whole map. What a step adds is outlined; a click back shows the shorter walk. It takes `wardleyMapFilePath`, `width` and `height` (default `400px`) like `<WardleyMap>`.
+
+```md
+<DiagramFrame padding="compact" class="mb-4">
+<WardleyMapExplore wardleyMapFilePath="/resources/04-diagrams/recruitment.owm" height="17rem" start="Hiring Decision" :steps="[
+  { from: 'Hiring Decision', reveal: 'dependencies' },
+  { from: 'Screening', reveal: 'dependencies', chain: true },
+  'all',
+]"></WardleyMapExplore>
+</DiagramFrame>
+```
+
 Demo: the Team Topologies, Wardley Map and Event Storming slides in `deck/chapter/04-diagrams/04-diagrams.md`.
 
 All of these components, and the BPMN / DMN ones, can also be a tab of the `window` layout, next to other diagrams or the code behind them, each with its own caption (see `reference/archetypes.md`, `window`). Demo: "Process, rule and code in one window" in the same chapter.
