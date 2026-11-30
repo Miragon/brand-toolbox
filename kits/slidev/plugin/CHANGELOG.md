@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.6.0...miragon-slidev-plugin-v2.7.0) (2026-11-30)
+
+
+### Features
+
+* **miragon-slidev:** document WardleyMapExplore and bump the deck to slidev-addon-diagram-js 2.16.0 ([#334](https://github.com/Miragon/brand-toolbox/issues/334)) ([4255ff2](https://github.com/Miragon/brand-toolbox/commit/4255ff237ebdf5142c42b134ad0cbe073555ebff))
+
 ## [2.6.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.5.1...miragon-slidev-plugin-v2.6.0) (2026-11-27)
 
 
