@@ -27,16 +27,16 @@
     }
   },
   "dependencies": {
-    "@iconify-json/lucide": "1.2.157"
+    "@iconify-json/lucide": "1.2.160"
   },
   "devDependencies": {
-    "@slidev/types": "53.1.0",
-    "@paper-design/shaders": "0.0.82"
+    "@paper-design/shaders": "0.0.82",
+    "@slidev/types": "53.2.0"
   },
   "peerDependencies": {
     "@paper-design/shaders": ">=0.0.82 <0.1.0",
     "mermaid": ">=11.0.0",
-    "vue": "^3.5.0"
+    "vue": "3.5.46"
   },
   "files": [
     "layouts",
