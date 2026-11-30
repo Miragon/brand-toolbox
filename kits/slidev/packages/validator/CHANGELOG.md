@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.1](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.9.0...slidev-validator-v0.9.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 6 updates ([#331](https://github.com/Miragon/brand-toolbox/issues/331)) ([64829b1](https://github.com/Miragon/brand-toolbox/commit/64829b18108f7dbd0d394772fb69d70b7250da63))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <3 to >=2.6.1
+
 ## [0.9.0](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.8.4...slidev-validator-v0.9.0) (2026-11-23)
 
 
