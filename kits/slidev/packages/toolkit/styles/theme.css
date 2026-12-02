@@ -111,6 +111,7 @@ html.dark .mg-fixed-stage {
   --miragon-text-muted: color-mix(in srgb, var(--miragon-black) 72%, var(--miragon-white));     /* ~6.7:1 / 6.3:1 */
   --miragon-accent: var(--miragon-blue);
   --miragon-accent-text: var(--miragon-blue-link);
+  --miragon-on-accent: var(--miragon-white);
   --miragon-accent-blue: var(--miragon-blue);
   --miragon-code-text: var(--miragon-blue-link);
   --miragon-border: var(--miragon-line);
@@ -163,6 +164,7 @@ html.dark {
   --miragon-text-muted: color-mix(in srgb, var(--miragon-white) 70%, var(--miragon-black));
   --miragon-accent: var(--miragon-green);
   --miragon-accent-text: var(--miragon-green);
+  --miragon-on-accent: var(--miragon-black);
   --miragon-accent-blue: var(--miragon-white);
   --miragon-code-text: var(--miragon-white);
   /* On dark, accents alternate green and white (corporate-design §5). */

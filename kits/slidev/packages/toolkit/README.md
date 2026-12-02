@@ -49,7 +49,7 @@ Set `layout:` per slide to one of the 17 archetypes:
 | `mermaid` | A Mermaid fence framed as the slide's focal point | 1 diagram, short caption |
 | `excalidraw` | An `.excalidraw.svg` framed as the slide's focal point | 1 diagram, short caption |
 | `window` | One framed window as the slide's focal point; code fences and diagrams become tabs, each with its own caption | 2–4 tabs, ≤ 18 lines each |
-| `showcase` | Interactive feature explorer: clickable cards + detail panel | 3–4 items |
+| `showcase` | Interactive feature explorer: numbered tab bar + detail panel | 3–4 items |
 | `closing` | Animated closing slide | 1 CTA |
 
 The built-in `default` layout is the one sanctioned non-archetype, for a full-bleed component slide such as the `Agenda`.
