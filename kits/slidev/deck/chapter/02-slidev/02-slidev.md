@@ -255,10 +255,10 @@ items:
 
 ::caption::
 
-*Click a card, or just advance the slide.*
+*Click a tab, or just advance the slide.*
 
 <!--
-showcase: clickable cards, detail panel cross-fades.
+showcase: a numbered tab bar, the detail panel cross-fades.
   item.body is a string (one paragraph) OR a YAML list of strings (bullet list,
   as on card 01 here). Bodies support inline Markdown: `code`, [links](url),
   **bold**, *italic* (see card 01's bold and card 04's link).
@@ -299,7 +299,7 @@ items:
 ---
 
 <!--
-showcase with OPTIONAL cards: left (default top): the cards stack in a column
+showcase with OPTIONAL cards: left (default top): the tabs stack in a column
   on the left, the detail panel takes the full height on the right.
   An item.image sits below its text at the full panel width (card 02),
   so reach for this variant when a screenshot or diagram needs room.

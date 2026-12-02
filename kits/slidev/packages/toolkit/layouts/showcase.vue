@@ -2,16 +2,17 @@
 /**
  * showcase — interactive feature explorer (STATIC world, no shader).
  *
- * A row of cards, one active at a time; the detail panel below cross-fades to
- * the active item. The active card is Slidev's per-slide click counter, so a
- * card click and advancing the slide (arrow keys / space) are the same action.
+ * A numbered pill bar of tabs, one active at a time; the detail panel below
+ * cross-fades to the active item. The active tab is Slidev's per-slide click
+ * counter, so a tab click and advancing the slide (arrow keys / space) are the
+ * same action.
  *
  * Frontmatter props:
  *   title    — slide title (h2-level)
  *   eyebrow  — uppercase kicker
  *   accent   — "blue" | "green" | "mixed" (default mixed)
  *   items    — array of `{ label, body, icon?, image?, imageAlt? }` objects
- *              (recommended: 3–4 cards).
+ *              (recommended: 3–4 tabs).
  *              `body` is a string (one paragraph) or a string array (bullet list).
  *              A newline in a string `body` starts a new line.
  *              `image` is an optional served path (e.g.
@@ -19,22 +20,24 @@
  *              `body`, sized from the panel height. `imageAlt` is its alt text
  *              (default "").
  *              `icon` is an optional Iconify class (e.g. "i-lucide-cpu") that
- *              replaces the card's numbered index; write it literally so UnoCSS
+ *              replaces the tab's number; write it literally so UnoCSS
  *              picks it up. It takes the accent colour, like the index.
- *   gap      — CSS length for the space between the cards and the detail
- *              panel. Default "1rem" (matches the gap between cards).
- *   cards    — "top" | "left" (default top). "top" is a card row above a wide
- *              detail panel. "left" stacks the cards in a column and gives the
- *              detail panel the full height beside them, with an item's
+ *   gap      — CSS length for the space between the tabs and the detail
+ *              panel. Default "1rem".
+ *   cards    — "top" | "left" (default top). "top" is a tab bar above a wide
+ *              detail panel. "left" stacks the tabs in a rail as wide as the
+ *              longest label and gives the detail panel the full height beside
+ *              them, with an item's
  *              `image` below its text instead of next to it, both centred in the
  *              panel: the variant for
  *              items whose image needs room.
  * Slots:
- *   ::caption:: — optional caption below the cards and the detail panel
+ *   ::caption:: — optional caption below the detail panel
  */
-import { computed, onUnmounted, watch } from 'vue'
-import { useNav, useSlideContext } from '@slidev/client'
+import { computed } from 'vue'
 import { inlineMarkdown } from '../utils/inlineMarkdown'
+import { useClickSelection } from '../utils/useClickSelection'
+import SegmentedTabs from '../utils/SegmentedTabs.vue'
 
 interface Item {
   label: string
@@ -63,17 +66,10 @@ const gradientVar = computed(() => `var(--miragon-gradient-${props.accent})`)
 // bleibt dort Flächen- und Grafikakzent, getragen vom Gradient-Token.
 const accentVar = 'var(--miragon-accent)'
 
-const { $clicks, $clicksContext } = useSlideContext()
-const { currentPage, go } = useNav()
-
-// Register `items.length - 1` click steps so the slide only advances past the
-// last card, without the author declaring `clicks:` in frontmatter.
-const steps = computed(() => Math.max(0, props.items.length - 1))
-const CLICK_KEY = Symbol('showcase')
-watch(steps, (max) => $clicksContext.register(CLICK_KEY, { delta: 0, max }), { immediate: true })
-onUnmounted(() => $clicksContext.unregister(CLICK_KEY))
-
-const selected = computed(() => Math.min(Math.max($clicks.value, 0), steps.value))
+// The active item is the slide's click step: tab click and arrow key alike.
+const lastStep = computed(() => props.items.length - 1)
+const { step: selected, goToStep } = useClickSelection(lastStep, 'showcase')
+const tabs = computed(() => props.items.map((item) => ({ label: toText(item.label), icon: item.icon })))
 const activeItem = computed(() => props.items[selected.value])
 
 // Base-Pfad respektieren (GitHub Pages baut unter /<repo>/). Runtime-Strings
@@ -105,13 +101,6 @@ function inline(value: unknown): string {
   return inlineMarkdown(toText(value).trimEnd()).replace(/\n/g, '<br>')
 }
 
-// Route the card click through Slidev's own nav so mouse and keyboard share one
-// state. Blur afterwards: a focused card button swallows the arrow keys, which
-// would otherwise stop slide navigation until the user clicked away.
-function select(i: number, e: MouseEvent) {
-  go(currentPage.value, i)
-  ;(e.currentTarget as HTMLElement | null)?.blur()
-}
 </script>
 
 <template>
@@ -124,20 +113,14 @@ function select(i: number, e: MouseEvent) {
       </header>
 
       <div class="showcase-body" :class="`cards-${cards}`">
-        <div class="showcase-grid" :class="`cols-${items.length}`">
-          <button
-            v-for="(item, i) in items"
-            :key="i"
-            type="button"
-            class="showcase-card"
-            :class="{ 'is-active': i === selected }"
-            @click="select(i, $event)"
-          >
-            <span v-if="item.icon" class="card-icon" :class="item.icon" aria-hidden="true"></span>
-            <span v-else class="card-index">{{ String(i + 1).padStart(2, '0') }}</span>
-            <span class="card-label">{{ toText(item.label) }}</span>
-          </button>
-        </div>
+        <SegmentedTabs
+          class="showcase-tabs"
+          :tabs="tabs"
+          :selected="selected"
+          :orientation="cards === 'left' ? 'vertical' : 'horizontal'"
+          :aria-label="title"
+          @select="goToStep"
+        />
 
         <div class="showcase-detail">
           <transition name="fade-detail" mode="out-in">
@@ -219,75 +202,8 @@ function select(i: number, e: MouseEvent) {
   gap: var(--sc-gap);
 }
 
-.showcase-grid {
+.showcase-tabs {
   flex: 0 0 auto;
-  display: grid;
-  gap: 1rem;
-}
-.showcase-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-.showcase-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-.showcase-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-
-.showcase-card {
-  position: relative;
-  text-align: left;
-  cursor: pointer;
-  background: var(--miragon-surface);
-  border: 1px solid var(--miragon-line);
-  border-radius: 1rem;
-  padding: 1.1rem 1.2rem 1.2rem;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--miragon-shadow) 8%, transparent);
-  font: inherit;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  transition:
-    transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.showcase-card:focus-visible {
-  outline: 2px solid var(--sc-accent);
-  outline-offset: 3px;
-}
-.showcase-card:hover {
-  transform: translateY(-2px);
-}
-
-.card-index {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--miragon-text-muted);
-  transition: color 320ms ease;
-}
-
-.card-icon {
-  font-size: 1.6rem;
-  color: var(--miragon-text-muted);
-  transition: color 320ms ease;
-}
-.card-label {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--miragon-text-primary);
-  letter-spacing: -0.005em;
-}
-
-.showcase-card.is-active {
-  transform: translateY(-4px) scale(1.02);
-  border-color: var(--sc-accent);
-  box-shadow: 0 16px 36px color-mix(in srgb, var(--miragon-shadow) 18%, transparent);
-}
-.showcase-card.is-active .card-index,
-.showcase-card.is-active .card-icon {
-  color: var(--sc-accent);
-}
-.showcase-card:not(.is-active) {
-  opacity: 0.55;
 }
 
 .showcase-detail {
@@ -388,16 +304,14 @@ function select(i: number, e: MouseEvent) {
 .showcase-body.cards-left {
   flex-direction: row;
 }
-.cards-left .showcase-grid {
-  flex: 0 0 25%;
-  grid-template-columns: 1fr;
-  grid-auto-rows: minmax(0, 1fr);
+/* The rail is as wide as its longest label, within bounds, and as tall as the
+   detail panel. */
+.cards-left .showcase-tabs {
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 9rem;
+  max-width: 30%;
   min-height: 0;
-}
-.cards-left .showcase-card {
-  justify-content: center;
-  min-height: 0;
-  padding-block: 0.3rem 0.4rem;
 }
 .cards-left .showcase-detail {
   flex: 1 1 0;
@@ -421,13 +335,6 @@ function select(i: number, e: MouseEvent) {
   max-width: none;
   margin-right: 0;
 }
-/* In der schmalen Spalte würde die angehobene, skalierte Karte in Panel und
-   Nachbarkarte ragen: Rahmen und Schatten tragen den Zustand allein. */
-.cards-left .showcase-card:hover,
-.cards-left .showcase-card.is-active {
-  transform: none;
-}
-
 /* Cross-fade for the detail panel content when the user picks another card. */
 .fade-detail-enter-active,
 .fade-detail-leave-active {
@@ -465,18 +372,7 @@ function select(i: number, e: MouseEvent) {
 }
 
 /* ---- Bewegung (CI-Regel C3) --------------------------------------------- */
-/* prefers-reduced-motion: Karten heben und schieben sich nicht mehr; Rahmen,
-   Schatten, Farbe und Opazität tragen den Zustand weiterhin vollständig. */
 @media (prefers-reduced-motion: reduce) {
-  .showcase-card {
-    transition:
-      box-shadow 320ms ease,
-      border-color 320ms ease,
-      opacity 320ms ease;
-  }
-  .showcase-card:hover { transform: none; }
-  /* Aktive Karte bleibt durch Rahmenfarbe und Schatten erkennbar. */
-  .showcase-card.is-active { transform: none; }
   /* Detailwechsel: reine Überblendung statt Hochschieben. */
   .fade-detail-enter-active,
   .fade-detail-leave-active { transition: opacity 220ms ease; }

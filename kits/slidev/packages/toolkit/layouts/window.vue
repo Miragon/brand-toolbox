@@ -29,9 +29,9 @@
  *   ::caption:: — optional caption below the window for every tab without a
  *                 `caption` of its own
  */
-import { Fragment, cloneVNode, computed, onUnmounted, useSlots, watch, type VNode } from 'vue'
-import { useNav, useSlideContext } from '@slidev/client'
+import { Fragment, cloneVNode, computed, useSlots, type VNode } from 'vue'
 import { inlineMarkdown } from '../utils/inlineMarkdown'
+import { useClickSelection } from '../utils/useClickSelection'
 
 interface Tab {
   label?: string
@@ -110,17 +110,9 @@ function labelFor(i: number) {
   return props.tabs[i]?.label ?? (hasTabBar.value ? String(i + 1) : undefined)
 }
 
-const { $clicks, $clicksContext } = useSlideContext()
-const { currentPage, go } = useNav()
-
-// Register `panes.length - 1` click steps so the slide only advances past the
-// last tab, without the author declaring `clicks:` in frontmatter.
-const steps = computed(() => Math.max(0, panes.value.length - 1))
-const CLICK_KEY = Symbol('window')
-watch(steps, (max) => $clicksContext.register(CLICK_KEY, { delta: 0, max }), { immediate: true })
-onUnmounted(() => $clicksContext.unregister(CLICK_KEY))
-
-const selected = computed(() => Math.min(Math.max($clicks.value, 0), steps.value))
+// The active tab is the slide's click step: tab click and arrow key alike.
+const lastStep = computed(() => panes.value.length - 1)
+const { step: selected, goToStep: select } = useClickSelection(lastStep, 'window')
 const activeLang = computed(() => props.tabs[selected.value]?.lang)
 
 // Every caption sits in one grid cell, so the area keeps the height of the
@@ -131,12 +123,6 @@ const captions = computed(() =>
 const hasCaptionArea = computed(() => !!slots.caption || captions.value.some(Boolean))
 const showsSharedCaption = computed(() => !captions.value[selected.value])
 
-// Route the tab click through Slidev's own nav so mouse and keyboard share one
-// state. Blur afterwards: a focused tab swallows the arrow keys.
-function select(i: number, e: MouseEvent) {
-  go(currentPage.value, i)
-  ;(e.currentTarget as HTMLElement | null)?.blur()
-}
 </script>
 
 <template>
