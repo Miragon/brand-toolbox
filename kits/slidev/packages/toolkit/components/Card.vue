@@ -26,24 +26,36 @@ const toneClass = computed(() => {
 </script>
 
 <template>
-  <div class="mg-card" :class="[`mg-card--${props.padding}`, `mg-card--align-${props.align}`, toneClass]">
-    <img v-if="image" class="mg-card__image" :src="image" :alt="imageAlt" />
-    <span v-else-if="icon" class="mg-card__icon" :class="icon" aria-hidden="true"></span>
-    <h3 v-if="title" class="mg-card__title">{{ title }}</h3>
-    <div class="mg-card__body"><slot /></div>
+  <div class="mg-card" :class="[`mg-card--${props.padding}`, `mg-card--align-${props.align}`, toneClass, { 'mg-card--media': $slots.media }]">
+    <div class="mg-card__frame">
+      <div v-if="$slots.media" class="mg-card__stage"><slot name="media" /></div>
+      <div class="mg-card__content">
+        <img v-if="image" class="mg-card__image" :src="image" :alt="imageAlt" />
+        <span v-else-if="icon" class="mg-card__icon" :class="icon" aria-hidden="true"></span>
+        <div v-if="$slots.eyebrow" class="mg-card__eyebrow"><slot name="eyebrow" /></div>
+        <h3 v-if="title" class="mg-card__title">{{ title }}</h3>
+        <div class="mg-card__body"><slot /></div>
+        <div v-if="$slots.footer" class="mg-card__footer"><slot name="footer" /></div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .mg-card {
+  padding: var(--mg-card-pad);
   border-radius: 0.75rem;
   border: 1px solid var(--miragon-line);
   background: var(--miragon-surface);
   box-shadow: 0 8px 20px color-mix(in srgb, var(--miragon-shadow) 8%, transparent);
 }
-.mg-card--compact { padding: 1rem; display: flex; flex-direction: column; }
-.mg-card--standard { padding: 1.25rem; }
-.mg-card--generous { padding: 1.5rem; }
+.mg-card--compact { --mg-card-pad: 1rem; display: flex; flex-direction: column; }
+.mg-card--standard { --mg-card-pad: 1.25rem; }
+.mg-card--generous { --mg-card-pad: 1.5rem; }
+/* The wrappers only exist to lay out a card with a `#media` stage; on every
+   other card they generate no box, so its children sit in the card as before. */
+.mg-card__frame,
+.mg-card__content { display: contents; }
 .mg-card--align-center { text-align: center; }
 .mg-card--align-right { text-align: right; }
 .mg-card--align-center .mg-card__icon { margin-left: auto; margin-right: auto; }
@@ -88,6 +100,13 @@ const toneClass = computed(() => {
   margin-bottom: 0.6rem;
   border-radius: 50%;
   object-fit: cover;
+}
+.mg-card__eyebrow { margin-bottom: 0.5rem; }
+.mg-card__footer {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--miragon-text-muted);
 }
 .mg-card__title {
   margin: 0;
@@ -163,4 +182,66 @@ const toneClass = computed(() => {
 }
 .mg-card--compact .mg-card__body { flex: 1 1 auto; display: flex; flex-direction: column; }
 .mg-card--compact .mg-card__body :deep(.mg-figure) { margin-top: auto; }
+
+/* A card with a `#media` stage: the stage runs edge to edge, the text keeps the
+   card's padding.
+   The card is its own size container, so a single card in a wide column lies
+   sideways while the same card in a row of three stands upright. */
+.mg-card--media {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: inline-size;
+}
+/* Alone on a slide, the card takes the height of the body, so its picture is
+   the slide's focal point instead of half a slide of empty ground. The 0.5rem
+   it leaves keeps it clear of the page display's safe area. */
+.mg-card--media:only-child { height: calc(100% - 0.5rem); }
+.mg-card--media .mg-card__frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+.mg-card--media .mg-card__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: var(--mg-card-pad);
+}
+/* The references of a row of cards line up along the bottom edge. */
+.mg-card--media .mg-card__footer { margin-top: auto; padding-top: 0.75rem; }
+.mg-card__stage {
+  /* The inset a picture keeps from the stage's edges; shrinks and grows with
+     the card's width below. */
+  --mg-stage-pad: 0.75rem;
+  position: relative;
+  flex: 0 0 auto;
+  height: 8rem;
+  overflow: hidden;
+  background: var(--miragon-ground);
+  border-bottom: 1px solid var(--miragon-line);
+}
+@container (min-width: 36rem) {
+  .mg-card--media .mg-card__frame { flex-direction: row; }
+  .mg-card__stage {
+    --mg-stage-pad: 1.5rem;
+    flex-basis: 36%;
+    height: auto;
+    min-height: 14rem;
+    border-bottom: none;
+    border-right: 1px solid var(--miragon-line);
+  }
+  .mg-card--media .mg-card__content { justify-content: center; padding: 1.5rem 2rem; }
+  .mg-card--media .mg-card__footer { margin-top: 0; }
+}
+/* Four in a row: a shorter stage and denser text, so the row fits the canvas. */
+@container (max-width: 15rem) {
+  .mg-card__stage { --mg-stage-pad: 0.5rem; height: 6rem; }
+  .mg-card--media .mg-card__content { padding: 1rem; }
+  .mg-card--media .mg-card__eyebrow { margin-bottom: 0.4rem; }
+  .mg-card--media .mg-card__title { font-size: 0.95rem; }
+  .mg-card--media .mg-card__body { margin-top: 0.3rem; font-size: 0.8rem; line-height: 1.45; }
+  .mg-card--media .mg-card__footer { padding-top: 0.5rem; }
+}
 </style>

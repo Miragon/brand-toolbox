@@ -59,7 +59,7 @@ accent: blue
 ---
 id: s-474aa93d
 layout: content
-title: Twelve components keep markdown clean
+title: Thirteen components keep markdown clean
 eyebrow: 03 - The Miragon theme
 accent: blue
 ---
@@ -71,7 +71,7 @@ accent: blue
 
 <v-clicks>
 
-- **Card / CardGrid**: white cards in a row, accent on the title only
+- **Card / CardGrid / MediaCard**: white cards in a row, and cards with a picture of their own
 - **StepList / Step**: a labelled, ordered sequence
 - **Figure / DiagramFrame**: a captioned visual, and the white card around it
 - **SplitView / CodeBlock / Chip**: a visual beside its text, a labelled code window, an answer pill
@@ -146,7 +146,7 @@ accent: blue
   LIMIT: colour never carries the state alone. Name it with a word in the
   body or with an icon that says the same thing.
   HOW TO USE: leave `status` off for every ordinary card; blue is the default.
-  Transition: "And when the content is a table?"
+  Transition: "A card can carry media too."
 -->
 
 <CardGrid cols="3">
@@ -158,6 +158,58 @@ accent: blue
 <Card title="Raw HTML and hex" status="danger" icon="i-lucide-circle-x">Avoid. The slide drifts off brand and verify fails it.</Card>
 
 </CardGrid>
+
+---
+id: s-1bd605ec
+layout: content
+title: A card can carry media
+eyebrow: 03 - The Miragon theme
+accent: blue
+---
+
+<!--
+  MediaCard: a Card with a picture of its own, here as further reading.
+  REQUIRED: `title`.
+  OPTIONAL: `image` (a screenshot, a cover or a photo in the chapter's
+  resources/) with `image-alt` and `image-fit` (`contain` shows it whole,
+  `crop` keeps the top of a page), `tag` + `tag-icon` (the small chip above
+  the title), `subtitle` (author and year, team, role; only what the title
+  and the link do not already say), `href` (a link at the bottom, shortened
+  with `link-label`), `footnote` (e.g. an ISBN), `accent` like any Card. The
+  slot is the body: one or two sentences.
+  LIMIT: two to four cards in a CardGrid with `cols` set to the count; a
+  single card lies sideways (next slide).
+  HOW TO USE: further reading goes at the end of the chapter it deepens; say
+  why it is worth the time, and keep the shown link short enough to type from
+  the projector.
+  Transition: "And one card on its own fills the slide."
+-->
+
+<CardGrid cols="2">
+
+<MediaCard title="Why Slidev" image="/resources/03-theme/why-slidev.jpg" image-fit="crop" tag="Article" tag-icon="i-lucide-file-text" href="https://sli.dev/guide/why" accent="blue">The case for slides as Markdown, and what the web gives a deck for free.</MediaCard>
+
+<MediaCard title="Mermaid flowcharts" image="/resources/03-theme/mermaid-flowchart.jpg" image-fit="crop" tag="Docs" tag-icon="i-lucide-library-big" href="https://mermaid.js.org/syntax/flowchart.html" link-label="mermaid.js.org" accent="blue-mid">Every node shape and arrow a text-generated flow can draw.</MediaCard>
+
+</CardGrid>
+
+---
+id: s-075734dd
+layout: content
+title: Media can fill the slide
+eyebrow: 03 - The Miragon theme
+accent: blue
+---
+
+<!--
+  A single MediaCard: alone in the slide body it lies sideways, the picture on
+  the left, and takes the body's full height, so the picture is the focal point.
+  HOW TO USE: write the card on its own, without a CardGrid. A lead sentence
+  above it is fine, but then the card keeps its own height.
+  Transition: "And when the content is a table?"
+-->
+
+<MediaCard title="Lucide icons" image="/resources/03-theme/lucide-icons.jpg" image-fit="crop" tag="Docs" tag-icon="i-lucide-library-big" href="https://lucide.dev/icons/">The deck's one icon set: search a glyph, then use its name as the icon class.</MediaCard>
 
 ---
 id: s-89805ad0
