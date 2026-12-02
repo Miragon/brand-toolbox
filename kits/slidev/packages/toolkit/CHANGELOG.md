@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.0](https://github.com/Miragon/brand-toolbox/compare/v2.7.0...v2.8.0) (2026-12-02)
+
+
+### Features
+
+* **slidev-toolkit:** replace the showcase card row with a numbered tab bar ([#341](https://github.com/Miragon/brand-toolbox/issues/341)) ([a8b7a43](https://github.com/Miragon/brand-toolbox/commit/a8b7a43c6428fd674f5463f112331119b9904f2b))
+
 ## [2.7.0](https://github.com/Miragon/brand-toolbox/compare/v2.6.1...v2.7.0) (2026-12-02)
 
 
