@@ -12,7 +12,7 @@ How to build the Miragon-branded Slidev deck in this repo: where things live, wh
 1. **Rendering truth (code), what actually ships:**
    - `packages/toolkit/styles/theme.css`: the brand colour tokens as CSS variables, mirrored from the brand's `tokens.json`.
    - `packages/toolkit/layouts/*.vue`: the layout archetypes (`layout:` in frontmatter).
-   - `packages/toolkit/components/*.vue`: the reusable building blocks (`<Card>`, `<CardGrid>`, `<StepList>`, `<Figure>`, `<DiagramFrame>`, `<SplitView>`, `<CodeBlock>`, `<Chip>`, `<QuizTime>`, `<Agenda>`, `<BrandMeshBackground>`).
+   - `packages/toolkit/components/*.vue`: the reusable building blocks (`<Card>`, `<CardGrid>`, `<MediaCard>`, `<StepList>`, `<Figure>`, `<DiagramFrame>`, `<SplitView>`, `<CodeBlock>`, `<Chip>`, `<QuizTime>`, `<Agenda>`, `<BrandMeshBackground>`).
 2. **System truth (this skill)**: how to compose the deck from that code and the editorial rules code can't enforce.
 
 **Colours are not owned here.** The source of truth is `tokens.json` in the `miragon-brand` plugin's `corporate-design` skill (`skills/corporate-design/assets/tokens.json`); `theme.css` only mirrors it. That plugin is Miragon-internal; where it is not installed, `theme.css` and the palette below are the reference. So if a value disagrees, **`tokens.json` wins for colours** and a differing `theme.css` is the bug; the layout/component `.vue` wins for its prop signature; and this skill wins for editorial/composition rules.
@@ -31,9 +31,9 @@ A **single deck**. The design system is the **`@miragon/slidev-toolkit`** packag
 packages/toolkit/          the design system (fixed, brand-controlled)
   styles/theme.css         colour tokens
   layouts/*.vue            the 17 archetypes
-  components/*.vue         Card, CardGrid, StepList, Step, Figure, DiagramFrame,
-                           SplitView, CodeBlock, Chip, QuizTime, Agenda,
-                           BrandMeshBackground
+  components/*.vue         Card, CardGrid, MediaCard, StepList, Step, Figure,
+                           DiagramFrame, SplitView, CodeBlock, Chip, QuizTime,
+                           Agenda, BrandMeshBackground
   assets/                  official logo vectors + Geist fonts, bundled with the theme
 deck/
   slides.md                entry: headmatter + cover + src imports + closing
@@ -113,6 +113,8 @@ Each chapter file **begins with a `section` archetype slide** (the chapter divid
 | Code as the focal point, one or several files | `window` (fences in the body, one window, tabs with a caption each) |
 | Click-through feature explorer / mini-quiz | `showcase` |
 | Run a live quiz (Kahoot, Mentimeter, any tool with a link) | `content` with `<QuizTime>` |
+| Cards that each carry a picture (a screenshot, a cover, a photo) | `content` with one `<MediaCard>`, or two to four in a `<CardGrid>` |
+| Point to further reading (a book, an article, a docs page) | `content` with `<MediaCard>`s, see "Further reading" below |
 | Close the deck | `closing` (animated) |
 | One memorable number / stat | `hero` with the number as the bold word |
 
@@ -157,6 +159,28 @@ Boot the module and confirm `newsletter.bpmn` **auto-deploys**.
 
 </Card>
 ```
+
+### `MediaCard`: a card with a picture of its own
+
+When each card needs a picture that carries content (a page screenshot, a book cover, a product shot, a team photo), use `MediaCard` instead of a `Card` with an icon. The picture sits on a stage of its own at the top of the card; a single card on a slide lies sideways with the stage on the left and fills the slide's height. Around the text it can carry a small `tag` chip above the title, a muted `subtitle`, and a `href` link or a `footnote` at the bottom. One on its own, or two to four in a `CardGrid` with `cols` set to the count. Put the pictures in the chapter's `resources/`, and give every one a descriptive `image-alt` unless the title next to it already says what it shows.
+
+```md
+<CardGrid cols="2">
+
+<MediaCard title="Order service" image="/resources/03-arch/order-ui.jpg" image-alt="The order list of the shop" image-fit="crop" tag="Service" tag-icon="i-lucide-box" subtitle="Team Checkout" accent="blue">Owns orders from the basket to the invoice.</MediaCard>
+
+<MediaCard title="Payment service" image="/resources/03-arch/payment-ui.jpg" image-alt="The payment screen of the shop" image-fit="crop" tag="Service" tag-icon="i-lucide-box" subtitle="Team Payments" accent="blue-mid">Charges, refunds and the bank connection.</MediaCard>
+
+</CardGrid>
+```
+
+**Further reading.** When a chapter ends with "read this to go deeper", give each book, article or docs page a `MediaCard`, never a plain `Card` with a Markdown link: the `tag` names the kind (`Book`, `Article`, `Docs`, `Video`, in the deck's language, with a matching Lucide icon), the `image` is the cover (`image-fit="contain"`) or a screenshot of the page (`image-fit="crop"`), the `subtitle` names the author and year (leave it off when it would only repeat the link's domain), the body says **why** it is worth the time, and the bottom says how to get there (`footnote="ISBN …"` for a book, `href` with a short `link-label` for the web). Set the slide's `eyebrow` to "Further reading". Five or more go in the handout, not on a slide.
+
+```md
+<MediaCard title="Practical Process Automation" image="/resources/05-saga/ppa-cover.jpg" image-fit="contain" tag="Book" tag-icon="i-lucide-book" subtitle="Bernd Rücker · O'Reilly, 2021" footnote="ISBN 978-1492061458">How a workflow engine keeps long-running business transactions consistent.</MediaCard>
+```
+
+Full props: [`reference/components.md`](reference/components.md), "MediaCard".
 
 ### `StepList` / `Step`: compact labelled list beside a diagram
 

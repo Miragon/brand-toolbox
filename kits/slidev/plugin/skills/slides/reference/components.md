@@ -43,6 +43,9 @@ The canonical card (surface background: white in light mode, the dark surface in
 | `imageAlt` (str) | descriptive text | `''` | alt text for `image`; describe who or what it shows |
 | `align` | `left` · `center` · `right` | `left` | horizontal alignment of icon, title, and body |
 | **slot** | free markdown | none | body text (wrap in blank lines if it contains inline Markdown, see "Markdown inside a component body") |
+| **`#eyebrow` slot** | a component, e.g. `<Chip size="small">` | none | sits above the title |
+| **`#footer` slot** | a short line | none | sits under the body in small muted text; on a card with a `#media` stage it is pinned to the bottom edge, so the footers of a row line up |
+| **`#media` slot** | a picture | none | the stage `MediaCard` fills; reach for `MediaCard` instead of filling it by hand |
 
 Accent by card count, alternating the two stops left → right: **2** → blue, blue-mid · **3** → blue, blue-mid, blue · **4** → blue, blue-mid, blue, blue-mid · **6** → the same alternation continued.
 
@@ -83,6 +86,44 @@ The service routes each request to a pod.
 ```md
 <Card title="DaemonSet" accent="blue-mid" icon="i-lucide-container">Exactly one pod per node.</Card>
 <Card title="Centered" accent="blue" align="center">Icon, title, and body all centered.</Card>
+```
+
+## MediaCard
+
+A `Card` with a picture of its own: a page screenshot, a book cover, a product shot, a team photo. The picture sits on a stage that runs to the card's edges and takes the slide's ground colour; the text keeps the card's padding. The card picks its orientation from its own width: in a row of two to four it stands upright with the stage on top, alone on a `content` slide (wider than `36rem`) it lies sideways with the stage on the left, and when it is the only thing in the slide body it also takes the body's full height, so the picture becomes the slide's focal point. Put a lead sentence above it and the card keeps its own height instead. In a row of four (a card narrower than `15rem`) the stage gets shorter and the text a little denser, so the row fits the canvas. Everything else is a plain `Card`: `title`, `accent`, `status`, `padding` and `align` pass straight through, and so do `class` and `style`.
+
+| Prop | Values | Default | Notes |
+|---|---|---|---|
+| `title` (str) | free text | none | the card title, in the accent colour |
+| `image` (str) | path in the chapter's `resources/`, e.g. `/resources/03-arch/order-ui.jpg` | none | the picture on the stage; without it the card has no stage. Keep a row consistent: all with a picture or none |
+| `imageAlt` (str) | descriptive text | `''` | what the picture shows; leave it empty only when the title beside it already says so (a cover next to the book's title) |
+| `imageFit` | `contain` · `crop` | `contain` | `contain` shows the whole picture with a soft shadow (a cover, a photo, a logo); `crop` fills the stage and keeps the top, so a page screenshot runs off the bottom edge. Keep one fit per kind of picture in a row |
+| `tag` (str) | one or two words | none | a small chip above the title (`Chip size="small"`): the kind of thing the card shows, e.g. `Book`, `Docs`, `Service` |
+| `tagIcon` (str) | a **Lucide** Iconify class, written literally | none | the chip's icon, e.g. `i-lucide-book`, `i-lucide-file-text`, `i-lucide-library-big`, `i-lucide-circle-play` |
+| `subtitle` (str) | short text | none | a small muted line under the title: an author and year, a team, a role. Set it only when it adds something the title and the link do not already say; never repeat the domain that the link shows |
+| `href` (str) | a URL | none | a link at the bottom with an arrow, shown without `https://` and `www.`, and clickable in the browser |
+| `linkLabel` (str) | short text, e.g. `microservices.io` | the shortened `href` | what the slide shows instead of a long `href`; keep it short enough to type from the projector |
+| `footnote` (str) | short text | none | a small muted line at the bottom, e.g. `ISBN 978-1492061458`; sits before the link when both are set |
+| **slot** | one or two sentences | none | the body, as in `Card` (wrap it in blank lines if it contains inline Markdown) |
+
+The picture: a screenshot at a desktop width (about 1280 px), light mode, without banners or ads; the stage shows its top. In a row of four, keep the body to about twelve words and the subtitle to one line, or the cards outgrow the canvas.
+
+```md
+<CardGrid cols="3">
+
+<MediaCard title="Practical Process Automation" image="/resources/05-saga/ppa-cover.jpg" image-fit="contain" tag="Book" tag-icon="i-lucide-book" subtitle="Bernd Rücker · O'Reilly, 2021" footnote="ISBN 978-1492061458" accent="blue">How a workflow engine keeps long-running business transactions consistent.</MediaCard>
+
+<MediaCard title="Pattern: Saga" image="/resources/05-saga/saga-page.jpg" image-fit="crop" tag="Article" tag-icon="i-lucide-file-text" subtitle="Chris Richardson · microservices.io" href="https://microservices.io/patterns/data/saga.html" link-label="microservices.io" accent="blue-mid">The pattern behind compensation, undone step by step when one fails.</MediaCard>
+
+<MediaCard title="Transactions in Processes" image="/resources/05-saga/cib-transactions.jpg" image-fit="crop" tag="Docs" tag-icon="i-lucide-library-big" subtitle="CIB seven User Guide" href="https://docs.cibseven.org" accent="blue">Wait states as transaction boundaries, and how to move them.</MediaCard>
+
+</CardGrid>
+```
+
+A single card needs no grid and lies sideways:
+
+```md
+<MediaCard title="Real-Life BPMN" image="/resources/02-bpmn/rlb-cover.jpg" tag="Book" tag-icon="i-lucide-book" subtitle="Jakob Freund, Bernd Rücker · 4th edition, 2019" footnote="ISBN 978-1086302097">The modeling style this training follows, with the reasoning behind each pattern.</MediaCard>
 ```
 
 ## CardGrid
@@ -259,6 +300,7 @@ A white pill with an optional Lucide icon and a short label, for the possible an
 | Prop | Values | Default | Notes |
 |---|---|---|---|
 | `icon` (str) | a **Lucide** Iconify UnoCSS class, e.g. `i-lucide-git-branch` | none | shown left of the label in brand blue; write it literally so UnoCSS generates it. Lucide only: tool logos (`i-simple-icons-*`) are a second icon family and off-brand, so pick the closest Lucide glyph (`git` → `i-lucide-git-branch`, `docker` → `i-lucide-container`) |
+| `size` | `standard` · `small` | `standard` | `small` is a compact tag on the tint colour with an uppercase accent label and no margin, for labelling a card through its `#eyebrow` slot (the `tag` of a `MediaCard`) |
 | **slot** | plain text | none | the label, one to three words |
 
 The pill takes the surface colour with the primary text colour (white with a black label in light mode); only the icon takes the accent. Every chip carries its own small left and right margin (`0.2rem`), so chips keep their distance in any layout, not only in `interactive`. Keep to eight chips per slide.

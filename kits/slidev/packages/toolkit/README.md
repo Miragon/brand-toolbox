@@ -25,7 +25,7 @@ theme: '@miragon/slidev-toolkit'
 That is all the wiring needed. You now get, automatically:
 
 - **Brand tokens and fonts** — the Miragon colours (primary blue `#335DE5`, sparing green) and the bundled Geist / Geist Mono variable fonts.
-- **The components**, auto-imported (use them by tag, no import): `Card`, `CardGrid`, `StepList` / `Step`, `Figure`, `SplitView`, `Chip`, `QuizTime`, `Agenda`, `BrandMeshBackground`.
+- **The components**, auto-imported (use them by tag, no import): `Card`, `CardGrid`, `MediaCard`, `StepList` / `Step`, `Figure`, `SplitView`, `Chip`, `QuizTime`, `Agenda`, `BrandMeshBackground`.
 - **The global chrome** — a thin progress bar on top and a chapter/position footer at the bottom, on every content slide.
 
 ## Layouts
@@ -84,6 +84,7 @@ A slide is frontmatter, headings, bullets and component tags, never raw `<div>`,
 |---|---|
 | `Card` | The canonical white card; accent on the title only |
 | `CardGrid` | Column wrapper for a row of `Card`s |
+| `MediaCard` | A `Card` with a picture of its own (a screenshot, a cover, a photo), plus an optional tag, subtitle and link |
 | `StepList` / `Step` | A compact labelled sequence beside a diagram |
 | `Figure` | A titled, captioned wrapper around a visual (incl. `.excalidraw.svg`) |
 | `DiagramFrame` | The diagram layouts' white card, exposed to frame part of a slide |
