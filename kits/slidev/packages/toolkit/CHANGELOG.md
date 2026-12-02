@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0](https://github.com/Miragon/brand-toolbox/compare/v2.6.1...v2.7.0) (2026-12-02)
+
+
+### Features
+
+* **slidev-toolkit:** add MediaCard, a card with a picture of its own ([#339](https://github.com/Miragon/brand-toolbox/issues/339)) ([9d9d7b9](https://github.com/Miragon/brand-toolbox/commit/9d9d7b93a117a5b21443fcb0b173d515dacb514b)), closes [#338](https://github.com/Miragon/brand-toolbox/issues/338)
+
 ## [2.6.1](https://github.com/Miragon/brand-toolbox/compare/v2.6.0...v2.6.1) (2026-11-30)
 
 
