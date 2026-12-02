@@ -1,9 +1,9 @@
 {
-  "kits/slidev/packages/toolkit": "2.8.0",
-  "kits/slidev/packages/create-deck": "1.7.21",
-  "kits/slidev/packages/validator": "0.9.1",
+  "kits/slidev/packages/toolkit": "2.8.1",
+  "kits/slidev/packages/create-deck": "1.7.22",
+  "kits/slidev/packages/validator": "0.9.2",
   "kits/slidev/packages/speaker-profiles": "0.3.5",
-  "kits/slidev/plugin": "2.9.0",
+  "kits/slidev/plugin": "2.9.1",
   "kits/hub/packages/hub-template": "0.3.4",
   "kits/docs/packages/docs-starter": "1.1.1"
 }
