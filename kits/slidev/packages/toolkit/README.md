@@ -42,7 +42,7 @@ Set `layout:` per slide to one of the 17 archetypes:
 | `subsection` | Divides a chapter internally; skipped by the Agenda rail | terse subtitle |
 | `content` | Workhorse: bullets, prose, or a card grid | ≤ 5 bullets, 1 level |
 | `content-image` | Two columns: image on one side, prose/bullets on the other | ≤ 4 bullets, 1 visual |
-| `compare` | Side-by-side white panels; with `accent: mixed` the title colour and marker bar carry the distinction | ≤ 4 bullets per panel |
+| `compare` | Two sides in one white card; optional `tabs:` walk through several comparisons; with `accent: mixed` the label colour and markers carry the distinction | ≤ 4 bullets per side |
 | `goodbad` | "Which one is right, and why?": neutral panels + one-click reveal | keep panels short |
 | `bpmn` | A BPMN file: static, token simulation, modeler or the path for given data (needs `slidev-addon-diagram-js`) | 1 diagram, short caption |
 | `dmn` | A DMN decision table (needs `slidev-addon-diagram-js`) | 1 table |

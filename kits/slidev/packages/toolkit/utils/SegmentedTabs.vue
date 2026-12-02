@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * SegmentedTabs: the numbered pill bar that switches a layout's content
- * (showcase). Internal to the toolkit, not a deck component: it lives
+ * (showcase, compare). Internal to the toolkit, not a deck component: it lives
  * in utils/ so Slidev does not auto-register it for slides.
  *
  * Each tab shows its Lucide icon, or else its two-digit number, then its label.

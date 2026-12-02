@@ -2,7 +2,7 @@
 
 The theme ships **17 layouts**, each with one clear purpose. Selected per slide via `layout:` in the frontmatter. The `.vue` file in `packages/toolkit/layouts/` is the truth for each prop signature; this is a summary. Every demo slide in `deck/chapter/*/*.md` carries a `REQUIRED` / `OPTIONAL` / `LIMIT` / `HOW TO USE` comment block; match it.
 
-`accent` is `blue` (default) · `green` · `mixed` unless noted. It tints the **gradient accent bar and the bullet markers**, never the type: the text accent (eyebrow, bold word) is always the brand blue `#335DE5`, because green `#00E676` reaches 1.67:1 on a light ground and fails WCAG AA. So `accent: green` buys a green bar, not green words. The one text tone that is not brand blue is the `compare` right panel title when `accent` is `mixed` or `green`: it takes the success text role, the primary text colour in light mode and green in dark mode, while the green marker bar carries the colour (see that archetype).
+`accent` is `blue` (default) · `green` · `mixed` unless noted. It tints the **gradient accent bar and the bullet markers**, never the type: the text accent (eyebrow, bold word) is always the brand blue `#335DE5`, because green `#00E676` reaches 1.67:1 on a light ground and fails WCAG AA. So `accent: green` buys a green bar, not green words.
 
 ---
 
@@ -136,19 +136,19 @@ Two columns: image one side, content the other.
 
 Keep the frame for photos. Set `imageFrame: false` for a graphic with its own shape (a QR code, a logo, a diagram with a transparent background), where the white frame would read as a stray card, and pair it with a smaller `ratio` such as `"1/2"` so the graphic does not fill half the slide. Use these props instead of a slide-scoped `<style>` that targets the layout's internal classes.
 
-## compare: two-panel before/after (static)
+## compare: two sides of one question (static, interactive with tabs)
 
-Both panels are white. Brand green `#00E676` is deliberately never a panel-title colour, since panel titles are text on white (1.67:1); the green/blue semantics ride on the marker bars instead.
+Both sides share **one white card**, split by a hairline and only as tall as its content; each side is headed by a small uppercase label in the eyebrow style and colour (link blue in light mode, green in dark mode). Brand green `#00E676` is never a label colour, since the labels are text on white (1.67:1); the green/blue semantics ride on the bullet markers and the verdict icons instead.
 
-The panel tones follow `accent`, so pick it deliberately (verified against `packages/toolkit/layouts/compare.vue`):
+The side tones follow `accent`, so pick it deliberately (verified against `packages/toolkit/layouts/compare.vue`):
 
-| `accent` | Left title / marker | Right title / marker |
+| `accent` | Left marker / card tone | Right marker / card tone |
 |---|---|---|
-| `blue` (**default**) | blue `#335DE5` / blue gradient | blue `#335DE5` / blue gradient |
-| `mixed` | blue `#335DE5` / blue gradient | primary text `#1D1D1D` / green gradient |
-| `green` | primary text `#1D1D1D` / green gradient | primary text `#1D1D1D` / green gradient |
+| `blue` (**default**) | blue gradient / blue | blue gradient / blue |
+| `mixed` | blue gradient / blue | green gradient / primary text `#1D1D1D` |
+| `green` | green gradient / primary text | green gradient / primary text |
 
-Use **`accent: mixed`** when the slide really is problem-versus-solution: that is the only value that gives the two sides different tones. The default `blue` renders both sides identically, which is right for a neutral A/B comparison but carries no verdict.
+Use **`accent: mixed`** when the slide really is problem-versus-solution: that is the only value that gives the two sides different tones, and the only one that puts a status icon before the verdict lines (`circle-x` left, `circle-check` right). The default `blue` renders both sides identically, which is right for a neutral A/B comparison but carries no verdict.
 
 | Frontmatter | Default |
 |---|---|
@@ -156,19 +156,56 @@ Use **`accent: mixed`** when the slide really is problem-versus-solution: that i
 | `leftTitle` (str) | "Before" |
 | `rightTitle` (str) | "After" |
 | `accent` | blue / green / mixed (default blue; `mixed` for problem vs. solution) |
-| `variant` | `panels` (default) / `groups` |
-| **`::left::` slot** | left panel content |
-| **`::right::` slot** | right panel content |
+| `variant` | deprecated and ignored; cards in a side render flat on their own |
+| `tabs` (array) | optional, `{ label, icon?, left?, right?, question? }` per comparison; the pill bar shows from two tabs on |
+| `question` (str) | optional; hides the right side behind one extra click and shows this question there until then |
+| **`::left::` slot** | left side content; with several tabs, one part per tab, separated by a `***` line |
+| **`::right::` slot** | right side content, the same way |
+| **`::caption::` slot** | optional line below the card (a source, a rule of thumb) |
 | **default slot** | optional lead paragraph |
 
-**Limit:** max 4 bullets per panel.
+**Limit:** max 4 bullets per side, 2 to 5 tabs with labels of one or two words.
 
-**`variant: groups`: two equal-weight groups of cards.** When each side is a group of several cards rather than a list of bullets (e.g. throughput vs. stability metrics), set `variant: groups`. The white panel disappears, so the cards do not sit white on white; each column becomes a marker bar plus a group heading in the side's tone (same tones as the table above), and every `<Card>` inside the slot that sets neither `accent` nor `status` takes that tone on its title and icon. Put the cards in a `<CardGrid cols="1">`, at most 2 per group, and leave out the eyebrow if the slide runs tight. **Never use `status` to colour a group:** status marks a verdict, not membership. Demo: "Two groups, equal weight" in `deck/chapter/03-theme/03-theme.md`.
+**`tabs`: several comparisons on one slide.** Each entry is one comparison; a numbered pill bar above the card switches both sides at once. The active tab is the slide's click counter, so a click on a pill and advancing the slide are the same action, and the layout registers the click steps itself (no `clicks:`). In `::left::` and `::right::`, a `***` line separates one tab's content from the next, in tab order; without it, lists separated by a blank line merge into one. `left` / `right` per tab is the verdict line at the foot of each side. A single entry shows no bar and only adds its verdict lines. With `question` (for every tab, or per tab), each tab takes two clicks: first the left side, then the answer on the right. Every tab sits in the same cell, so the card keeps the height of the tallest one. Demo: "Where choreography hits its limits" in `deck/chapter/03-theme/03-theme.md`.
 
 ```md
 ---
 layout: compare
-variant: groups
+accent: mixed
+leftTitle: Choreography
+rightTitle: Orchestration
+question: And with an engine?
+tabs:
+  - label: Errors
+    left: Every service rolls back on its own
+    right: The engine compensates backwards
+  - label: State
+    left: The status lives in four databases
+    right: One status, one history
+---
+
+::left::
+
+- An error event travels back through every service
+
+***
+
+- Every service knows only its own part
+
+::right::
+
+- The engine calls the compensations in reverse order
+
+***
+
+- The engine holds the state per instance
+```
+
+**Two equal-weight groups of cards.** When each side is a group of several cards rather than a list of bullets (e.g. throughput vs. stability metrics), put a `<CardGrid cols="1">` of `<Card>`s in each slot. The split card stays the one white surface: the cards drop their own frame and show as flat entries, separated by a hairline, so the slide looks like every other `compare`. A `<Card>` that sets neither `accent` nor `status` takes its side's card tone (table above) on its title and icon. At most 2 cards per side; leave out the eyebrow if the slide runs tight. **Never use `status` to colour a group:** status marks a verdict, not membership. `variant: groups` from older decks is still accepted and changes nothing. Demo: "Two groups, equal weight" in `deck/chapter/03-theme/03-theme.md`.
+
+```md
+---
+layout: compare
 accent: mixed
 leftTitle: Throughput
 rightTitle: Stability
