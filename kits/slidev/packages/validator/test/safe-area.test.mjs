@@ -146,3 +146,20 @@ test('previously-green slide: a realistic clean layout stays clean', () => {
   ]
   assert.deepEqual(evaluateSlide([footer(), bar()], content), [])
 })
+
+// The toolkit's real config: the footer reserves a full-width band, so a frame
+// anywhere across the slide must end 12px (0.75rem) above the footer text.
+test('toolkit config: the footer band spans the full width with a 0.75rem gap', async () => {
+  const { readFileSync } = await import('node:fs')
+  const config = JSON.parse(readFileSync(new URL('../../toolkit/global/safe-areas.json', import.meta.url), 'utf8'))
+  const descriptor = config.overlays.find((o) => o.id === 'page-display')
+  const instance = { descriptor, rect: { ...footerRect } }
+  const bandTop = footerRect.top - 12
+
+  assert.deepEqual(reservedZone(descriptor, footerRect, CANVAS), { left: 0, top: bandTop, right: 980, bottom: 552 })
+  assert.deepEqual(evaluateOverlay(instance, [box({ left: 64, top: 100, right: 916, bottom: bandTop })]), [])
+  const v = evaluateOverlay(instance, [box({ left: 600, top: 100, right: 916, bottom: bandTop + 20 })])
+  assert.equal(v.length, 1)
+  assert.equal(v[0].code, 'insufficient-bottom-margin')
+  assert.equal(v[0].intrusionPx, 20)
+})

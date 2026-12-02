@@ -77,7 +77,7 @@ const accentVar = 'var(--miragon-accent)'
   width: 100%;
   max-width: 68rem;
   margin: 0 auto;
-  padding: 1.75rem 5rem 2rem;
+  padding: 1.75rem 5rem var(--miragon-footer-safe);
   display: flex;
   flex-direction: column;
 }

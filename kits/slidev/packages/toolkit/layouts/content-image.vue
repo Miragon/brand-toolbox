@@ -104,7 +104,7 @@ const columns = computed(() => {
   width: 100%;
   max-width: 74rem;
   margin: 0 auto;
-  padding: 3rem 4rem;
+  padding: 3rem 4rem var(--miragon-footer-safe);
   display: grid;
   gap: 3rem;
   align-items: center;

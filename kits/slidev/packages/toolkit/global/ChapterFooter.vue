@@ -131,12 +131,13 @@ const isHidden = computed(() => {
   z-index: 40;
   display: flex;
   align-items: center;
-  padding: 0 2rem 0.75rem;
+  padding: 0 2rem var(--miragon-footer-inset);
   background: transparent;
   pointer-events: none;
 }
 .miragon-footer-text {
-  font-size: 0.6rem;
+  font-size: var(--miragon-footer-text-size);
+  line-height: 1.5;
   font-weight: 600;
   letter-spacing: 0.03em;
   color: var(--miragon-text-muted);

@@ -130,7 +130,7 @@ const rightVerdictClass = computed(() => (props.leftIsGood ? 'verdict-bad' : 've
   width: 100%;
   max-width: 70rem;
   margin: 0 auto;
-  padding: 3rem 5rem;
+  padding: 3rem 5rem var(--miragon-footer-safe);
   display: flex;
   flex-direction: column;
 }

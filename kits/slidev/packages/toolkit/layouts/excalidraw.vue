@@ -120,7 +120,7 @@ const imageSrc = computed(() => withBase(props.diagram))
   width: 100%;
   max-width: 78rem;
   margin: 0 auto;
-  padding: 2.5rem 4rem;
+  padding: 2.5rem 4rem var(--miragon-footer-safe);
   display: flex;
   flex-direction: column;
 }
