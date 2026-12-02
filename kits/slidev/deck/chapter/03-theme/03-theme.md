@@ -263,14 +263,76 @@ Same content, two ways to get there.
 - Colours and layout are fixed
 - Ship the same day, on-brand
 
-::legend::
+::caption::
 
 A system trades a little freedom for a lot of consistency.
 
 ---
+id: s-3d72fbb2
+layout: compare
+title: Where choreography hits its limits
+eyebrow: 03 - The Miragon theme
+leftTitle: Choreography
+rightTitle: Orchestration
+accent: mixed
+question: And with an engine?
+tabs:
+  - label: Errors
+    left: Every service rolls back on its own
+    right: The engine compensates backwards
+  - label: Recovery
+    left: The request hangs in a queue
+    right: Fix it and resume right there
+  - label: State
+    left: The status lives in four databases
+    right: One status, one history
+---
+
+<!--
+  compare with tabs: several comparisons on one slide, one pill per tab.
+  REQUIRED: tabs (two or more); in ::left:: and ::right:: one part per tab, separated by a *** line
+  OPTIONAL: tabs[].left / tabs[].right (verdict line per side), question (hides the right side behind one click per tab), ::caption::
+  LIMIT: 2 to 5 tabs, labels of one or two words
+  Transition: "The same layout also holds two groups of cards."
+-->
+
+::left::
+
+- An error event travels back through every service
+- Each one has to know it and undo its own step
+
+***
+
+- The event lands in a dead-letter queue
+- Nobody notices, nobody restarts
+
+***
+
+- Every service knows only its own part
+- The overall status is pieced together from logs
+
+::right::
+
+- The engine knows which steps are done
+- It calls their compensations in reverse order
+
+***
+
+- The engine retries, then raises an incident
+- After the fix, the instance resumes at that step
+
+***
+
+- The engine holds the state per instance
+- With a full history for the audit
+
+::caption::
+
+Dimensions after Richards and Ford, *Software Architecture: The Hard Parts*
+
+---
 id: s-4184f12f
 layout: compare
-variant: groups
 title: Two groups, equal weight
 leftTitle: Throughput
 rightTitle: Stability
@@ -278,8 +340,9 @@ accent: mixed
 ---
 
 <!--
-  compare, variant: groups: two equal-weight groups of cards instead of two bullet panels.
-  REQUIRED: variant: groups, leftTitle, rightTitle, a <CardGrid cols="1"> of <Card>s in ::left:: and ::right::
+  compare with cards: two equal-weight groups of cards instead of two bullet lists.
+  The cards turn into flat entries in the split card, no variant needed.
+  REQUIRED: leftTitle, rightTitle, a <CardGrid cols="1"> of <Card>s in ::left:: and ::right::
   OPTIONAL: title, eyebrow, accent (mixed = blue left, green right; blue / green = one tone for both)
   LIMIT: 2 cards per group, short bodies
   HOW TO USE: leave accent and status off the cards; they take the tone of their group.
