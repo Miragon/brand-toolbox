@@ -117,7 +117,7 @@ const rightMark = computed(() => (twoTone.value || props.accent === 'green' ? 'v
   width: 100%;
   max-width: 70rem;
   margin: 0 auto;
-  padding: 3.5rem 5rem;
+  padding: 3.5rem 5rem var(--miragon-footer-safe);
   display: flex;
   flex-direction: column;
 }

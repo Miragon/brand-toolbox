@@ -19,7 +19,12 @@
     "This lives in the TOOLKIT (not the deck) on purpose: a presentation consumes it",
     "read-only and cannot switch the protection off. Per-slide, per-overlay exceptions",
     "are the only escape hatch (see the slides skill), and they are always reported,",
-    "never silent."
+    "never silent.",
+    "",
+    "The page display reserves the full-width footer band: everything from 12px",
+    "(0.75rem, --miragon-footer-gap in styles/theme.css) above the footer text down",
+    "to the bottom edge. The layouts end their content at --miragon-footer-safe,",
+    "which is exactly that band, so a layout fills its frame and still passes."
   ],
   "canvas": {
     "width": 980,
@@ -32,11 +37,11 @@
       "selector": ".miragon-footer-text",
       "anchor": {
         "vertical": "bottom",
-        "horizontal": "left"
+        "horizontal": "full"
       },
       "margins": {
-        "top": 8,
-        "right": 8,
+        "top": 12,
+        "right": 0,
         "bottom": 0,
         "left": 0
       },

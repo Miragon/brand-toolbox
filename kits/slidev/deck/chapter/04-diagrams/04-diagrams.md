@@ -328,7 +328,7 @@ title: And the decisions inside it
 eyebrow: 04 - Diagrams
 accent: blue
 diagram: /resources/04-diagrams/hiring.dmn
-height: 230px
+height: 250px
 mode: simulate
 fontSize: 10px
 fullscreenFontSize: 12px
@@ -342,10 +342,10 @@ fullscreenFontSize: 12px
   watch the firing rule light up. The Fullscreen button next to the form blows the
   table up to the full viewport (fullscreenFontSize sizes it for the back of the
   room). File lives in this chapter's resources/.
+  No caption here: the simulate form and three rules need the whole frame.
+  Say it instead: a DMN decision, live: feed the inputs in and watch which rule fires.
   Transition: "And all three fit into one window."
 -->
-
-A DMN decision, live: feed the inputs in and watch which rule fires.
 
 ---
 id: s-915b5c32

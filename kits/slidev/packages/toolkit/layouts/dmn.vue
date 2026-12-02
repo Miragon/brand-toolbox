@@ -226,7 +226,7 @@ const diagramA11y = computed<Record<string, string>>(() => {
   width: 100%;
   max-width: 78rem;
   margin: 0 auto;
-  padding: 2.5rem 4rem;
+  padding: 2.5rem 4rem var(--miragon-footer-safe);
   display: flex;
   flex-direction: column;
 }
@@ -263,6 +263,11 @@ const diagramA11y = computed<Record<string, string>>(() => {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
+}
+/* The viewer takes its `height`, but never more than the frame leaves it
+   above the footer band: a taller viewer would be clipped at both edges. */
+.dmn-canvas > :deep(*) {
+  max-height: 100%;
 }
 .dmn-split {
   flex: 1 1 auto;

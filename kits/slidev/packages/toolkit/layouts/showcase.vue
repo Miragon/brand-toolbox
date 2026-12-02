@@ -161,7 +161,7 @@ function inline(value: unknown): string {
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 3rem 4rem 2.5rem;
+  padding: 3rem 4rem var(--miragon-footer-safe);
   display: flex;
   flex-direction: column;
 }

@@ -106,7 +106,7 @@ const frameMinHeight = computed(() => (stretched.value ? { minHeight: props.heig
   width: 100%;
   max-width: 78rem;
   margin: 0 auto;
-  padding: 2.5rem 4rem;
+  padding: 2.5rem 4rem var(--miragon-footer-safe);
   display: flex;
   flex-direction: column;
 }

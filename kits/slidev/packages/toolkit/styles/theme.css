@@ -36,6 +36,21 @@
   --miragon-font: 'Geist', 'Inter', 'Helvetica Neue', Arial, sans-serif;
   --miragon-font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
+  /* --- Footer band ---------------------------------------------------- */
+  /* The strip at the bottom of every slide that shows the chapter footer
+     (global/ChapterFooter.vue) belongs to the footer alone: every layout that
+     draws the footer ends its content at --miragon-footer-safe above the
+     bottom edge. The band is the footer itself (inset + text line) plus the
+     clear gap above it. The validator reserves the same gap: `margins.top` of
+     `page-display` in global/safe-areas.json, in canvas px (1rem = 16px). */
+  --miragon-footer-inset: 0.75rem;
+  --miragon-footer-text-size: 0.6rem;
+  --miragon-footer-line: calc(var(--miragon-footer-text-size) * 1.5);
+  --miragon-footer-gap: 0.75rem;
+  --miragon-footer-safe: calc(
+    var(--miragon-footer-inset) + var(--miragon-footer-line) + var(--miragon-footer-gap)
+  );
+
   /* --- Markenfarben (CI), die fünf Palettenwerte, exakt -------------- */
   --miragon-blue: var(--cd-blau);          /* Primär */
   --miragon-green: var(--cd-gruen);         /* Akzent: sparsam, nie Text auf Weiß */

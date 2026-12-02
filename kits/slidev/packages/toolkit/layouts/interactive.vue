@@ -48,6 +48,8 @@ withDefaults(
   position: relative;
   width: 100%;
   height: 100%;
+  /* Symmetric, so the content stays centred and clear of the footer band. */
+  padding-block: var(--miragon-footer-safe);
   overflow: hidden;
   background: var(--miragon-ground);
   color: var(--miragon-text-primary);
