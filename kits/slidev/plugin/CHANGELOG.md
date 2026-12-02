@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.1](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.9.0...miragon-slidev-plugin-v2.9.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **slidev-toolkit:** keep a full-width footer band clear on every layout ([#343](https://github.com/Miragon/brand-toolbox/issues/343)) ([258c69a](https://github.com/Miragon/brand-toolbox/commit/258c69aa58e351d352d32c8b6af5912671f7ae4e))
+
 ## [2.9.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.8.0...miragon-slidev-plugin-v2.9.0) (2026-12-02)
 
 

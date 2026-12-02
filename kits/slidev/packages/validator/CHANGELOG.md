@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.2](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.9.1...slidev-validator-v0.9.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **slidev-toolkit:** keep a full-width footer band clear on every layout ([#343](https://github.com/Miragon/brand-toolbox/issues/343)) ([258c69a](https://github.com/Miragon/brand-toolbox/commit/258c69aa58e351d352d32c8b6af5912671f7ae4e))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <3 to >=2.8.1
+
 ## [0.9.1](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.9.0...slidev-validator-v0.9.1) (2026-11-30)
 
 
