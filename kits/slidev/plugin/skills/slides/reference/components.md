@@ -417,7 +417,7 @@ For a standard graph type that reads as text and wants auto-layout (a flow, a se
 
 ### Team Topologies, Wardley Maps, Event Storming
 
-`slidev-addon-diagram-js` (the addon behind the `bpmn` and `dmn` archetypes) also renders three modeled notations. They have no archetype: use `layout: content` and put the addon component inside a `<DiagramFrame>`, with one caption line below.
+`slidev-addon-diagram-js` (the addon behind the `bpmn` and `dmn` archetypes) also renders three modeled notations. They have no archetype of their own: use `layout: bpmn` **without** `diagram:`, which frames the addon component written in the slide body and takes one caption line from `::caption::` (or, with `side`, a content column). See `reference/archetypes.md`, `bpmn`, "Any addon component". Do not hand-build `layout: content` + `<DiagramFrame>` for them, and do not use `layout: mermaid`: its rule for Mermaid SVGs collapses a live diagram canvas.
 
 | Notation | Static viewer | Modeler (preview + fullscreen "Edit") | File path prop | File |
 |---|---|---|---|---|
@@ -427,22 +427,29 @@ For a standard graph type that reads as text and wants auto-layout (a flow, a se
 
 All take `width` and `height`; a modeler without a file path starts blank. Put the file in the chapter's `resources/` and point at it as `/resources/<chapter>/<file>`, like the `diagram:` of `bpmn` and `dmn`; the addon resolves it inside the deck's base path. The static viewers work in PDF export; modeler edits live in the running presentation only. The notation colours (Event Storming stickies, team types) are the notation's own semantics, like the shapes of a BPMN model, not a licence to use them elsewhere.
 
+A viewer without a `height` fills the frame; a modeler keeps its default height, capped at the frame.
+
 ```md
-<DiagramFrame padding="compact" class="mb-4">
-<WardleyMap wardleyMapFilePath="/resources/04-diagrams/recruitment.owm" height="17rem"></WardleyMap>
-</DiagramFrame>
+---
+layout: bpmn
+title: Or the strategy as a Wardley Map
+---
+
+<WardleyMap wardleyMapFilePath="/resources/04-diagrams/recruitment.owm"></WardleyMap>
+
+::caption::
+
+A **Wardley Map** written as text.
 ```
 
 To build a Wardley Map up while you talk, use `<WardleyMapExplore>` (needs `slidev-addon-diagram-js` >= 2.16.0): it starts with one component (`start`, by name) and every slide click reveals one more step of the value chain. A step is `{ from, reveal, chain? }`, with `reveal` `'dependencies'` (what `from` needs) or `'dependents'` (what needs it) and `chain: true` for the whole chain instead of one level, or `'all'` for the whole map. What a step adds is outlined; a click back shows the shorter walk. It takes `wardleyMapFilePath`, `width` and `height` (default `400px`) like `<WardleyMap>`.
 
 ```md
-<DiagramFrame padding="compact" class="mb-4">
 <WardleyMapExplore wardleyMapFilePath="/resources/04-diagrams/recruitment.owm" height="17rem" start="Hiring Decision" :steps="[
   { from: 'Hiring Decision', reveal: 'dependencies' },
   { from: 'Screening', reveal: 'dependencies', chain: true },
   'all',
 ]"></WardleyMapExplore>
-</DiagramFrame>
 ```
 
 Demo: the Team Topologies, Wardley Map and Event Storming slides in `deck/chapter/04-diagrams/04-diagrams.md`.
