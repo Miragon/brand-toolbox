@@ -37,6 +37,13 @@ export function assertExampleSite(dist) {
   assert.match(page('404.html'), /https:\/\/www\.miragon\.io\/impressum\//)
   assert.match(page('404.html'), /\\?"copyrightLink\\?":\\?"https:\/\/www\.miragon\.io\/\\?"/)
 
+  const booking = page('guide/booking.html')
+  assert.match(booking, /<div class="miragon-cal-people"[^>]*role="tablist" aria-label="Contacts"/)
+  assert.deepEqual([...booking.matchAll(/<span class="miragon-cal-name"[^>]*>([^<]*)</g)].map(([, name]) => name), ['Ada Example', 'Grace Example'])
+  assert.match(booking, /<a href="https:\/\/cal\.miragon\.io\/ada-example" target="_blank" rel="noopener noreferrer"[^>]*>Open in a new tab<\/a>/)
+  assert.doesNotMatch(booking, /<iframe/, 'the iframe only exists in the browser')
+  assert.doesNotMatch(start, /miragon-cal/, 'only the page that imports it shows the booking pages')
+
   const index = page('index.html')
   assert.match(index, /<link rel="icon" type="image\/svg\+xml" href="\/beispiel\/logo\/miragon-komet-blau\.svg">/)
   assert.match(index, /<meta name="theme-color" content="#335DE5" media="\(prefers-color-scheme: light\)">/)

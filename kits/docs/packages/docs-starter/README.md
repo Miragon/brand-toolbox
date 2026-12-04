@@ -37,6 +37,26 @@ export { default } from "@miragon/docs-starter/theme"
 
 Build with `DOCS_BASE=/<repo>/ npx vitepress build` for GitHub Pages; the kit sets VitePress' `base` from it. Templates for the landing page, the Pages workflow and `brand.json` are in [`kits/docs/templates/`](https://github.com/Miragon/brand-toolbox/tree/main/kits/docs/templates). Coming from a copy in `docs/.vitepress/miragon/`? See [MIGRATION.md](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/MIGRATION.md).
 
+## Booking pages
+
+`theme/CalBooking.vue` embeds personal booking pages from [cal.miragon.io](https://cal.miragon.io) (Cal.diy): one card per person on top, the selected person's page with all their event types below, light or dark like the site. The theme does not register it; the page that needs it imports it:
+
+```md
+<script setup>
+import CalBooking from "@miragon/docs-starter/theme/CalBooking.vue"
+
+const contacts = [
+  { name: "Dominik Horn", role: "Co-Founder", photo: "/team/dominik-horn.webp", calUser: "dominik-horn" },
+]
+</script>
+
+<CalBooking :people="contacts" />
+```
+
+`calUser` is the user name on Cal, `photo` an optional path under `public/`. `calOrigin` points the component to another Cal instance. Its texts follow the site's `lang` (German or English).
+
+Cal lets only allowed origins frame a booking page: in `Miragon/ops`, `workloads/cal-diy/helmrelease.yaml`, `istio.framing.users`, one entry per user name and origin, local dev ports included. On any other origin the page does not load, and after 15 seconds the component shows a link to the booking page instead.
+
 ## Options
 
 All options of `miragonDocs()` are typed and documented in [`src/config.ts`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/packages/docs-starter/src/config.ts) (`MiragonDocsOptions`): `lang` (`en-US` or `de-DE`), `siteTitle`, `githubStars`, `starPrompt`, `socialLinks`, `branch`, `docsDir`, `footerMessage`, and pass-throughs for `head`, `markdown`, `vite`, `mermaid`, `srcExclude`, `rewrites`, `ignoreDeadLinks`, `sitemap`.
