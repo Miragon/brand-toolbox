@@ -224,6 +224,8 @@ The branded card as a standalone container: surface background (white in light m
 | `height` | CSS length (e.g. `19rem`) | none | fixed frame height; omit to size to the content. Prefer an explicit length over `class="h-full"`/`height="100%"`, because a percentage height inside an auto-height `SplitView` column is circular and destabilises the layout |
 | **slot** | the visual to frame | none | a `Figure`, image, or diagram (size it yourself: `Figure`/mermaid do, or set the image `max-height`) |
 
+A `slidev-addon-diagram-js` tile inside the frame draws no card of its own: the frame is the card (the `window` layout's visual tabs do the same). The toolkit also brands the addon itself through its `--diagram-js-*` variables on `:root` (accent, surfaces, text, lines, Geist, radius, for light and dark tiles and the workspace window), so a deck needs no `.mg-frame` or `:root` rules for the addon in its own `style.css`. Addon 2.18.0 reads the accent and the tile card; the surfaces, text, lines, fonts and radius take effect with the addon release after it.
+
 Like every component it forwards `class`/`style` to its root, so nudge spacing with the sanctioned escape hatch (`class="mt-6"` for air above). Use the `height` prop, not a utility class, to give it more height. Never `class`/`style` for colours or borders.
 
 ```md

@@ -29,6 +29,10 @@ withDefaults(
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  /* The frame is the card: slidev-addon-diagram-js's tile draws none inside it. */
+  --diagram-js-tile-background: transparent;
+  --diagram-js-tile-border: none;
+  --diagram-js-tile-shadow: none;
 }
 .mg-frame--compact { padding: 0.75rem; }
 .mg-frame--standard { padding: 1rem 1.25rem; }

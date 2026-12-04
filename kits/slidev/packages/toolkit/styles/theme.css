@@ -101,6 +101,33 @@
 
   /* Text on blue, on the mesh or on a photo: white in both modes. */
   --miragon-on-colour: var(--miragon-white);
+
+  /* --- slidev-addon-diagram-js ----------------------------------------- */
+  /* The addon ships no brand: its tiles and its workspace window read these
+     variables. They sit on :root because the workspace is teleported to
+     <body>, outside every slide. Both sets are fixed, not mode roles: the
+     addon picks the `-dark` set for a dark tile, and a tile's own `theme`
+     can differ from the deck's mode. The dark neutrals are the mixes
+     html.dark uses for --miragon-surface and --miragon-line. */
+  --diagram-js-accent: var(--miragon-blue);
+  --diagram-js-accent-dark: var(--miragon-blue-bright);
+  --diagram-js-surface: var(--miragon-white);
+  --diagram-js-surface-dark: color-mix(in srgb, var(--miragon-white) 5%, var(--miragon-black));
+  --diagram-js-text: var(--miragon-black);
+  --diagram-js-text-dark: var(--miragon-white);
+  --diagram-js-line: var(--cd-linie);
+  --diagram-js-line-dark: color-mix(in srgb, var(--miragon-white) 18%, var(--miragon-black));
+  --diagram-js-font: var(--miragon-font);
+  --diagram-js-font-mono: var(--miragon-font-mono);
+  --diagram-js-radius: var(--cd-radius-md);
+}
+
+/* Until the deck needs an addon release that reads --diagram-js-accent-dark:
+   2.18 takes --diagram-js-accent for a dark tile too, where the light blue on
+   black fails AA. The cost: a tile with theme="light" on a dark slide gets
+   the bright blue as well. */
+html.dark {
+  --diagram-js-accent: var(--miragon-blue-bright);
 }
 
 /*
