@@ -57,6 +57,8 @@ export function assertExampleSite(dist) {
     'favicon is the unaltered official file',
   )
 
+  assertSeo(dist, page)
+
   assert.equal(page('guide/diagrams.html').match(/<div class="mermaid"><\/div>/g)?.length, 9)
   const chunk = readdirSync(join(dist, 'assets')).find((f) => /^guide_diagrams\.md\.[\w-]+\.js$/.test(f))
   assert.match(page(`assets/${chunk}`), /flowchart%20LR/)
@@ -67,4 +69,49 @@ export function assertExampleSite(dist) {
   assert.ok(readdirSync(join(dist, 'assets')).some((f) => /^geist-mono-latin-wght-normal\.[\w-]+\.woff2$/.test(f)), 'Geist Mono')
   const js = readdirSync(join(dist, 'assets'), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => page(`assets/${f}`)).join('')
   for (const pattern of ['--cd-ui-text-leise', '--cd-ui-kontur', 'graticuleColor']) assert.ok(js.includes(pattern), pattern)
+}
+
+// The example builds with DOCS_BASE=/beispiel/ and siteUrl https://miragon.github.io.
+function assertSeo(dist, page) {
+  const home = 'https://miragon.github.io/beispiel/'
+  const head = (path) => page(path).match(/<head>[\s\S]*?<\/head>/)[0]
+
+  const subpage = head('guide/getting-started.html')
+  const ownDescription = "Install the Miragon docs kit and see what a tool's docs page looks like with it."
+  for (const tag of [
+    `<meta name="description" content="${ownDescription}">`,
+    `<link rel="canonical" href="${home}guide/getting-started">`,
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="Miragon Example">',
+    '<meta property="og:title" content="Getting started | Miragon Example">',
+    `<meta property="og:description" content="${ownDescription}">`,
+    `<meta property="og:url" content="${home}guide/getting-started">`,
+    '<meta property="og:locale" content="en_US">',
+    '<meta name="twitter:card" content="summary">',
+    '<meta name="twitter:title" content="Getting started | Miragon Example">',
+    `<meta name="twitter:description" content="${ownDescription}">`,
+  ]) {
+    assert.ok(subpage.includes(tag), tag)
+  }
+  assert.equal(subpage.match(/<meta name="description"/g).length, 1, 'one description, the page\'s own')
+  assert.match(subpage, /<link rel="preload" href="\/beispiel\/assets\/geist-latin-wght-normal\.[\w-]+\.woff2" as="font"/, 'Geist stays preloaded')
+  const jsonLd = JSON.parse(subpage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+  assert.deepEqual(jsonLd, {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Miragon Example',
+    url: home,
+    inLanguage: 'en-US',
+    publisher: { '@type': 'Organization', name: 'Miragon GmbH', url: 'https://miragon.io/' },
+  })
+
+  const start = head('index.html')
+  assert.ok(start.includes(`<link rel="canonical" href="${home}">`))
+  assert.ok(start.includes('<meta property="og:description" content="A sample site that builds with the Miragon docs kit.">'), 'without its own description the global one')
+
+  const notFound = head('404.html')
+  assert.doesNotMatch(notFound, /rel="canonical"|og:url/, 'the 404 page has no address of its own')
+
+  const urls = [...page('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, url]) => url).sort()
+  assert.deepEqual(urls, ['', 'guide/booking', 'guide/diagrams', 'guide/getting-started'].map((path) => home + path))
 }

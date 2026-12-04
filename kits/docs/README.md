@@ -18,6 +18,7 @@ Each Miragon docs site used to carry its own copy of the kit, and the copies dri
 - **Anchors like on GitHub.** Headings get the ids GitHub gives them, so a `#link` works in the repo and on the site.
 - **Mermaid in the brand colours.** Diagrams take the brand greys and open full screen on click.
 - **The usual docs features set up.** Local search, an "Edit this page on GitHub" link and a star button for your repo.
+- **Found by search engines, shown well when shared.** A sitemap, a canonical link, link previews and structured data on every page, from one `siteUrl`.
 
 ## Get started
 
@@ -25,12 +26,12 @@ You need npm and Node.js 22.12 or newer on macOS or Linux. In your repo's `docs/
 
 1. Take [`example/package.json`](example/package.json) as your `docs/package.json`, change its name and keep its `overrides`.
 2. In `docs/`, run `npm install --save-dev --save-exact @miragon/docs-starter`.
-3. Copy [`templates/config.ts`](templates/config.ts) to `docs/.vitepress/config.ts` and [`templates/theme-index.ts`](templates/theme-index.ts) to `docs/.vitepress/theme/index.ts`. Fill in your repo, title and navigation, and create the pages the navigation links to.
+3. Copy [`templates/config.ts`](templates/config.ts) to `docs/.vitepress/config.ts` and [`templates/theme-index.ts`](templates/theme-index.ts) to `docs/.vitepress/theme/index.ts`. Fill in your repo, title and navigation, and create the pages the navigation links to. `siteUrl` stays `https://miragon.github.io` for GitHub Pages.
 4. Run `npx vitepress dev` and open the address it prints.
 
 To publish on GitHub Pages, copy [`templates/docs.yml`](templates/docs.yml) to `.github/workflows/docs.yml` and set the Pages source of your repo to **GitHub Actions**. Optional: a landing page with a demo in [`templates/landing/`](templates/landing/). Every option of `miragonDocs()` is in the [package README](packages/docs-starter/README.md#options).
 
-To take a new version: `npm install --save-dev --save-exact @miragon/docs-starter@latest` in `docs/`. Docs inside an npm workspace keep the `overrides` in the root `package.json` instead.
+To take a new version: `npm install --save-dev --save-exact @miragon/docs-starter@latest` in `docs/`, and read [MIGRATION.md](MIGRATION.md) when the major version changes. Docs inside an npm workspace keep the `overrides` in the root `package.json` instead.
 
 Your docs already have a copy of the kit in `docs/.vitepress/miragon/`? [MIGRATION.md](MIGRATION.md) moves them to the package.
 
