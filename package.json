@@ -31,6 +31,12 @@
     },
     "vitepress-plugin-mermaid": {
       "mermaid": "12.3.0"
+    },
+    "monaco-editor": {
+      "dompurify": "3.5.0"
+    },
+    "pptxgenjs": {
+      "image-size": "2.0.4"
     }
   },
   "devDependencies": {
