@@ -9,6 +9,7 @@ export default miragonDocs({
   nav: [
     { text: "Getting started", link: "/guide/getting-started" },
     { text: "Diagrams", link: "/guide/diagrams" },
+    { text: "Booking", link: "/guide/booking" },
   ],
   sidebar: [
     {
@@ -16,6 +17,7 @@ export default miragonDocs({
       items: [
         { text: "Getting started", link: "/guide/getting-started" },
         { text: "Diagrams", link: "/guide/diagrams" },
+        { text: "Booking", link: "/guide/booking" },
       ],
     },
   ],
