@@ -1,6 +1,6 @@
 # @miragon/docs-starter
 
-The Miragon docs kit for [VitePress](https://vitepress.dev): one call gives a docs site the Miragon look, light and dark, with GitHub anchors, Mermaid in the brand colours, local search, a GitHub star button and the legal row on every page. A docs repo installs it and keeps no copy.
+The Miragon docs kit for [VitePress](https://vitepress.dev): one call gives a docs site the Miragon look, light and dark, with GitHub anchors, Mermaid in the brand colours, local search, a GitHub star button, the legal row on every page, a sitemap and link previews. A docs repo installs it and keeps no copy.
 
 ## Install
 
@@ -21,6 +21,7 @@ import { miragonDocs } from "@miragon/docs-starter"
 
 export default miragonDocs({
   repo: "Miragon/<repo>",
+  siteUrl: "https://miragon.github.io",
   title: "Miragon <Tool>",
   description: "<One sentence: what the tool does and for whom.>",
   productPage: "https://miragon.ai/tools/<tool>/",
@@ -36,6 +37,22 @@ export { default } from "@miragon/docs-starter/theme"
 ```
 
 Build with `DOCS_BASE=/<repo>/ npx vitepress build` for GitHub Pages; the kit sets VitePress' `base` from it. Templates for the landing page, the Pages workflow and `brand.json` are in [`kits/docs/templates/`](https://github.com/Miragon/brand-toolbox/tree/main/kits/docs/templates). Coming from a copy in `docs/.vitepress/miragon/`? See [MIGRATION.md](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/MIGRATION.md).
+
+## Search engines and link previews
+
+`siteUrl` is the public address of the docs without the path, for GitHub Pages `https://miragon.github.io`; the path comes from `DOCS_BASE`. It is required: without it a build stops with a message. From it the kit builds:
+
+- **`sitemap.xml`** in the build, with every page as an absolute address including the base (`https://miragon.github.io/<repo>/getting-started`). VitePress appends page paths to the sitemap's `hostname` without the base, so the kit puts the base into `hostname`. The `sitemap` option overrides single fields.
+- **A canonical link** on every page except the 404 page, in the form of the clean URLs: no `.html`, `guide/index.md` becomes `guide/`.
+- **Link previews:** `og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:locale` (from `lang`) and the Twitter card with title and description. Title and description are the page's own: VitePress takes `description` from the page's frontmatter and falls back to the global one, and writes the `meta description` itself.
+- **Structured data:** a `WebSite` JSON-LD with the title, the address, the language and Miragon GmbH as publisher.
+
+`ogImage` sets the preview image, 1200 × 630, as a path under `public/` (`"/og-image.png"`, the kit adds siteUrl and base) or as a https address. With it the Twitter card is the large one (`summary_large_image`); without it there is no image and the card is the small one (`summary`). The kit has no default image yet. A tag the site already sets in `head`, or a page in its frontmatter `head`, wins over the kit's.
+
+Two things the kit cannot do for you:
+
+- **robots.txt** only counts at the root of a domain. Under `miragon.github.io/<repo>/` it has no effect, so the kit does not write one.
+- **Search Console:** submit `https://miragon.github.io/<repo>/sitemap.xml` there once: without a robots.txt nothing points search engines to it.
 
 ## Booking pages
 
@@ -67,7 +84,7 @@ Cal lets only allowed origins frame a booking page: in `Miragon/ops`, `workloads
 
 ## Options
 
-All options of `miragonDocs()` are typed and documented in [`src/config.ts`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/packages/docs-starter/src/config.ts) (`MiragonDocsOptions`): `lang` (`en-US` or `de-DE`), `siteTitle`, `githubStars`, `starPrompt`, `socialLinks`, `branch`, `docsDir`, `footerMessage`, and pass-throughs for `head`, `markdown`, `vite`, `mermaid`, `srcExclude`, `rewrites`, `ignoreDeadLinks`, `sitemap`.
+All options of `miragonDocs()` are typed and documented in [`src/config.ts`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/packages/docs-starter/src/config.ts) (`MiragonDocsOptions`): `siteUrl` (required), `ogImage`, `lang` (`en-US` or `de-DE`), `siteTitle`, `githubStars`, `starPrompt`, `socialLinks`, `branch`, `docsDir`, `footerMessage`, and pass-throughs for `head`, `markdown`, `vite`, `mermaid`, `srcExclude`, `rewrites`, `ignoreDeadLinks`, `sitemap`.
 
 ## License
 
