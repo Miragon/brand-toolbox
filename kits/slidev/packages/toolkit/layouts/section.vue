@@ -10,6 +10,7 @@
  * Slots: default = Kapiteltitel (h1) + optionaler Einzeiler (p) aus Markdown.
  * Frontmatter-Props:
  *   index    — Kapitelnummer als String (z. B. "01"); rendert als Ghost-Ziffer
+ *   icon     — Lucide-Klasse (z. B. "i-lucide-lighthouse"); ersetzt die Ghost-Ziffer
  *   eyebrow  — kleine Überzeile (z. B. "Chapter")
  *   accent   — "blue" | "green" | "mixed" — Gradient-Akzent (default blue)
  */
@@ -19,6 +20,7 @@ import ColorSchemeSwitch from '../global/ColorSchemeSwitch.vue'
 const props = withDefaults(
   defineProps<{
     index?: string
+    icon?: string
     eyebrow?: string
     accent?: 'blue' | 'green' | 'mixed'
   }>(),
@@ -38,7 +40,8 @@ const accentVar = 'var(--miragon-accent)'
     class="section-layout"
     :style="{ '--s-grad': gradientVar, '--s-accent': accentVar }"
   >
-    <span v-if="index" class="section-ghost" aria-hidden="true">{{ index }}</span>
+    <span v-if="icon" class="section-ghost section-ghost--icon" :class="icon" aria-hidden="true"></span>
+    <span v-else-if="index" class="section-ghost" aria-hidden="true">{{ index }}</span>
     <ColorSchemeSwitch class="section-scheme-switch"></ColorSchemeSwitch>
 
     <div class="section-content">
@@ -80,6 +83,12 @@ const accentVar = 'var(--miragon-accent)'
   opacity: 0.07;
   user-select: none;
   pointer-events: none;
+}
+
+.section-ghost--icon {
+  right: 5rem;
+  bottom: 3rem;
+  font-size: 18rem;
 }
 
 .section-scheme-switch {

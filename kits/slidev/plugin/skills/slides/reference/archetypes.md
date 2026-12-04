@@ -82,11 +82,12 @@ Photos: this chapter's `resources/` folder; `photo:` path is `/resources/<chapte
 
 ## section: chapter divider (static)
 
-Large semi-transparent ghost index numeral + accent bar. Each chapter file begins with one.
+Large semi-transparent ghost index numeral + accent bar. Each chapter file begins with one. When the number says nothing (it already stands elsewhere, or a picture fits the chapter better), set `icon` and the ghost shows that Lucide icon instead.
 
 | Frontmatter | Description |
 |---|---|
-| `index` (str) | chapter number, rendered as ghost numeral (e.g. `"01"`) |
+| `index` (str) | chapter number, rendered as ghost numeral (e.g. `"01"`); also the number in the chapter footer |
+| `icon` (str) | Lucide class (e.g. `i-lucide-lighthouse`), rendered as ghost icon **instead of** the numeral; the footer keeps `index` |
 | `eyebrow` (str) | uppercase kicker (e.g. "Chapter 01") |
 | `accent` | blue / green / mixed |
 | **slot** | h1 chapter title + optional `<p>` subtitle |
@@ -98,6 +99,7 @@ The little sibling of `section`: divides a chapter **internally** without openin
 | Frontmatter | Description |
 |---|---|
 | `index` (str) | number, rendered as ghost numeral (e.g. `"2.1"`) |
+| `icon` (str) | Lucide class (e.g. `i-lucide-compass`), rendered as ghost icon **instead of** the numeral |
 | `eyebrow` (str) | uppercase kicker (e.g. the parent chapter) |
 | `accent` | blue / green / mixed |
 | **slot** | h1 sub-chapter title + optional `<p>` subtitle |
