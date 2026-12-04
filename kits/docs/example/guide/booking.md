@@ -6,8 +6,13 @@ A page that needs booking pages from cal.miragon.io imports the component itself
 import CalBooking from "@miragon/docs-starter/theme/CalBooking.vue"
 
 const contacts = [
-  { name: "Ada Example", role: "Process Development", calUser: "ada-example" },
-  { name: "Grace Example", role: "IT Architecture", calUser: "grace-example" },
+  {
+    name: "Ada Example",
+    role: "Process Development",
+    calUser: "ada-example",
+    events: [{ slug: "15min", label: "15 min" }, { slug: "30min", label: "30 min" }],
+  },
+  { name: "Grace Example", role: "IT Architecture", calUser: "grace-example", events: [{ slug: "30min", label: "30 min" }] },
 ]
 </script>
 

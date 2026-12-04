@@ -38,9 +38,10 @@ export function assertExampleSite(dist) {
   assert.match(page('404.html'), /\\?"copyrightLink\\?":\\?"https:\/\/www\.miragon\.io\/\\?"/)
 
   const booking = page('guide/booking.html')
-  assert.match(booking, /<div class="miragon-cal-people"[^>]*role="tablist" aria-label="Contacts"/)
+  assert.deepEqual([...booking.matchAll(/<span class="miragon-cal-key"[^>]*>([^<]*)</g)].map(([, key]) => key), ['With whom?', 'Duration', 'Time'])
   assert.deepEqual([...booking.matchAll(/<span class="miragon-cal-name"[^>]*>([^<]*)</g)].map(([, name]) => name), ['Ada Example', 'Grace Example'])
-  assert.match(booking, /<a href="https:\/\/cal\.miragon\.io\/ada-example" target="_blank" rel="noopener noreferrer"[^>]*>Open in a new tab<\/a>/)
+  assert.deepEqual([...booking.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*class="miragon-cal-duration"[^>]*>\s*([^<]*?)\s*</g)].map(([, pressed, label]) => `${label}:${pressed}`), ['15 min:true', '30 min:false'])
+  assert.match(booking, /<a href="https:\/\/cal\.miragon\.io\/ada-example\/15min" target="_blank" rel="noopener noreferrer"[^>]*>Open in a new tab<\/a>/)
   assert.doesNotMatch(booking, /<iframe/, 'the iframe only exists in the browser')
   assert.doesNotMatch(start, /miragon-cal/, 'only the page that imports it shows the booking pages')
 
