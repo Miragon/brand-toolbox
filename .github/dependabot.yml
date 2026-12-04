@@ -7,7 +7,9 @@
 #   - github-actions : bundled PRs every month.
 #
 # Security updates are grouped the same way and arrive on CVE publication,
-# independent of the schedule below.
+# independent of the schedule below. Version updates wait out a cooldown
+# (7 days, 14 for npm majors) so a broken or compromised release can be
+# pulled before it reaches a PR; the cooldown never delays security updates.
 #
 # Docs: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 version: 2
@@ -30,6 +32,9 @@ updates:
     labels:
       - dependencies
       - npm
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     groups:
       # Minors and patches together: the PR that auto-merges.
       npm:
@@ -68,6 +73,8 @@ updates:
     labels:
       - dependencies
       - github-actions
+    cooldown:
+      default-days: 7
     groups:
       # Minors and patches together: the PR that auto-merges.
       github-actions:
