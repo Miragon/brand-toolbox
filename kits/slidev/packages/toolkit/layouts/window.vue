@@ -29,7 +29,8 @@
  *   ::caption:: — optional caption below the window for every tab without a
  *                 `caption` of its own
  */
-import { Fragment, cloneVNode, computed, useSlots, type VNode } from 'vue'
+import { Fragment, computed, useSlots, type VNode } from 'vue'
+import { fillAutoHeight } from '../utils/fillAutoHeight'
 import { inlineMarkdown } from '../utils/inlineMarkdown'
 import { useClickSelection } from '../utils/useClickSelection'
 
@@ -91,14 +92,10 @@ function defaultIcon(node: VNode) {
   const name = componentName(node)
   return TAB_ICONS.find(([prefix]) => name.startsWith(prefix))?.[1] ?? 'i-lucide-file-image'
 }
-// A diagram whose height defaults to "auto" (the slidev-addon-diagram-js
-// viewers) would grow past the window, so it fills the window instead, unless
-// the author set a height. One with a fixed default, such as <DmnSimulate>,
-// keeps it; a <Figure> sizes itself.
+// A diagram whose height defaults to "auto" fills the window (see
+// fillAutoHeight); a <Figure> sizes itself.
 function fitted(node: VNode) {
-  const heightProp = (node.type as { props?: { height?: { default?: unknown } } }).props?.height
-  const growsUnbounded = heightProp?.default === 'auto' && node.props?.height == null
-  return isVisual(node) && growsUnbounded ? cloneVNode(node, { height: '100%' }) : node
+  return isVisual(node) ? fillAutoHeight(node) : node
 }
 
 function iconFor(i: number) {

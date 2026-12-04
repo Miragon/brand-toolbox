@@ -314,12 +314,46 @@ height: 200px
   its reason below the diagram. A scenario takes what it leaves out from the
   other scenarios in the file.
   `height` is the diagram's; the controls add a row below it.
-  Transition: "The decisions inside it split the same way."
+  Transition: "Or skip the frontmatter and write the component yourself."
 -->
 
 - Pick a **scenario** or move the score
 - Gateways decide by their FEEL conditions
 - No token, so it fits a **column**
+
+---
+id: s-8e83d4b8
+layout: bpmn
+title: Or write the addon component yourself
+eyebrow: 04 - Diagrams
+accent: blue
+side: left
+ratio: "1.7/1"
+height: 320px
+---
+
+<!--
+  bpmn WITHOUT `diagram:`: the slide body goes into the frame, so any
+  slidev-addon-diagram-js component works here with the props from the addon's
+  docs (<BpmnPathSimulation>, <BpmnModeler>, <DmnSimulate>, <TeamTopologiesModeler>, ...),
+  and ::caption:: becomes the caption (full mode) or the content column (split
+  mode), like the mermaid layout. dmn does the same.
+  REQUIRED: the component in the body (before ::caption::).
+  OPTIONAL: ::caption::, side, ratio, height (the frame's in split mode), diagramAlt, title, eyebrow, accent.
+  The diagram props (mode, engine, scenarios, ...) do nothing here: set them on the component.
+  A viewer without a `height` fills the frame; a modeler or a path simulation keeps its default height, capped at the frame.
+  In split mode the frame takes `height`: leave room in it for controls below the diagram (here 200px of 320px).
+  LIMIT: one component, and only the component, above ::caption::.
+  Transition: "The decisions inside it split the same way."
+-->
+
+<BpmnPathSimulation bpmnFilePath="/resources/04-diagrams/recruitment.zeebe.bpmn" scenariosFilePath="/resources/04-diagrams/recruitment.scenarios.json" :controls="['screeningScore', 'hire']" height="200px"></BpmnPathSimulation>
+
+::caption::
+
+- Any **addon component**, as in its docs
+- No `diagram:`, so the body fills the frame
+- `::caption::` becomes this column
 
 ---
 id: s-594d540d
@@ -398,7 +432,7 @@ class SendOfferWorker(private val offers: OfferService) {
 
 ---
 id: s-86912c6f
-layout: content
+layout: bpmn
 title: Or the teams behind the process
 eyebrow: 04 - Diagrams
 accent: blue
@@ -406,8 +440,8 @@ accent: blue
 
 <!--
   Team Topologies: slidev-addon-diagram-js also renders the Miragon modeler
-  notations. They have no archetype of their own: use `content` and put the addon
-  component inside a <DiagramFrame>, the same white card the diagram layouts use.
+  notations. They have no archetype of their own: use `bpmn` without `diagram:`,
+  which frames the addon component written in the body and puts ::caption:: below.
   <TeamTopologiesModeler> shows a preview in the slide and an "Edit" button that
   opens the full modeler fullscreen (palette, context pad, undo/redo). Edits live
   in the running presentation only, they are not written back to the file.
@@ -418,15 +452,15 @@ accent: blue
   Transition: "From who builds it to what is worth building."
 -->
 
-<DiagramFrame padding="compact" class="mb-4">
-<TeamTopologiesModeler teamTopologiesFilePath="/resources/04-diagrams/recruitment.tt" height="17rem"></TeamTopologiesModeler>
-</DiagramFrame>
+<TeamTopologiesModeler teamTopologiesFilePath="/resources/04-diagrams/recruitment.tt"></TeamTopologiesModeler>
+
+::caption::
 
 A **Team Topologies** diagram: hit Edit and reshape the teams on stage.
 
 ---
 id: s-caaa55c3
-layout: content
+layout: bpmn
 title: Or the strategy as a Wardley Map
 eyebrow: 04 - Diagrams
 accent: blue
@@ -435,22 +469,23 @@ accent: blue
 <!--
   Wardley Map: a .owm file in OWM text syntax, so the map is diffable like
   Mermaid. <WardleyMapModeler> previews it with the fullscreen "Edit" view;
-  <WardleyMap> is the static sibling.
+  <WardleyMap> is the static sibling. Framed by `bpmn` without `diagram:`, like
+  the Team Topologies slide.
   REQUIRED: none (omit wardleyMapFilePath for a blank map).
   OPTIONAL: wardleyMapFilePath (a .owm file in the chapter's resources/), width, height.
   LIMIT: one map per slide, one caption line.
   Transition: "And when the room models together: Event Storming."
 -->
 
-<DiagramFrame padding="compact" class="mb-4">
-<WardleyMapModeler wardleyMapFilePath="/resources/04-diagrams/recruitment.owm" height="17rem"></WardleyMapModeler>
-</DiagramFrame>
+<WardleyMapModeler wardleyMapFilePath="/resources/04-diagrams/recruitment.owm"></WardleyMapModeler>
+
+::caption::
 
 A **Wardley Map** written as text: hit Edit and move a component as the debate shifts.
 
 ---
 id: s-6980c116
-layout: content
+layout: bpmn
 title: Or an Event Storming board, live
 eyebrow: 04 - Diagrams
 accent: blue
@@ -459,16 +494,17 @@ accent: blue
 <!--
   Event Storming: a .storm board, again as the modeler: a preview in the slide
   and the fullscreen "Edit" view. <EventStorming> is the static sibling. The sticky colours are the notation's own semantics, not brand
-  colours, exactly like the shapes of a BPMN model.
+  colours, exactly like the shapes of a BPMN model. Framed by `bpmn` without
+  `diagram:`, like the Team Topologies slide.
   REQUIRED: none (omit eventStormingFilePath for a blank board).
   OPTIONAL: eventStormingFilePath, width, height.
   LIMIT: one board per slide, one caption line.
   Transition: "Slidev can also draw from text: Mermaid."
 -->
 
-<DiagramFrame padding="compact" class="mb-4">
-<EventStormingModeler eventStormingFilePath="/resources/04-diagrams/recruitment.storm" height="17rem"></EventStormingModeler>
-</DiagramFrame>
+<EventStormingModeler eventStormingFilePath="/resources/04-diagrams/recruitment.storm"></EventStormingModeler>
+
+::caption::
 
 An **Event Storming** board: hit Edit and keep modeling with the room.
 

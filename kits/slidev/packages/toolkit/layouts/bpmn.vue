@@ -6,6 +6,13 @@
  * with an optional title/eyebrow header above and an optional caption below.
  * The diagram is the focal point.
  *
+ * Without `diagram`, the frame holds the slide's own content instead: any
+ * addon component written in the slide (`<BpmnPathSimulation …>`,
+ * `<TeamTopologiesModeler …>`, …) with the props of the addon's docs, and
+ * `::caption::` takes the caption / content column, like the `mermaid` layout.
+ * The props that build the diagram (mode, engine, scenarios, …) then do
+ * nothing.
+ *
  * Requires: `slidev-addon-diagram-js` must be listed in the slides.md frontmatter
  * `addons:` block. The addon auto-registers all three components used here.
  *
@@ -63,12 +70,19 @@
  *              and the slot becomes the content column on the other side.
  *              Omit for the default full-width diagram with a caption below.
  *   ratio    — diagram/content column ratio in split mode (default "1/1")
- * Slot:
+ *   height   — without `diagram`: the frame's height in split mode (full mode
+ *              fills the slide); the component keeps its own `height`.
+ * Slots (with `diagram`):
  *   default  — full mode: optional caption below the diagram.
  *              split mode: the content column beside the diagram (bullets,
  *              <StepList>, <Card> …), styled like a content slide.
+ * Slots (without `diagram`):
+ *   default     — the addon component(s), framed. A viewer without a `height`
+ *                 fills the frame (see utils/fillAutoHeight.ts).
+ *   ::caption:: — full mode: caption below. split mode: the content column.
  */
 import { computed } from 'vue'
+import { fillAutoHeights } from '../utils/fillAutoHeight'
 import DiagramFrame from '../components/DiagramFrame.vue'
 import SplitView from '../components/SplitView.vue'
 // Nicht <Bpmn> direkt: in bpmn.vue wäre das ein Selbstbezug (siehe BpmnStatic.vue).
@@ -127,6 +141,10 @@ const scenariosSrc = computed(() => withBase(props.scenarios))
 // Path mode and a modeler with pathSimulation put their controls below the diagram.
 const hasPathControls = computed(() => props.mode === 'path' || (props.mode === 'modeler' && props.pathSimulation))
 
+// The frame's height in split mode: with path controls below a diagram the
+// frame grows with them; a component written in the slide gets `height`.
+const splitFrameHeight = computed(() => (props.diagram && hasPathControls.value ? undefined : props.height))
+
 // Barrierefreier Name für den Diagramm-Container (CI-Regel C4).
 //   mit `diagramAlt`  → der Container wird ein benanntes Objekt.
 //     - mode="static": ein reines Bild, also role="img" — die SVG-Kinder
@@ -139,7 +157,9 @@ const hasPathControls = computed(() => props.mode === 'path' || (props.mode === 
 //     statischen Modus: aria-hidden über fokussierbaren Bedienelementen wäre
 //     selbst ein Verstoß (WCAG 4.1.2), also bleiben die interaktiven Modi
 //     unangetastet, wenn kein Name gesetzt ist.
-const interactive = computed(() => props.mode !== 'static')
+//   ohne `diagram` liegt die Komponente des Autors im Rahmen, und `mode` sagt
+//     nichts über sie: Sie gilt als bedienbar.
+const interactive = computed(() => !props.diagram || props.mode !== 'static')
 const diagramA11y = computed<Record<string, string>>(() => {
   if (props.diagramAlt)
     return { role: interactive.value ? 'group' : 'img', 'aria-label': props.diagramAlt }
@@ -192,17 +212,20 @@ const diagramA11y = computed<Record<string, string>>(() => {
             />
             <BpmnTokenSimulation v-else :bpmnFilePath="diagramSrc" :engine="engine" :scenariosFilePath="scenariosSrc" width="100%" :height="height" />
           </template>
+          <template v-else>
+            <component :is="node" v-for="(node, i) in fillAutoHeights($slots.default?.() ?? [])" :key="i" />
+          </template>
         </DiagramFrame>
 
-        <div v-if="$slots.default" class="bpmn-caption">
-          <slot />
+        <div v-if="diagram ? $slots.default : $slots.caption" class="bpmn-caption">
+          <slot v-if="diagram" />
+          <slot v-else name="caption" />
         </div>
       </template>
 
       <SplitView v-else class="bpmn-split" :ratio="ratio" :reverse="side === 'right'" align="center">
         <template #visual>
-          <!-- With path controls below the diagram the frame grows with them. -->
-          <DiagramFrame class="bpmn-canvas bpmn-canvas--split" padding="compact" :height="hasPathControls ? undefined : height" v-bind="diagramA11y">
+          <DiagramFrame class="bpmn-canvas bpmn-canvas--split" padding="compact" :height="splitFrameHeight" v-bind="diagramA11y">
             <template v-if="diagram">
               <BpmnStatic v-if="mode === 'static'" :bpmnFilePath="diagramSrc" width="100%" :height="height" />
               <BpmnModeler
@@ -235,10 +258,14 @@ const diagramA11y = computed<Record<string, string>>(() => {
               />
               <BpmnTokenSimulation v-else :bpmnFilePath="diagramSrc" :engine="engine" :scenariosFilePath="scenariosSrc" width="100%" :height="height" />
             </template>
+            <template v-else>
+              <component :is="node" v-for="(node, i) in fillAutoHeights($slots.default?.() ?? [])" :key="i" />
+            </template>
           </DiagramFrame>
         </template>
         <div class="bpmn-body mg-diagram-body" :style="{ '--mg-body-grad': gradientVar, '--mg-body-accent': accentVar }">
-          <slot />
+          <slot v-if="diagram" />
+          <slot v-else name="caption" />
         </div>
       </SplitView>
     </div>

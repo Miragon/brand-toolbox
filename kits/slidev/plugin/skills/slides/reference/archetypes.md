@@ -202,16 +202,16 @@ Two neutral panels `Model A` / `Model B`, then a one-click reveal of the verdict
 | **`::right::` slot** | none | Model B content |
 | **`::legend::` slot** | none | rule revealed with the verdicts |
 
-## bpmn: BPMN diagram (static / token simulation / modeler / path)
+## bpmn: BPMN diagram (static / token simulation / modeler / path), or any addon component
 
-A `.bpmn` file rendered via `slidev-addon-diagram-js`. The diagram is the focal point.
+A `.bpmn` file rendered via `slidev-addon-diagram-js`. The diagram is the focal point. Without `diagram`, the layout frames the addon component written in the slide instead (see **Any addon component** below), which is also the home of Team Topologies, Wardley Maps and Event Storming.
 
 | Frontmatter | Values |
 |---|---|
 | `title`, `eyebrow` (str) | free text |
 | `accent` | blue / green / mixed |
-| `diagram` (str) | the `.bpmn` in the chapter's `resources/`, e.g. `/resources/05-diagrams/x.bpmn` |
-| `height` (str) | canvas height (default `"380px"`) |
+| `diagram` (str) | the `.bpmn` in the chapter's `resources/`, e.g. `/resources/05-diagrams/x.bpmn`. Omit it to frame the slide's own component. |
+| `height` (str) | canvas height (default `"380px"`); without `diagram` the frame's height in split mode |
 | `mode` | `static` (still image) / `token` (playable token flow, **default**) / `modeler` (editable canvas) / `path` (what-if: the path the gateways take for given data, controls below the diagram) |
 | `engine` | `camunda7` / `zeebe`. `modeler` mode: mounts an engine-specific properties panel in the modeler's fullscreen "Edit" view (omit for a panel-less modeler). `token` mode: the expression language of the data simulation (FEEL for `zeebe`, JUEL for `camunda7`), only together with `scenarios`. `path` mode: the same expression language, `zeebe` when omitted. |
 | `scenarios` (str) | `path` mode: the data to start from, several scenarios get a dropdown. `token` mode, requires `engine`: a scenarios JSON in the chapter's `resources/`, e.g. `/resources/04-diagrams/x.scenarios.json`. Switches on the **data simulation**: play on the start event opens a dialog prefilled from a scenario, gateways evaluate their conditions instead of waiting for a click, hovering one shows why, and missing data stops the token red like an incident. |
@@ -225,26 +225,43 @@ A `.bpmn` file rendered via `slidev-addon-diagram-js`. The diagram is the focal 
 | `transactionBoundaries` (bool) | overlay Camunda 7 transaction boundaries in the modeler's fullscreen "Edit" view (`modeler` mode, requires `engine: camunda7`, default `false`) |
 | `side` | `left` / `right`, **split mode**: frame the diagram on that side, the slot becomes the content column opposite. Omit for full-width + caption below. |
 | `ratio` (str) | diagram/content column ratio in split mode (default `"1/1"`) |
-| **slot** | full mode: optional caption below the diagram. **split mode**: the content column beside the diagram (bullets / `<StepList>` / `<Card>`, styled like a content slide). |
+| **slot** | with `diagram`: full mode: optional caption below the diagram. **split mode**: the content column beside the diagram (bullets / `<StepList>` / `<Card>`, styled like a content slide). Without `diagram`: the addon component, framed. |
+| **`::caption::` slot** | without `diagram` only: the caption (full mode) or the content column (split mode) |
 
 **Split mode** (`side`) puts the framed diagram on one side and your points on the other, without the `content` + `SplitView` scaffolding. Vary `side` across slides so the diagram is not always on the same edge, and keep the content column short (~4 bullets) so it clears the bottom-left page chrome (verify flags collisions).
+
+**Any addon component** (no `diagram`): the slide body goes into the frame and the `::caption::` slot becomes the caption (full mode) or the content column (split mode), like the `mermaid` layout. Write the component with the props from the addon's docs, so every addon component and prop works without the layout mirroring it: `<BpmnPathSimulation>`, `<BpmnModeler>`, `<TeamTopologiesModeler>`, `<WardleyMapExplore>`, `<EventStorming>`, … The frontmatter props that build the diagram (`mode`, `engine`, `scenarios`, …) do nothing then; `title`, `eyebrow`, `accent`, `side`, `ratio`, `height` and `diagramAlt` still apply. Put only the component above `::caption::`: anything else lands in the frame beside it. A viewer without a `height` (`<Bpmn>`, `<BpmnTokenSimulation>`, `<TeamTopologies>`, …) fills the frame; a modeler or a simulation with a default height of its own keeps it, capped at the frame. In split mode the frame takes the slide's `height`: give a component with controls below its diagram (`<BpmnPathSimulation>`, `<BpmnModeler pathSimulation>`) a `height` that leaves room for them, as the demo does. In split mode without `::caption::` the content column stays empty. Demo: the "Or write the addon component yourself" slide and the Team Topologies, Wardley Map and Event Storming slides in `deck/chapter/04-diagrams/`.
+
+```md
+---
+layout: bpmn
+title: Ask what if
+side: left
+---
+
+<BpmnPathSimulation bpmnFilePath="/resources/04-diagrams/recruitment.zeebe.bpmn" scenariosFilePath="/resources/04-diagrams/recruitment.scenarios.json" height="200px"></BpmnPathSimulation>
+
+::caption::
+
+- Pick a **scenario** or move the score
+```
 
 **Data simulation** (`mode: token` + `engine` + `scenarios`) runs the process with data, via [bpmn-js-data-simulation](https://github.com/emaarco/bpmn-js-data-simulation) (bundled in the addon). The `.bpmn` must carry the engine's io mappings and gateway conditions (`zeebe:ioMapping` + FEEL, or `camunda:inputOutput` + JUEL). A multi-instance activity runs once per item of its collection (or `loopCardinality` times), parallel or sequential, and an activity with conditional outgoing flows takes every true one (Camunda 7 only: Zeebe refuses such a model, so the token stops there). The scenarios file holds named start variables and mocked task results keyed by element id (`{ "scenarios": [{ "id", "name", "description", "variables", "taskResults" }] }`, format in the upstream [scenarios doc](https://github.com/emaarco/bpmn-js-data-simulation/blob/main/docs/scenarios.md)). Demo: the "Let the data pick the path" slide in `deck/chapter/04-diagrams/` with `recruitment.zeebe.bpmn` + `recruitment.scenarios.json`.
 
 **Path simulation** (`mode: path`) asks what if without a token: the exclusive and inclusive gateways evaluate their conditions at once for the given data, the path is drawn in blue and everything off it fades. Below the diagram sit the controls (a scenario dropdown, a slider per number, a switch per boolean); `height` is the diagram's, the controls add a row below it. A gateway that cannot decide turns red with its reason under the diagram. Needs no simulation palette or start dialog, so unlike the data simulation it works in **split mode**. Demo: the "Ask what if, without a token" slide in `deck/chapter/04-diagrams/`.
 
-**Dependency:** `slidev-addon-diagram-js` (>= 2.2.0 for the data simulation, >= 2.11.0 for `mode: path`, >= 2.12.0 for `ranges` and for multi-instance activities and conditional flows on activities in the data simulation, >= 2.14.1 for `scenario`, >= 2.15.0 for `pathSimulation`) must be in `package.json` (pre-installed) **and** in deck/slides.md's top-level `addons:` block. Files go in the chapter's `resources/` folder.
+**Dependency:** `slidev-addon-diagram-js` (>= 2.2.0 for the data simulation, >= 2.11.0 for `mode: path`, >= 2.12.0 for `ranges` and for multi-instance activities and conditional flows on activities in the data simulation, >= 2.14.1 for `scenario`, >= 2.15.0 for `pathSimulation`, >= 2.18.0 for a component in the frame without a card of its own) must be in `package.json` (pre-installed) **and** in deck/slides.md's top-level `addons:` block. Files go in the chapter's `resources/` folder.
 
-## dmn: DMN decision (table / live simulation / DRD / modeler)
+## dmn: DMN decision (table / live simulation / DRD / modeler), or any addon component
 
-A `.dmn` file rendered via `slidev-addon-diagram-js`. The sibling of `bpmn`: BPMN models the process, DMN the decisions inside it. Like `bpmn`, the `mode` prop dynamically controls which addon component is rendered. The decision is the focal point.
+A `.dmn` file rendered via `slidev-addon-diagram-js`. The sibling of `bpmn`: BPMN models the process, DMN the decisions inside it. Like `bpmn`, the `mode` prop dynamically controls which addon component is rendered. The decision is the focal point. Without `diagram`, it frames the addon component written in the slide (`<DmnSimulate>`, `<DmnModeler>`, …) with `::caption::` as caption or content column, exactly like `bpmn`'s **Any addon component**.
 
 | Frontmatter | Values |
 |---|---|
 | `title`, `eyebrow` (str) | free text |
 | `accent` | blue / green / mixed |
-| `diagram` (str) | the `.dmn` in the chapter's `resources/`, e.g. `/resources/04-diagrams/x.dmn` |
-| `height` (str) | table/canvas height (default `"360px"`) |
+| `diagram` (str) | the `.dmn` in the chapter's `resources/`, e.g. `/resources/04-diagrams/x.dmn`. Omit it to frame the slide's own component. |
+| `height` (str) | table/canvas height (default `"360px"`); without `diagram` the frame's height in split mode |
 | `mode` | `table` (static decision table, **default**) / `simulate` (live input form: pick inputs, evaluate the decision, highlight the firing rule, DMN's answer to bpmn's `token` simulation; ships a built-in Fullscreen button next to the form) / `drd` (static requirement diagram, bpmn's `static` equivalent) / `modeler` (editable canvas) |
 | `decisionId` (str) | which decision to show when the file holds several (optional; `table` / `simulate` modes) |
 | `fontSize` (str) | table/diagram font size (default `"15px"`; `table` / `simulate` / `drd` modes) |
@@ -254,7 +271,8 @@ A `.dmn` file rendered via `slidev-addon-diagram-js`. The sibling of `bpmn`: BPM
 | `engine` | `camunda`, mounts the Camunda properties panel in the modeler (`modeler` mode only; omit for a panel-less modeler) |
 | `side` | `left` / `right`, **split mode**: frame the decision on that side, the slot becomes the content column opposite. Omit for full-width + caption below. |
 | `ratio` (str) | decision/content column ratio in split mode (default `"1/1"`) |
-| **slot** | full mode: optional caption below the decision. **split mode**: the content column beside the decision (bullets / `<StepList>` / `<Card>`, styled like a content slide). |
+| **slot** | with `diagram`: full mode: optional caption below the decision. **split mode**: the content column beside the decision (bullets / `<StepList>` / `<Card>`, styled like a content slide). Without `diagram`: the addon component, framed. |
+| **`::caption::` slot** | without `diagram` only: the caption (full mode) or the content column (split mode) |
 
 **Split mode** works exactly like `bpmn`'s (`side` + `ratio`); keep the content column short so it clears the bottom-left page chrome.
 

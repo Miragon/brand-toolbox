@@ -107,6 +107,7 @@ Each chapter file **begins with a `section` archetype slide** (the chapter divid
 | "Which one is right, and why?" with reveal | `goodbad` |
 | A BPMN process diagram with token playback, or the path it takes for given data | `bpmn` (needs `slidev-addon-diagram-js`; `mode: path` for the what-if) |
 | A DMN decision table (the rules behind a step) | `dmn` (needs `slidev-addon-diagram-js`) |
+| Any other `slidev-addon-diagram-js` component (Team Topologies, Wardley Map, Event Storming, or a BPMN/DMN component with props the frontmatter lacks) | `bpmn` (or `dmn`) without `diagram:`: the component in the body, the caption in `::caption::` |
 | A Mermaid diagram framed as the focal point | `mermaid` (fence in the body, white card) |
 | An Excalidraw diagram framed as the focal point | `excalidraw` (`diagram:` path, white card) |
 | Several diagrams, one per tab (or next to code) | `window` with one `<Figure>`, mermaid fence or addon diagram (`<Bpmn>`, `<DmnTable>`, …) per tab |

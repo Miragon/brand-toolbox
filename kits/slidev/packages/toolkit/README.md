@@ -44,7 +44,7 @@ Set `layout:` per slide to one of the 17 archetypes:
 | `content-image` | Two columns: image on one side, prose/bullets on the other | ≤ 4 bullets, 1 visual |
 | `compare` | Side-by-side white panels; with `accent: mixed` the title colour and marker bar carry the distinction | ≤ 4 bullets per panel |
 | `goodbad` | "Which one is right, and why?": neutral panels + one-click reveal | keep panels short |
-| `bpmn` | A BPMN file: static, token simulation, modeler or the path for given data (needs `slidev-addon-diagram-js`) | 1 diagram, short caption |
+| `bpmn` | A BPMN file: static, token simulation, modeler or the path for given data; without `diagram:` any addon component written in the slide (needs `slidev-addon-diagram-js`) | 1 diagram, short caption |
 | `dmn` | A DMN decision table (needs `slidev-addon-diagram-js`) | 1 table |
 | `mermaid` | A Mermaid fence framed as the slide's focal point | 1 diagram, short caption |
 | `excalidraw` | An `.excalidraw.svg` framed as the slide's focal point | 1 diagram, short caption |
@@ -76,7 +76,7 @@ Then reference the file: `diagram: /resources/<path>/<file>.bpmn` (or `.dmn`).
 
 The addon ships no brand of its own. The toolkit sets its `--diagram-js-*` variables on `:root` (`styles/theme.css`: accent, surface, text, line, each with a `-dark` twin, plus font, mono font and radius), and `DiagramFrame` and the `window` layout turn the addon's tile card off, because they are the card. Addon 2.18.0 reads the accent and the tile card; the other variables take effect with the addon release after it.
 
-The same addon also renders Team Topologies (`.tt`), Wardley Maps (`.owm`) and Event Storming boards (`.storm`). They have no layout of their own: put `<TeamTopologies>`, `<WardleyMap>` or `<EventStorming>` (or the matching `…Modeler`) inside a `<DiagramFrame>` on a `content` slide.
+Without `diagram:`, `bpmn` and `dmn` frame the slide's own content instead: write any addon component in the body, with the props from the addon's docs, and put the caption (or, with `side`, the content column) in `::caption::`. That is also how Team Topologies (`.tt`), Wardley Maps (`.owm`) and Event Storming boards (`.storm`) get framed: `<TeamTopologies>`, `<WardleyMap>` or `<EventStorming>` (or the matching `…Modeler`) on a `layout: bpmn` slide.
 
 ## Components
 

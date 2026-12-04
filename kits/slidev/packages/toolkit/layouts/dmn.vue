@@ -8,6 +8,12 @@
  * the process, DMN models the decisions inside it — and like `bpmn`, the `mode`
  * prop dynamically controls which addon component is rendered.
  *
+ * Without `diagram`, the frame holds the slide's own content instead: any
+ * addon component written in the slide (`<DmnSimulate …>`, `<DmnModeler …>`,
+ * …) with the props of the addon's docs, and `::caption::` takes the caption /
+ * content column, like the `mermaid` layout. The props that build the decision
+ * (mode, decisionId, fontSize, …) then do nothing.
+ *
  * Requires: `slidev-addon-diagram-js` must be listed in the slides.md frontmatter
  * `addons:` block. The addon auto-registers all four components used here.
  *
@@ -51,12 +57,19 @@
  *                     side and the slot becomes the content column on the other
  *                     side. Omit for the default full-width decision + caption.
  *   ratio           — decision/content column ratio in split mode (default "1/1")
- * Slot:
+ *   height          — without `diagram`: the frame's height in split mode (full
+ *                     mode fills the slide); the component keeps its own `height`.
+ * Slots (with `diagram`):
  *   default  — full mode: optional caption below the decision.
  *              split mode: the content column beside the decision (bullets,
  *              <StepList>, <Card> …), styled like a content slide.
+ * Slots (without `diagram`):
+ *   default     — the addon component(s), framed. A viewer without a `height`
+ *                 fills the frame (see utils/fillAutoHeight.ts).
+ *   ::caption:: — full mode: caption below. split mode: the content column.
  */
 import { computed } from 'vue'
+import { fillAutoHeights } from '../utils/fillAutoHeight'
 import DiagramFrame from '../components/DiagramFrame.vue'
 import SplitView from '../components/SplitView.vue'
 
@@ -117,7 +130,9 @@ const diagramSrc = computed(() => withBase(props.diagram))
 //     bleiben sie unangetastet — eine Entscheidungstabelle auszublenden würde
 //     echten Text verstecken, und aria-hidden über fokussierbaren Elementen
 //     wäre selbst ein Verstoß (WCAG 4.1.2).
-const isGraphic = computed(() => props.mode === 'drd')
+//   Ohne `diagram` liegt die Komponente des Autors im Rahmen, und `mode` sagt
+//     nichts über sie: Sie gilt nicht als reine Grafik.
+const isGraphic = computed(() => Boolean(props.diagram) && props.mode === 'drd')
 const diagramA11y = computed<Record<string, string>>(() => {
   if (props.diagramAlt)
     return { role: isGraphic.value ? 'img' : 'group', 'aria-label': props.diagramAlt }
@@ -163,10 +178,14 @@ const diagramA11y = computed<Record<string, string>>(() => {
               :showDrdButton="showDrdButton"
             />
           </template>
+          <template v-else>
+            <component :is="node" v-for="(node, i) in fillAutoHeights($slots.default?.() ?? [])" :key="i" />
+          </template>
         </DiagramFrame>
 
-        <div v-if="$slots.default" class="dmn-caption">
-          <slot />
+        <div v-if="diagram ? $slots.default : $slots.caption" class="dmn-caption">
+          <slot v-if="diagram" />
+          <slot v-else name="caption" />
         </div>
       </template>
 
@@ -198,10 +217,14 @@ const diagramA11y = computed<Record<string, string>>(() => {
                 :showDrdButton="showDrdButton"
               />
             </template>
+            <template v-else>
+              <component :is="node" v-for="(node, i) in fillAutoHeights($slots.default?.() ?? [])" :key="i" />
+            </template>
           </DiagramFrame>
         </template>
         <div class="dmn-body mg-diagram-body" :style="{ '--mg-body-grad': gradientVar, '--mg-body-accent': accentVar }">
-          <slot />
+          <slot v-if="diagram" />
+          <slot v-else name="caption" />
         </div>
       </SplitView>
     </div>
