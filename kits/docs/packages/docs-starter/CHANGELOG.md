@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v1.1.1...docs-starter-v1.2.0) (2026-12-04)
+
+
+### Features
+
+* **docs-starter:** embed booking pages from cal.miragon.io with CalBooking ([#345](https://github.com/Miragon/brand-toolbox/issues/345)) ([89d82c2](https://github.com/Miragon/brand-toolbox/commit/89d82c24d8fff8dd0bbc95787bf1e078a9253018))
+
 ## [1.1.1](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v1.1.0...docs-starter-v1.1.1) (2026-11-30)
 
 
