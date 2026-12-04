@@ -111,6 +111,9 @@
      html.dark uses for --miragon-surface and --miragon-line. */
   --diagram-js-accent: var(--miragon-blue);
   --diagram-js-accent-dark: var(--miragon-blue-bright);
+  /* Filled buttons: brand blue with white text in both modes (the addon's
+     default darkens its accent for them). */
+  --diagram-js-accent-fill: var(--miragon-blue);
   --diagram-js-surface: var(--miragon-white);
   --diagram-js-surface-dark: color-mix(in srgb, var(--miragon-white) 5%, var(--miragon-black));
   --diagram-js-text: var(--miragon-black);
