@@ -123,6 +123,15 @@
   --diagram-js-font: var(--miragon-font);
   --diagram-js-font-mono: var(--miragon-font-mono);
   --diagram-js-radius: var(--cd-radius-md);
+  /* A tile outside a DiagramFrame is a card (the card rule): the surface with
+     a hairline, not the addon's tint of the text colour. These follow the
+     deck's mode: html.dark sets the roles on this same element. DiagramFrame
+     and the window layout turn the card off on their own element, which
+     their tiles inherit from instead. A tile with its own `theme` against
+     the deck's mode still gets the deck's card: the addon has no -dark
+     variant of these two. */
+  --diagram-js-tile-background: var(--miragon-surface);
+  --diagram-js-tile-border: 1px solid var(--miragon-line);
 }
 
 /* Until the deck needs an addon release that reads --diagram-js-accent-dark:

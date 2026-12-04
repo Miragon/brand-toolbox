@@ -33,10 +33,13 @@
  *   height          — CSS height for the table/canvas (default "360px")
  *   mode            — render mode (default "table"):
  *                       "table"    → <DmnTable>     (static decision table, default)
- *                       "simulate" → <DmnSimulate>  (live input form; evaluate the
+ *                       "simulate" → <DmnSimulate>  (live inputs; evaluate the
  *                                    decision and highlight the firing rule — DMN's
- *                                    answer to the bpmn "token" simulation. Ships a
- *                                    built-in Fullscreen button next to the form.)
+ *                                    answer to the bpmn "token" simulation. With
+ *                                    slidev-addon-diagram-js >= 2.19 the inputs sit in
+ *                                    a value row under the table header and Open opens
+ *                                    the table in a workspace window; 2.18 shows a form
+ *                                    with a Simulate and a Fullscreen button.)
  *                       "drd"      → <DmnDrd>        (static requirement diagram, the
  *                                    graphical view — bpmn's "static" equivalent)
  *                       "modeler"  → <DmnModeler>    (editable modeler canvas)
@@ -46,7 +49,8 @@
  *                     "table" / "simulate" / "drd" modes)
  *   fullscreenFontSize — table font size once the simulation is blown up to the
  *                     full viewport (default "18px"; "simulate" mode — raise it so
- *                     the table reads from the back of the room)
+ *                     the table reads from the back of the room). Addon 2.18 only:
+ *                     2.19 opens a workspace window instead and ignores it.
  *   showAnnotations — show the trailing annotations column (default false;
  *                     "table" / "simulate" modes)
  *   showDrdButton   — show the built-in "View DRD" button (default false;

@@ -419,7 +419,7 @@ For a standard graph type that reads as text and wants auto-layout (a flow, a se
 
 `slidev-addon-diagram-js` (the addon behind the `bpmn` and `dmn` archetypes) also renders three modeled notations. They have no archetype of their own: use `layout: bpmn` **without** `diagram:`, which frames the addon component written in the slide body and takes one caption line from `::caption::` (or, with `side`, a content column). See `reference/archetypes.md`, `bpmn`, "Any addon component". Do not hand-build `layout: content` + `<DiagramFrame>` for them, and do not use `layout: mermaid`: its rule for Mermaid SVGs collapses a live diagram canvas.
 
-| Notation | Static viewer | Modeler (preview + fullscreen "Edit") | File path prop | File |
+| Notation | Static viewer | Modeler (preview + **Open**, 2.18: **Edit**) | File path prop | File |
 |---|---|---|---|---|
 | Team Topologies | `<TeamTopologies>` | `<TeamTopologiesModeler>` | `teamTopologiesFilePath` | `.tt` (JSON) |
 | Wardley Map | `<WardleyMap>` | `<WardleyMapModeler>` | `wardleyMapFilePath` | `.owm` (OWM text) |

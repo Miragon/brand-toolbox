@@ -28,17 +28,22 @@
  *              decoration, so it needs a name (CI rule C4); the naming follows
  *              content-image.vue's `imageAlt`. Omitted, the diagram stays out
  *              of the accessibility tree instead of dictating raw SVG node ids.
- *   height   — CSS height for the BPMN canvas (default "380px"); in path mode
- *              the diagram's height, the controls sit below it
+ *   height   — CSS height for the BPMN canvas (default "380px"); in split
+ *              mode also the frame's, so slides with the same `height` line up
+ *              whatever the mode. slidev-addon-diagram-js >= 2.19 keeps the
+ *              path mode's data controls inside it; on 2.18 they sit in a strip
+ *              below the diagram, and in split mode with `diagram` the diagram
+ *              gives way to it.
  *   mode     — render mode (default "token"):
  *                "static"  → <Bpmn> via BpmnStatic  (still image, no interaction)
  *                "token"   → <BpmnTokenSimulation>  (playable token flow, default)
  *                "modeler" → <BpmnModeler>          (editable modeler canvas)
  *                "path"    → <BpmnPathSimulation>   (what-if: the path the gateways
- *                            take for given data, controls below the diagram)
+ *                            take for given data, with controls for the data)
  *   engine   — "camunda7" | "zeebe"  (modeler, token and path mode, optional)
  *              modeler: mounts an engine-specific properties panel in the
- *              modeler's fullscreen "Edit" view. Omit for a panel-less modeler.
+ *              modeler that Open opens (2.18: the fullscreen "Edit" view).
+ *              Omit for a panel-less modeler.
  *              token: the expression language the data simulation evaluates
  *              (FEEL for zeebe, JUEL for camunda7); needs `scenarios`.
  *              path: the same expression language; zeebe when omitted.
@@ -60,12 +65,13 @@
  *              start with empty controls: unmarked until a value is set
  *   tokenSimulation — run the token simulation inside the modeler (modeler mode)
  *   pathSimulation — modeler mode: mark the path for the data with the path
- *              mode's controls below the preview; in the fullscreen "Edit" view
- *              the path follows every edit. Takes scenarios, variables,
- *              controls, ranges and scenario like path mode.
+ *              mode's controls; in the modeler that Open opens, in its Path
+ *              mode (2.18: the fullscreen "Edit" view), the path follows every
+ *              edit. Takes scenarios, variables, controls, ranges and scenario
+ *              like path mode.
  *   transactionBoundaries — overlay Camunda 7 transaction boundaries in the
- *              modeler's fullscreen "Edit" view (modeler mode, requires
- *              engine="camunda7"; ignored otherwise)
+ *              modeler that Open opens (2.18: the fullscreen "Edit" view;
+ *              modeler mode, requires engine="camunda7"; ignored otherwise)
  *   side     — split layout: "left" | "right" places the diagram on that side
  *              and the slot becomes the content column on the other side.
  *              Omit for the default full-width diagram with a caption below.
@@ -138,13 +144,6 @@ function withBase(path?: string) {
 }
 const diagramSrc = computed(() => withBase(props.diagram))
 const scenariosSrc = computed(() => withBase(props.scenarios))
-// Path mode and a modeler with pathSimulation put their controls below the diagram.
-const hasPathControls = computed(() => props.mode === 'path' || (props.mode === 'modeler' && props.pathSimulation))
-
-// The frame's height in split mode: with path controls below a diagram the
-// frame grows with them; a component written in the slide gets `height`.
-const splitFrameHeight = computed(() => (props.diagram && hasPathControls.value ? undefined : props.height))
-
 // Barrierefreier Name für den Diagramm-Container (CI-Regel C4).
 //   mit `diagramAlt`  → der Container wird ein benanntes Objekt.
 //     - mode="static": ein reines Bild, also role="img" — die SVG-Kinder
@@ -225,7 +224,7 @@ const diagramA11y = computed<Record<string, string>>(() => {
 
       <SplitView v-else class="bpmn-split" :ratio="ratio" :reverse="side === 'right'" align="center">
         <template #visual>
-          <DiagramFrame class="bpmn-canvas bpmn-canvas--split" padding="compact" :height="splitFrameHeight" v-bind="diagramA11y">
+          <DiagramFrame class="bpmn-canvas bpmn-canvas--split" :class="{ 'bpmn-canvas--layout-diagram': diagram }" padding="compact" :height="height" v-bind="diagramA11y">
             <template v-if="diagram">
               <BpmnStatic v-if="mode === 'static'" :bpmnFilePath="diagramSrc" width="100%" :height="height" />
               <BpmnModeler
@@ -341,6 +340,19 @@ const diagramA11y = computed<Record<string, string>>(() => {
 }
 .bpmn-canvas--split {
   width: 100%;
+}
+/* slidev-addon-diagram-js 2.18 puts the path controls in a strip below a
+   diagram of `height`, which would push them out of a frame of `height`: the
+   diagram gives way. 2.19 has no strip, so this matches nothing there; drop it
+   once the toolkit requires 2.19. */
+.bpmn-canvas--layout-diagram > :deep(.diagram-tile:has(> .bpmn-path-controls)) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.bpmn-canvas--layout-diagram > :deep(.diagram-tile:has(> .bpmn-path-controls) > :not(.bpmn-path-controls)) {
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 .bpmn-caption {
