@@ -107,7 +107,11 @@ test('seo: a missing or wrong siteUrl and a wrong ogImage abort with a clear mes
   const { siteUrl, ...withoutSiteUrl } = options()
   await assert.rejects(loadConfig(site, miragonDocsCall(withoutSiteUrl)), /siteUrl fehlt\. Setze die öffentliche Adresse der Doku ohne Pfad/)
   for (const wrong of ['https://miragon.github.io/bpmn-cli/', 'http://miragon.github.io', 'miragon.github.io', 'https://miragon.github.io?x=1', '']) {
-    await assert.rejects(loadConfig(site, miragonDocsCall(options({ siteUrl: wrong }))), new RegExp(`siteUrl ist "${wrong.replace(/[.?/]/g, '\\$&')}", erwartet ist eine https-Adresse ohne Pfad`), wrong)
+    await assert.rejects(
+      loadConfig(site, miragonDocsCall(options({ siteUrl: wrong }))),
+      (error) => error.message.includes(`siteUrl ist "${wrong}", erwartet ist eine https-Adresse ohne Pfad`),
+      wrong,
+    )
   }
   const trailingSlash = await loadConfig(site, miragonDocsCall(options({ siteUrl: `${SITE_URL}/` })), { DOCS_BASE: '/bpmn-cli/' })
   assert.equal(trailingSlash.sitemap.hostname, 'https://miragon.github.io/bpmn-cli/')
