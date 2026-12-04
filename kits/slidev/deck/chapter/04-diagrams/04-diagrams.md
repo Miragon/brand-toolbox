@@ -293,7 +293,7 @@ ranges:
   screeningScore: { max: 100, step: 1 }
 side: right
 ratio: "1.7/1"
-height: 200px
+height: 320px
 ---
 
 <!--
@@ -305,16 +305,18 @@ height: 200px
   variables, steps, controls, ranges, scenario, side, ratio, height, diagramAlt, title, eyebrow, accent.
   HOW TO USE: the .bpmn carries the gateway conditions; the scenarios JSON (the
   same file the token mode uses) fills in the data and adds a dropdown.
-  `variables: { screeningScore: 84 }` sets the data without a file. Below the
-  diagram sits a control per variable the conditions read; `controls` lists the
+  `variables: { screeningScore: 84 }` sets the data without a file. There is
+  a control per variable the conditions read; `controls` lists the
   ones to show (here the score and the interview result, not the fixed minimum)
   or `none`. `ranges` fixes a slider's bounds: here the score runs to 100
   instead of twice the minimum it is compared with. `scenario: none` opens the
   slide on "No data" (controls empty, diagram unmarked) to explain the model first and set the values live. `steps: [{ screeningScore: 55 }, { hire: false }]` changes the data
-  click by click for a fixed story. A gateway that cannot decide turns red, with
-  its reason below the diagram. A scenario takes what it leaves out from the
+  click by click for a fixed story. A gateway that cannot decide is marked with
+  its reason. A scenario takes what it leaves out from the
   other scenarios in the file.
-  `height` is the diagram's; the controls add a row below it.
+  In split mode `height` is the frame's, as on every bpmn slide. Addon 2.18 puts
+  the controls in a strip below the diagram, which gives way to it; from 2.19
+  they sit in a data pill inside the diagram's tile.
   Transition: "Or skip the frontmatter and write the component yourself."
 -->
 
