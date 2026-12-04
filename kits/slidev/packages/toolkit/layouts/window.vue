@@ -360,6 +360,10 @@ const showsSharedCaption = computed(() => !captions.value[selected.value])
   min-height: 0;
   overflow: hidden;
   padding: 1rem 2rem;
+  /* The window is the card: slidev-addon-diagram-js's tile draws none inside it. */
+  --diagram-js-tile-background: transparent;
+  --diagram-js-tile-border: none;
+  --diagram-js-tile-shadow: none;
 }
 /* Shiki-Fence: Rahmen aus code.css zurücksetzen, das Fenster besitzt ihn. */
 .window-pane :deep(.slidev-code) {

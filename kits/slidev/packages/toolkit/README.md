@@ -74,6 +74,8 @@ addons:
 
 Then reference the file: `diagram: /resources/<path>/<file>.bpmn` (or `.dmn`).
 
+The addon ships no brand of its own. The toolkit sets its `--diagram-js-*` variables on `:root` (`styles/theme.css`: accent, surface, text, line, each with a `-dark` twin, plus font, mono font and radius), and `DiagramFrame` and the `window` layout turn the addon's tile card off, because they are the card. Addon 2.18.0 reads the accent and the tile card; the other variables take effect with the addon release after it.
+
 The same addon also renders Team Topologies (`.tt`), Wardley Maps (`.owm`) and Event Storming boards (`.storm`). They have no layout of their own: put `<TeamTopologies>`, `<WardleyMap>` or `<EventStorming>` (or the matching `…Modeler`) inside a `<DiagramFrame>` on a `content` slide.
 
 ## Components
