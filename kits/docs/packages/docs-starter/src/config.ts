@@ -10,13 +10,15 @@
  *
  *   export default miragonDocs({
  *     repo: "Miragon/bpmn-cli",
+ *     siteUrl: "https://miragon.github.io",
  *     title: "Miragon bpmn-cli",
  *     description: "…",
  *     nav: [{ text: "Getting started", link: "/getting-started" }],
  *     sidebar: [{ text: "Start", items: [{ text: "Getting started", link: "/getting-started" }] }],
  *   })
  *
- * Fest im Kit: base aus DOCS_BASE, saubere URLs, Datum der letzten Änderung, Komet als Icon, zwei
+ * Fest im Kit: base aus DOCS_BASE, saubere URLs, Datum der letzten Änderung, Sitemap, je Seite
+ * Canonical, Open Graph, Twitter-Card und WebSite-JSON-LD (seo.ts), Komet als Icon, zwei
  * theme-color, Geist vorgeladen, Shiki-Themes mit AA, Anker wie auf GitHub, Mermaid, Komet und
  * Produktname im Titel, Gliederung H2 und H3, lokale Suche, Bearbeiten-Link, GitHub mit Sternen im Header, Bitte um einen Stern am Seitenende, 404-Texte und die Rechtsleiste
  * (Copyright, Impressum, Datenschutz) auf jeder Seite. Die Farben kommen aus theme/miragon.css.
@@ -29,6 +31,7 @@ import { withMermaid } from "vitepress-plugin-mermaid"
 import type { MermaidConfig } from "mermaid"
 import { githubSlug } from "./slug.mjs"
 import { miragonLegal, type MiragonLegal } from "./legal.js"
+import { pruefeOgImage, pruefeSiteUrl, seoHead } from "./seo.js"
 
 export { miragonLegal, type MiragonLegal, type MiragonLegalThemeConfig } from "./legal.js"
 
@@ -58,12 +61,22 @@ async function faviconInBuild(outDir: string) {
 export interface MiragonDocsOptions {
   /** GitHub-Repo als "Miragon/<name>". Ergibt den Bearbeiten-Link und das GitHub-Icon. */
   repo: string
+  /**
+   * Öffentliche Adresse der Doku ohne Pfad, etwa "https://miragon.github.io". Den Pfad setzt
+   * DOCS_BASE. Ergibt Sitemap, Canonical, og:url und die url im JSON-LD.
+   */
+  siteUrl: string
   /** Produktname, etwa "Miragon bpmn-cli". Steht im Titel jeder Seite. */
   title: string
   /** Name neben dem Komet. Standard: title ohne "Miragon ". false zeigt nur den Komet. */
   siteTitle?: string | false
-  /** Ein Satz für die Beschreibung der Seite (meta description). */
+  /** Ein Satz für die Beschreibung der Doku. Eine Seite mit description im Frontmatter nimmt ihre. */
   description: string
+  /**
+   * Bild der Linkvorschau (og:image, twitter:image), am besten 1200 × 630: ein Pfad unter public/
+   * wie "/og-image.png" oder eine https-Adresse. Ohne steht keins da.
+   */
+  ogImage?: string
   /** Sprache der Seite und der festen Texte. Standard "en-US", "de-DE" stellt sie auf Deutsch. */
   lang?: "en-US" | "de-DE"
   /** Landingpage des Tools auf miragon.ai. Ergibt hinten in der Navigation den Link "miragon.ai". */
@@ -97,6 +110,7 @@ export interface MiragonDocsOptions {
   head?: HeadConfig[]
   markdown?: UserConfig["markdown"]
   vite?: UserConfig["vite"]
+  /** Ersetzt einzelne Angaben der Sitemap, etwa hostname. */
   sitemap?: UserConfig["sitemap"]
   /** Weitere Mermaid-Einstellungen. Die Farben kommen aus theme/miragon.css, nicht von hier. */
   mermaid?: MermaidConfig
@@ -217,8 +231,12 @@ export async function miragonDocs(options: MiragonDocsOptions): Promise<UserConf
   if (!/^[\w.-]+\/[\w.-]+$/.test(options.repo ?? "")) {
     throw new Error(`miragonDocs: repo ist "${options.repo}", erwartet ist "Miragon/<name>".`)
   }
+  const siteUrl = pruefeSiteUrl(options.siteUrl)
+  const ogImage = pruefeOgImage(options.ogImage)
   const texte = TEXTE[lang]
   const base = basis(process.env.DOCS_BASE)
+  // VitePress hängt die Pfade der Sitemap an hostname an, ohne base. Darum steht base hier mit drin.
+  const startseite = `${siteUrl}${base}`
   const repoUrl = `https://github.com/${options.repo}`
   const siteTitle = options.siteTitle ?? options.title.replace(/^Miragon\s+/, "")
   const nav = [...(options.nav ?? [])]
@@ -232,6 +250,7 @@ export async function miragonDocs(options: MiragonDocsOptions): Promise<UserConf
     cleanUrls: true,
     // Aus der Git-Historie. Der Workflow holt sie ganz (fetch-depth: 0).
     lastUpdated: true,
+    sitemap: { hostname: startseite },
 
     head: [
       // Das App-Icon von Miragon-Software: der grüne Komet auf der blauen Kachel, unverändert aus
@@ -244,11 +263,12 @@ export async function miragonDocs(options: MiragonDocsOptions): Promise<UserConf
       ["meta", { name: "theme-color", content: "#1D1D1D", media: "(prefers-color-scheme: dark)" }],
     ],
 
-    // Geist vorladen. Der Dateiname hat einen Hash, ein fester Link im head findet ihn nicht.
-    transformHead({ assets }) {
+    transformHead({ assets, pageData, title, description, head }) {
+      // Geist vorladen. Der Dateiname hat einen Hash, ein fester Link im head findet ihn nicht.
       const geist = assets.find((file) => /geist-latin-wght-normal\.[\w-]+\.woff2$/.test(file))
-      if (!geist) return
-      return [["link", { rel: "preload", href: geist, as: "font", type: "font/woff2", crossorigin: "" }]]
+      const vorladen: HeadConfig[] = geist ? [["link", { rel: "preload", href: geist, as: "font", type: "font/woff2", crossorigin: "" }]] : []
+      const seite = { relativePath: pageData.relativePath, title, description, head }
+      return [...vorladen, ...seoHead({ startseite, name: options.title, lang, ogImage }, seite)]
     },
 
     markdown: {
