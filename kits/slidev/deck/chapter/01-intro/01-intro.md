@@ -2,6 +2,7 @@
 id: s-11f67e16
 layout: section
 index: "01"
+icon: i-lucide-lighthouse
 eyebrow: Chapter 01
 accent: blue
 ---

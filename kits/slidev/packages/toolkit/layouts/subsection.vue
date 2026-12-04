@@ -14,6 +14,7 @@
  * Slots: default = Unterkapiteltitel (h1) + optionaler Einzeiler (p) aus Markdown.
  * Frontmatter-Props:
  *   index    — Nummer als String (z. B. "2.1"); rendert als Ghost-Ziffer
+ *   icon     — Lucide-Klasse (z. B. "i-lucide-compass"); ersetzt die Ghost-Ziffer
  *   eyebrow  — kleine Überzeile (z. B. das übergeordnete Kapitel)
  *   accent   — "blue" | "green" | "mixed" — Gradient-Akzent (default blue)
  */
@@ -22,6 +23,7 @@ import { computed } from 'vue'
 const props = withDefaults(
   defineProps<{
     index?: string
+    icon?: string
     eyebrow?: string
     accent?: 'blue' | 'green' | 'mixed'
   }>(),
@@ -41,7 +43,8 @@ const accentVar = 'var(--miragon-accent)'
     class="subsection-layout"
     :style="{ '--s-grad': gradientVar, '--s-accent': accentVar }"
   >
-    <span v-if="index" class="subsection-ghost" aria-hidden="true">{{ index }}</span>
+    <span v-if="icon" class="subsection-ghost subsection-ghost--icon" :class="icon" aria-hidden="true"></span>
+    <span v-else-if="index" class="subsection-ghost" aria-hidden="true">{{ index }}</span>
 
     <div class="subsection-content">
       <span class="subsection-bar" aria-hidden="true"></span>
@@ -82,6 +85,12 @@ const accentVar = 'var(--miragon-accent)'
   opacity: 0.06;
   user-select: none;
   pointer-events: none;
+}
+
+.subsection-ghost--icon {
+  right: 5.5rem;
+  bottom: 3.5rem;
+  font-size: 15rem;
 }
 
 .subsection-content {

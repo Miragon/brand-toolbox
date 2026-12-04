@@ -154,7 +154,8 @@ accent: blue
   Agenda rail (which counts only `layout: section`). Here it splits the chapter:
   hand-drawn Excalidraw above, the modeled/standard diagram types below.
   Visually subordinate to `section`: smaller title, fainter ghost numeral.
-  REQUIRED: none.  OPTIONAL: index (ghost numeral), eyebrow, accent, h1 + <p>.
+  REQUIRED: none.  OPTIONAL: index (ghost numeral), icon (ghost icon instead of
+  the numeral), eyebrow, accent, h1 + <p>.
   The Agenda can preview these dividers instead of every slide via
   `<Agenda preview="subsections">`.
   Transition: "Start with a real process: BPMN."
