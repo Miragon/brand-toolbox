@@ -242,7 +242,13 @@ Once per repository:
    repository (GitHub → Miragon → Settings → GitHub Apps → Release Please →
    Repository access).
 2. **\`NETLIFY_AUTH_TOKEN\`:** a Netlify personal access token as a GitHub secret. In
-   the Miragon organisation it already exists as an organisation secret.
+   the Miragon organisation it is an organisation secret that only selected
+   repositories see: an organisation owner adds this repository to it (GitHub →
+   Miragon → Settings → Secrets and variables → Actions → \`NETLIFY_AUTH_TOKEN\` →
+   Repository access, the visibility stays "Selected repositories"). Then
+   \`gh api repos/Miragon/<repo>/actions/organization-secrets --jq '.secrets[].name'\`
+   lists it. Add training repositories only, never a customer page (\`hub-<slug>\`):
+   the token deploys to every site in Miragon's Netlify team, customer pages included.
 3. **\`NETLIFY_SITE_ID\`:** the Project ID from Project configuration → General, as a
    repository variable: \`gh variable set NETLIFY_SITE_ID --body <project-id>\`.
 4. **Netlify branches:** keep the defaults under Project configuration → Build &
@@ -538,8 +544,8 @@ Training hub: still to do in Netlify (details in NETLIFY.md)
        SITE_PASSWORD   the password you share with participants
        SESSION_SECRET  openssl rand -base64 48   (REQUIRED: without it the site answers 503)
   3. Production only on release: give the Release Please App access to the repo,
-     set the repo variable NETLIFY_SITE_ID (Project ID); NETLIFY_AUTH_TOKEN is an
-     org secret in Miragon
+     set the repo variable NETLIFY_SITE_ID (Project ID), and in Miragon have an org
+     owner add the repo to the org secret NETLIFY_AUTH_TOKEN (selected repositories)
   4. Merge the first Release PR, then test the sign-in in a private window (checklist in NETLIFY.md).
      User name: ${config.siteUser} (unless you set SITE_USER)
   5. Keep the sign-in code current: npm update @miragon/hub-template && npm run hub:sync`;

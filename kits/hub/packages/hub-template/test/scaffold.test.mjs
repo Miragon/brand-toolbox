@@ -64,6 +64,7 @@ test("the hub scaffold writes a complete, consistent hub", async () => {
     // The checklist names what the user must do in Netlify.
     assert.match(nextStepsText(config), /SESSION_SECRET/);
     assert.match(nextStepsText(config), /NETLIFY_SITE_ID/);
+    assert.match(nextStepsText(config), /add the repo to the org secret NETLIFY_AUTH_TOKEN/);
 });
 
 test("production only changes on a release", async () => {
@@ -86,7 +87,11 @@ test("production only changes on a release", async () => {
         assert.ok(workflow.includes(staged), `the deploy copy is missing ${staged}`);
     }
 
-    assert.match(await read("NETLIFY.md"), /Production only on release/);
+    const netlify = await read("NETLIFY.md");
+    assert.match(netlify, /Production only on release/);
+    // The token reaches only repos added to the org secret, and never a customer page.
+    assert.match(netlify, /adds this repository to it/);
+    assert.match(netlify, /never a customer page \(`hub-<slug>`\)/);
 });
 
 test("the staged deploy copy carries everything the functions import", async () => {
