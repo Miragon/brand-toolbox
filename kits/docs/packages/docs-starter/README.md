@@ -78,9 +78,15 @@ const contacts = [
 
 `calUser` is the user name on Cal, `events` the event types offered (`slug` as in the Cal link, `label` for the duration button), `photo` an optional path under `public/`. `calOrigin` points the component to another Cal instance. Its texts follow the site's `lang` (German or English).
 
+`query` adds parameters to the booking page, in the frame and in the links to Cal, for example the reference of a customer page: `:query="{ 'metadata[hubRef]': referenz }"`. Only strings of up to 500 characters count, and `embed`, `embedType` and `theme` stay fixed. A changed query reloads the frame, so a page that needs one renders the component once the query is there and keeps it. After a booking the component emits `booked`, without the booking's data:
+
+```md
+<CalBooking v-if="referenz" :people="contacts" :query="{ 'metadata[hubRef]': referenz }" @booked="reload" />
+```
+
 With at least 720px for the calendar, the component shows only the inside of Cal's booking box, flush with the other rows: in a 1024px wide frame Cal draws that box 760px wide in the middle, with the instance's 92px footer below (measured on cal.miragon.io, constants in the component). If the instance changes that layout, the cut-out shifts; with less room, Cal gets the full width and its own layout.
 
-Cal lets only allowed origins frame a booking page: in `Miragon/ops`, `workloads/cal-diy/helmrelease.yaml`, `istio.framing.users`, one entry per user name and origin, local dev ports included. On any other origin the page does not load, and after 15 seconds the component shows a link to the booking page instead.
+Cal lets only allowed origins frame a booking page: in `Miragon/ops`, `workloads/cal-diy/helmrelease.yaml`, `istio.framing.allUsers` lists the origins that may frame the booking pages of every user: the Miragon Hub, `http://localhost:5173` (the port of `vitepress dev`) and, planned, the customer pages under `https://*.kunden.miragon.io`. A new origin goes there once, not once per user. On any other origin the page does not load, and after 15 seconds the component shows a link to the booking page instead.
 
 ## Options
 
