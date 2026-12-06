@@ -19,10 +19,15 @@ name: Kundenseite ausliefern
 #   vars.KUNDENSEITEN_APP_CLIENT_ID im Repo.
 # - Ein Environment „kundenseiten“, nur für den Branch main, mit den Secrets
 #   KUNDENSEITEN_APP_PRIVATE_KEY (Schlüssel der App) und NETLIFY_KUNDENSEITEN_TOKEN, dem Token
-#   eines Bots, der nur im Team der Kundenseiten bei Netlify Mitglied ist. Netlify kennt keine
-#   Tokens je Site, die Grenze ziehen dieses Team, kundenseiten.json und die Domain jeder Site.
-# - GESCHUETZT unten ist der Status, mit dem eine Site ohne Passwort antwortet. Die Pflichtprüfung
-#   „Schutz prüfen“ im README der Kundenseite hält ihn fest.
+#   eines Bots, der bei Netlify nur im Team von Miragon Mitglied ist. Nie das Org-Secret
+#   NETLIFY_AUTH_TOKEN: Das sehen nur die Repos der Schulungs-Hubs. Netlify kennt keine Tokens je
+#   Site: Beide gelten für jede Site im Team, Schulungen und Kundenseiten, und jedes Mitglied des
+#   Teams kann je nach Rolle jede Kundenseite ändern, auch ihr Passwort abschalten. Darum hat das
+#   Team wenige Mitglieder, jedes mit der kleinsten Rolle, die es braucht. Die Grenze dieses
+#   Workflows ziehen kundenseiten.json und die Domain jeder Site.
+# - GESCHUETZT unten ist der Status, mit dem eine geschützte Site auf / und /api/termine ohne
+#   Passwort antwortet, ein 3xx oder 4xx. Die Pflichtprüfung „Schutz prüfen“ im README der
+#   Kundenseite hält ihn fest.
 
 on:
   workflow_dispatch:
@@ -137,15 +142,27 @@ jobs:
           STAND: ${{ runner.temp }}/stand
           PLATZHALTER: ${{ runner.temp }}/platzhalter
         run: |
+          # Netlify wertet _redirects im ausgelieferten Ordner aus. Eine Regel aus dem Kunden-Repo wie
+          # `/* /index.html 401!` liefert Inhalt mit dem Status des Passworts und täuscht die Prüfung.
+          if [ -e "$STAND/site/_redirects" ]; then
+            echo "::error::Der Stand enthält _redirects. Kundenseiten haben keine Weiterleitungen: die Datei aus docs/public entfernen."
+            exit 1
+          fi
           mkdir "$STAND/functions"
           cp node_modules/@miragon/hub-template/auslieferung/termine.mjs "$STAND/functions/termine.mjs"
           cp node_modules/@miragon/hub-template/auslieferung/_headers "$STAND/site/_headers"
           mkdir -p "$PLATZHALTER/site"
           echo '<!doctype html><html lang="de"><meta charset="utf-8"><title>Nicht verfügbar</title><p>Diese Seite ist gerade nicht verfügbar.</p></html>' > "$PLATZHALTER/site/index.html"
-      # Production muss ohne Passwort mit GESCHUETZT antworten, an der Domain der Site vor und nach
-      # dem Ausliefern. Antwortet sie anders, ersetzt ein Platzhalter ohne Inhalt und ohne Function die
-      # Seite, und der Lauf scheitert. Eine Site ohne veröffentlichten Deploy bekommt den Platzhalter
-      # zuerst, damit es schon vor dem echten Stand etwas zu prüfen gibt.
+      # Production muss ohne Passwort mit GESCHUETZT antworten, unter der Domain der Site, auf / und
+      # /api/termine, vor und nach dem Ausliefern. Nachweislich offen ist die Seite, wenn ein Pfad mit
+      # 2xx, 3xx, 404, 405 oder 410 antwortet oder /api/termine mit dem JSON der Function, gleich mit
+      # welchem Status: Dann kam die Anfrage am Passwort vorbei. Nur dann ersetzt ein Platzhalter ohne
+      # Inhalt und ohne Function die Seite, und der Lauf scheitert. Alles andere beweist nichts: keine
+      # Antwort (DNS, Zertifikat, Zeitüberschreitung), 5xx (Netlify gestört) und Status wie 403, 408
+      # oder 429, die auch vor dem Passwort entstehen können. Vor dem Deploy bricht der Lauf dann ab,
+      # ohne Deploy, und der bisherige bleibt online. Nach dem Deploy scheitert er nur. Eine Site
+      # ohne veröffentlichten Deploy antwortet womöglich ohne Passwort, obwohl es gesetzt ist: Ist
+      # sie offen, ersetzt der Platzhalter dort nichts, und eine zweite Prüfung entscheidet.
       - name: Ausliefern, nur hinter dem Passwort
         shell: bash
         env:
@@ -155,6 +172,10 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_KUNDENSEITEN_TOKEN }}
           GESCHUETZT: "401"
         run: |
+          case "$GESCHUETZT" in
+            [34][0-9][0-9]) ;;
+            *) echo "::error::GESCHUETZT (${GESCHUETZT:-leer}) muss ein 3xx oder 4xx sein (README der Kundenseite, Schutz prüfen)."; exit 1 ;;
+          esac
           site="$(jq -er --arg repo "$REPO" '.[$repo]' kundenseiten.json)"
           domain="${REPO#hub-}.kunden.miragon.io"
           netlify="$PWD/node_modules/.bin/netlify"
@@ -164,17 +185,35 @@ jobs:
             echo "::error::Die Site aus kundenseiten.json hat nicht die Domain $domain. Eintrag für $REPO prüfen."
             exit 1
           fi
+          erstmals="$(jq -r '.published_deploy == null' <<<"$info")"
+          antwort="$(mktemp)"
           platzhalter() {
             (cd "$PLATZHALTER" && "$netlify" deploy --no-build --prod --site "$site" --dir site \
               --message "Platzhalter, Lauf $GITHUB_RUN_ID")
           }
-          gesperrt() {
+          # Setzt schutz auf geschuetzt (beide Pfade GESCHUETZT), offen (ein Pfad nachweislich ohne
+          # Passwort) oder unerreichbar (sonst). Die Antwort liest nur jq, ausgegeben wird sie nie.
+          pruefen() {
+            schutz=geschuetzt
             for pfad in / /api/termine; do
-              status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$domain$pfad")"
-              if [ "$status" != "$GESCHUETZT" ]; then
-                echo "::error::https://$domain$pfad antwortet ohne Passwort mit $status statt $GESCHUETZT."
-                return 1
-              fi
+              code=0
+              status="$(curl -s -o "$antwort" -w '%{http_code}' --max-time 20 "https://$domain$pfad")" || code=$?
+              case "$status" in
+                "$GESCHUETZT") ;;
+                [23][0-9][0-9]|404|405|410)
+                  echo "::error::https://$domain$pfad antwortet ohne Passwort mit $status statt $GESCHUETZT."
+                  schutz=offen ;;
+                *)
+                  # JSON mit fehler oder termine schreibt nur die Function, auch bei 5xx.
+                  if [ "$pfad" = /api/termine ] && jq -e 'type == "object" and (has("fehler") or has("termine"))' "$antwort" >/dev/null 2>&1; then
+                    echo "::error::https://$domain$pfad antwortet ohne Passwort aus der Function (HTTP $status)."
+                    schutz=offen
+                  else
+                    echo "::error::https://$domain$pfad antwortet nicht oder beweist nichts (HTTP ${status:-000}, curl $code)."
+                    if [ "$schutz" = geschuetzt ]; then schutz=unerreichbar; fi
+                  fi ;;
+              esac
+              rm -f "$antwort"
             done
           }
           sperren() {
@@ -185,12 +224,32 @@ jobs:
             fi
             exit 1
           }
-          if jq -e '.published_deploy == null' <<<"$info" >/dev/null; then platzhalter; fi
-          gesperrt || sperren
+          pruefen
+          if [ "$schutz" = offen ] && [ "$erstmals" = true ]; then
+            echo "::notice::Die Site hat noch keinen Deploy und antwortet ohne Passwort. Der Platzhalter ersetzt nichts, danach wird noch einmal geprüft."
+            platzhalter
+            pruefen
+          fi
+          case "$schutz" in
+            offen) sperren ;;
+            unerreichbar)
+              if [ "$erstmals" = true ]; then
+                echo "::error::Die Seite ist noch nicht ausgeliefert, Production zeigt höchstens den Platzhalter. Domain und Status von Netlify prüfen, dann neu ausliefern."
+              else
+                echo "::error::Der Stand ist nicht ausgeliefert, Production bleibt beim bisherigen Deploy. Domain und Status von Netlify prüfen, dann neu ausliefern."
+              fi
+              exit 1 ;;
+          esac
           cd "$STAND"
           # Auch wenn netlify deploy scheitert, prüfen: Der Deploy kann trotzdem veröffentlicht sein.
           ergebnis=0
           "$netlify" deploy --no-build --prod --site "$site" --dir site --functions functions \
             --message "$REPO, Lauf $GITHUB_RUN_ID" || ergebnis=$?
-          gesperrt || sperren
+          pruefen
+          case "$schutz" in
+            offen) sperren ;;
+            unerreichbar)
+              echo "::error::Der neue Stand kann online sein, sein Schutz ist nicht bestätigt. In einem privaten Fenster prüfen, ob die Seite und /api/termine nach dem Passwort fragen, dann neu ausliefern."
+              exit 1 ;;
+          esac
           exit "$ergebnis"

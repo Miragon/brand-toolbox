@@ -116,7 +116,38 @@ test("the central delivery never runs the customer's code next to a secret, and 
         assert.doesNotMatch(jobs[name], /npm run|npm ci(?! --ignore-scripts)|vitepress build/, `${name} has a secret and runs nothing of the repo`);
     }
     assert.match(jobs.ausliefern, /\.custom_domain/, "the site from the list must have the customer's domain");
-    assert.equal(jobs.ausliefern.match(/gesperrt \|\| sperren/g)?.length, 2, "production is checked before and after the deploy");
+
+    // A build cannot bring redirects: a rule like `/* /index.html 401!` serves content with the password's status.
+    assert.match(jobs.ausliefern, /if \[ -e "\$STAND\/site\/_redirects" \]; then\n[^\n]*\n\s+exit 1\n/);
+    // GESCHUETZT must be a 3xx or 4xx, checked before anything is deployed.
+    assert.match(jobs.ausliefern, /case "\$GESCHUETZT" in\n\s+\[34\]\[0-9\]\[0-9\]\) ;;\n\s+\*\) [^\n]*exit 1 ;;\n\s+esac/);
+    assert.ok(jobs.ausliefern.indexOf('case "$GESCHUETZT" in') < jobs.ausliefern.indexOf("api getSite"));
+
+    // Only 2xx, 3xx, 404, 405, 410, or the function's JSON on /api/termine, prove the site open; anything else proves nothing.
+    assert.match(
+        jobs.ausliefern,
+        /"\$GESCHUETZT"\) ;;\n\s+\[23\]\[0-9\]\[0-9\]\|404\|405\|410\)\n[^\n]*\n\s+schutz=offen ;;\n\s+\*\)\n[^\n]*\n\s+if \[ "\$pfad" = \/api\/termine \] && jq -e 'type == "object" and \(has\("fehler"\) or has\("termine"\)\)' "\$antwort" [^\n]*; then\n[^\n]*\n\s+schutz=offen\n\s+else\n[^\n]*\n[^\n]*schutz=unerreichbar[^\n]*\n\s+fi ;;\n\s+esac/,
+    );
+    for (const [line] of jobs.ausliefern.matchAll(/^.*\$antwort.*$/gm)) {
+        assert.match(line.trim(), /^status="\$\(curl -s -o "\$antwort" |^if \[ "\$pfad" = \/api\/termine \] && jq -e '[^']*' "\$antwort" >\/dev\/null 2>&1; then$|^rm -f "\$antwort"$/, `the answer is only read by jq, never printed: ${line.trim()}`);
+    }
+
+    const deploy = jobs.ausliefern.indexOf("--dir site --functions functions");
+    const pruefen = [...jobs.ausliefern.matchAll(/^\s+pruefen$/gm)].map((match) => match.index);
+    assert.equal(pruefen.length, 3, "production is checked before the deploy, again after a first placeholder, and after the deploy");
+    assert.ok(pruefen[1] < deploy && deploy < pruefen[2]);
+    const zweige = [...jobs.ausliefern.matchAll(/^\s+offen\) (\w+) ;;\n\s+unerreichbar\)\n([\s\S]*?);;/gm)];
+    assert.equal(zweige.length, 2);
+    for (const [, offen, unerreichbar] of zweige) {
+        assert.equal(offen, "sperren", "the placeholder replaces the site when it is open");
+        assert.doesNotMatch(unerreichbar, /sperren|platzhalter/, "an unreachable domain keeps the deploy that is online");
+        assert.match(unerreichbar, /exit 1 $/);
+    }
+    assert.ok(zweige[0].index < deploy && deploy < zweige[1].index, "an unreachable domain stops the run before the deploy");
+    // The placeholder goes out only when the site is open: from sperren, or first on a site without a deploy, which it does not replace.
+    assert.equal(jobs.ausliefern.match(/(?<![\w/(])platzhalter(?![\w(])/g)?.length, 2);
+    assert.match(jobs.ausliefern, /\n\s+pruefen\n\s+if \[ "\$schutz" = offen \] && \[ "\$erstmals" = true \]; then\n[^\n]*\n\s+platzhalter\n\s+pruefen\n\s+fi\n/);
+    assert.match(jobs.ausliefern, /sperren\(\) \{\n\s+if platzhalter; then/);
 });
 
 test("the packed package ships the profile and runs new through the .bin link, as npx does", async () => {
