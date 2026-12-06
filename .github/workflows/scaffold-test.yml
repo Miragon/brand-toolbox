@@ -3,6 +3,7 @@ name: Scaffold Test
 # TEMPLATE-ONLY. Proves `npm create @miragon/slidev-deck` still emits a working
 # deck: a fast structural check of the generated layout, then a full
 # scaffold -> install -> build -> verify against the toolkit pulled from npm.
+# The hub's customer page profile (`hub-template new`) is checked here too.
 # This workflow is not part of the scaffold, so it never lands in a generated
 # deck; the repo guard keeps it a no-op in "Use this template" clones.
 on:
@@ -31,6 +32,13 @@ jobs:
       - run: npm test -w kits/slidev/packages/toolkit
       - run: npm test -w kits/slidev/packages/validator
       - run: npm test -w kits/hub/packages/hub-template
+      # The customer page example (kits/hub/example) builds with secrets in the
+      # environment, and none of them reaches the site; `new` for a customer name
+      # with &, quotes and braces builds too. Both import docs-starter's dist/.
+      - name: Build the customer page example and check it leaks nothing
+        run: |
+          npm run build -w kits/docs/packages/docs-starter
+          npm run test:beispiel -w kits/hub/packages/hub-template
 
       # Scaffold a deck and prove it installs, builds and passes the source guardrails.
       - name: Scaffold a deck and verify it builds

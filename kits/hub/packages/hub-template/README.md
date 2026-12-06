@@ -57,6 +57,20 @@ export default {
 };
 ```
 
+## Customer pages (profile `kunde`)
+
+The second profile: one static page per Miragon customer with the results of the work, the contacts at Miragon and the customer's appointments, on its own Netlify site at `<slug>.kunden.miragon.io` behind Netlify's own password protection. No gate, no sign-in, no `hub.config.mjs`.
+
+```bash
+npx @miragon/hub-template@latest new stadtwerke-musterstadt --name "Stadtwerke Musterstadt"
+```
+
+writes `./hub-stadtwerke-musterstadt`, a VitePress site with `@miragon/docs-starter` (German). Its `README.md` is the guide: what to edit, how it is set up, the protection test that is mandatory before the first customer, and how a key is rotated. [`kits/hub/example`](../../example) is the output for the fictional Stadtwerke Musterstadt, with content.
+
+- **No token in the customer's repo.** Its CI only builds. A central Miragon repo builds every customer page in a job without secrets and deploys it with a bot token, only from `main` and only to the site its list names for the repo, whose domain must be `<slug>.kunden.miragon.io`. Before and after each deploy the production site and `/api/termine` must refuse visitors without the password; if they do not, a placeholder replaces the site and the run fails. Template: [`kits/hub/templates/auslieferung`](../../templates/auslieferung).
+- **One function, delivered centrally.** `auslieferung/termine.mjs` answers `GET /api/termine` (Frankfurt, rate limited): it asks the Miragon Hub with the site's `KUNDENSEITE_SCHLUESSEL` and hands on only `{ termine: [{ beginn, ende, berater }], referenz }`, at most 20, never UIDs, links or guests, with `cache-control: no-store`. It reads nothing from the request, follows no redirect and logs no key, reference or answer. The central delivery takes it and `auslieferung/_headers` (`noindex`, `Referrer-Policy: same-origin`) from the `@miragon/hub-template` it pins, never from the customer's repo.
+- **Booking with a reference.** The page passes the hub's reference to `CalBooking` (`@miragon/docs-starter` 1.3.0 or newer) as `metadata[hubRef]`, so the hub assigns a booking to the customer.
+
 ## Scope
 
 One credential pair. Roles (a trainer who releases solutions) are deliberately not

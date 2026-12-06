@@ -6,7 +6,7 @@ This repo holds everything other Miragon repositories install from the brand: on
 
 - **Slidev** (`kits/slidev/`): the guide is **`kits/slidev/CLAUDE.md`**. Read it before touching the deck, the toolkit, the validator or the plugin. Its paths (`deck/`, `packages/toolkit/`, `scripts/shot.mjs`) are relative to `kits/slidev/`, which is laid out like a deck repository. Always invoke the `slides` skill before editing a slide.
 - **Docs** (`kits/docs/`): `@miragon/docs-starter` and its example site. Never edit `theme/cd-tokens.generated.css` by hand: it is a copy from the `miragon-brand` plugin, listed in `.miragon/brand-assets.yaml`, and CI checks it with `sha256sum -c .miragon/brand-assets.sha256`.
-- **Hub** (`kits/hub/packages/hub-template/`): see its README.
+- **Hub** (`kits/hub/packages/hub-template/`): see its README. Training hubs (`lib/hub`, `sync`/`check`) and customer pages (`hub-template new`, `kundenseite.mjs`, `templates/kundenseite/`, `auslieferung/`) share nothing; never put customer page code into `lib/hub`, `sync` would copy it into every training. `kits/hub/example/` is the output of `new` plus content: change the template, then the example (`test/kundenseite.test.mjs` compares them). Customer pages are German.
 
 ## Rules for the whole repo
 

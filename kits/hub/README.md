@@ -34,6 +34,10 @@ npm run dev:site
 
 Write your pages in `site/docs/` (the other language in its subfolder, `site/docs/en/` here) and your slides in `deck/`; `npm run dev` shows the deck alone. Before the site goes live, connect the repo to Netlify and set the password: `NETLIFY.md` in your new repo walks you through both. Then send participants the site address, the user name and the password.
 
+## Customer pages
+
+The same kit makes a protected page per Miragon customer, with results, contacts and appointments: `npx @miragon/hub-template@latest new <slug> --name "<customer>"`. The new repo's README walks through the setup, [example/](example/) shows the fictional Stadtwerke Musterstadt (from the repo root: `npm run build -w kits/docs/packages/docs-starter`, then `npm run dev -w kits/hub/example`; a test booking there lands in a real calendar), and [templates/auslieferung/](templates/auslieferung/) is the central delivery. Details: [@miragon/hub-template](packages/hub-template/README.md#customer-pages-profile-kunde).
+
 ## With your AI assistant
 
 The `create-training-hub` skill of the `miragon-slidev` Claude Code plugin walks you through setting up and running a training. Your new repo offers the plugin once you trust its folder in Claude Code; then ask it to set up a new training.

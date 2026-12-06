@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-// hub-template: keep the managed sign-in code in a training repo current.
+// hub-template: keep the managed sign-in code in a training repo current, and
+// scaffold a customer page.
 //
 //   hub-template sync     copy lib/hub/* into netlify/lib/hub/ (and write VERSION)
 //   hub-template check    exit 1 when netlify/lib/hub/ differs from this version
+//   hub-template new <slug> --name "<customer>"
+//                         write ./hub-<slug>, a customer page (kundenseite.mjs)
 //
 // The edge function runs on Deno and the functions on Node, and Netlify bundles
 // them separately, so the shared code is vendored into the repo (netlify/lib/hub)
@@ -10,7 +13,7 @@
 // copy from drifting: `sync` updates it, `check` (run in CI) fails when it is
 // stale or has been edited by hand.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,7 +50,22 @@ export async function check(target = TARGET) {
     return { ok: true };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const SELF_FILE = fileURLToPath(import.meta.url);
+
+function realPath(path) {
+    try {
+        return realpathSync(path);
+    } catch {
+        return "";
+    }
+}
+
+if (process.argv[2] === "new" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
+    // Compares real paths, so `new` also runs through the node_modules/.bin link
+    // (npx, npm run). Loaded only here: sync and check never import it.
+    const { runNew } = await import("../kundenseite.mjs");
+    process.exitCode = await runNew(process.argv.slice(3));
+} else if (process.argv[1] && resolve(process.argv[1]) === SELF_FILE) {
     const [command] = process.argv.slice(2);
     if (command === "sync") {
         console.log(`Synced netlify/lib/hub from @miragon/hub-template ${await sync()}`);
@@ -59,7 +77,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         }
         console.log("netlify/lib/hub matches @miragon/hub-template");
     } else {
-        console.log("Usage: hub-template <sync|check>");
+        console.log("Usage: hub-template <sync|check|new>");
         process.exit(command ? 1 : 0);
     }
 }
