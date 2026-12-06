@@ -36,7 +36,7 @@ Write your pages in `site/docs/` (the other language in its subfolder, `site/doc
 
 ## Customer pages
 
-The same kit makes a protected page per Miragon customer, with results, contacts and appointments: `npx @miragon/hub-template@latest new <slug> --name "<customer>"`. The new repo's README walks through the setup, [example/](example/) shows the fictional Stadtwerke Musterstadt (from the repo root: `npm run build -w kits/docs/packages/docs-starter`, then `npm run dev -w kits/hub/example`; a test booking there lands in a real calendar), and [templates/auslieferung/](templates/auslieferung/) is the central delivery. Details: [@miragon/hub-template](packages/hub-template/README.md#customer-pages-profile-kunde).
+The same kit makes a protected page per Miragon customer, with results, contacts and appointments: `npx @miragon/hub-template@latest new <slug> --name "<customer>"`. The new repo's README walks through the setup, including turning a customer's existing results repo `hub-<slug>` into the page, [example/](example/) shows the fictional Stadtwerke Musterstadt (from the repo root: `npm run build -w kits/docs/packages/docs-starter`, then `npm run dev -w kits/hub/example`; a test booking there lands in a real calendar), and [templates/auslieferung/](templates/auslieferung/) is the central delivery. Details: [@miragon/hub-template](packages/hub-template/README.md#customer-pages-profile-kunde).
 
 ## With your AI assistant
 

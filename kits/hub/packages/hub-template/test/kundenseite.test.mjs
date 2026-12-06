@@ -60,6 +60,8 @@ test("new writes the customer page repo, and kits/hub/example is its output", as
     assert.match(readme, /^# Kundenseite Stadtwerke Musterstadt$/m);
     assert.match(readme, /https:\/\/stadtwerke-musterstadt\.kunden\.miragon\.io/);
     assert.doesNotMatch(readme, /__KUNDE_/);
+    // The central delivery's messages point to these sections.
+    for (const abschnitt of ["Einrichten", "Ergebnis-Repo umbauen", "Schutz prüfen"]) assert.match(readme, new RegExp(`^## ${abschnitt}$`, "m"), abschnitt);
 });
 
 test("the customer page pins what the docs kit pins, is private and ignores local secrets", async () => {
@@ -116,37 +118,48 @@ test("the central delivery never runs the customer's code next to a secret, and 
         assert.doesNotMatch(jobs[name], /npm run|npm ci(?! --ignore-scripts)|vitepress build/, `${name} has a secret and runs nothing of the repo`);
     }
     assert.match(jobs.ausliefern, /\.custom_domain/, "the site from the list must have the customer's domain");
+    // A results repo of the Miragon Hub goes out only after its conversion: rohmaterial/ or hub.yml on main stops holen before anything leaves it.
+    assert.match(jobs.holen, /if \[ -e rohmaterial \] \|\| \[ -e hub\.yml \]; then\n[^\n]*::error::[^\n]*\(README der Kundenseite, Ergebnis-Repo umbauen\)[^\n]*\n\s+exit 1\n\s+fi\n/);
+    assert.ok(jobs.holen.indexOf("-e rohmaterial") < jobs.holen.indexOf("actions/upload-artifact"));
+    // A token Netlify refuses (the bot's has an expiry date) stops the run with a message, before anything is checked or deployed.
+    assert.match(jobs.ausliefern, /if ! info="\$\("\$netlify" api getSite [^\n]*\)"; then\n[^\n]*::error::[^\n]*\n\s+exit 1\n\s+fi\n/);
 
     // A build cannot bring redirects: a rule like `/* /index.html 401!` serves content with the password's status.
     assert.match(jobs.ausliefern, /if \[ -e "\$STAND\/site\/_redirects" \]; then\n[^\n]*\n\s+exit 1\n/);
-    // GESCHUETZT must be a 3xx or 4xx, checked before anything is deployed.
-    assert.match(jobs.ausliefern, /case "\$GESCHUETZT" in\n\s+\[34\]\[0-9\]\[0-9\]\) ;;\n\s+\*\) [^\n]*exit 1 ;;\n\s+esac/);
+    // Every deploy has an index.html, so an open page answers 2xx on / and the check below sees it.
+    assert.match(jobs.ausliefern, /if \[ ! -f "\$STAND\/site\/index\.html" \]; then\n[^\n]*::error::[^\n]*\n\s+exit 1\n/);
+    // GESCHUETZT must be a 3xx or 4xx, never 404 (a site without a deploy may answer it without the password), checked before anything is deployed.
+    assert.match(jobs.ausliefern, /case "\$GESCHUETZT" in\n\s+404\) [^\n]*exit 1 ;;\n\s+\[34\]\[0-9\]\[0-9\]\) ;;\n\s+\*\) [^\n]*exit 1 ;;\n\s+esac/);
     assert.ok(jobs.ausliefern.indexOf('case "$GESCHUETZT" in') < jobs.ausliefern.indexOf("api getSite"));
 
-    // Only 2xx, 3xx, 404, 405, 410, or the function's JSON on /api/termine, prove the site open; anything else proves nothing.
+    // Only a 2xx, or the function's JSON on /api/termine whatever the status (GESCHUETZT's included), proves the site open
+    // (ADR 0022 in the Miragon Hub, decisions 10 and 22). Anything else is unclear: a 3xx, a 404, a 5xx, no answer,
+    // GESCHUETZT with curl failing after it (a timeout, a cut connection), or GESCHUETZT on one path only. Nothing else sets schutz.
     assert.match(
         jobs.ausliefern,
-        /"\$GESCHUETZT"\) ;;\n\s+\[23\]\[0-9\]\[0-9\]\|404\|405\|410\)\n[^\n]*\n\s+schutz=offen ;;\n\s+\*\)\n[^\n]*\n\s+if \[ "\$pfad" = \/api\/termine \] && jq -e 'type == "object" and \(has\("fehler"\) or has\("termine"\)\)' "\$antwort" [^\n]*; then\n[^\n]*\n\s+schutz=offen\n\s+else\n[^\n]*\n[^\n]*schutz=unerreichbar[^\n]*\n\s+fi ;;\n\s+esac/,
+        /\n\s+if \[ "\$pfad" = \/api\/termine \] && jq -e 'type == "object" and \(has\("fehler"\) or has\("termine"\)\)' "\$antwort" >\/dev\/null 2>&1; then\n[^\n]*\n\s+schutz=offen\n\s+else\n(?:\s+#[^\n]*\n)*\s+case "\$status:\$code" in\n\s+"\$GESCHUETZT:0"\) ;;\n\s+2\[0-9\]\[0-9\]:\*\)\n[^\n]*\n\s+schutz=offen ;;\n\s+\*\)\n[^\n]*\n\s+if \[ "\$schutz" = geschuetzt \]; then schutz=unklar; fi ;;\n\s+esac\n\s+fi\n/,
     );
+    assert.deepEqual(jobs.ausliefern.match(/schutz=\w+/g), ["schutz=geschuetzt", "schutz=offen", "schutz=offen", "schutz=unklar"]);
     for (const [line] of jobs.ausliefern.matchAll(/^.*\$antwort.*$/gm)) {
         assert.match(line.trim(), /^status="\$\(curl -s -o "\$antwort" |^if \[ "\$pfad" = \/api\/termine \] && jq -e '[^']*' "\$antwort" >\/dev\/null 2>&1; then$|^rm -f "\$antwort"$/, `the answer is only read by jq, never printed: ${line.trim()}`);
     }
 
     const deploy = jobs.ausliefern.indexOf("--dir site --functions functions");
     const pruefen = [...jobs.ausliefern.matchAll(/^\s+pruefen$/gm)].map((match) => match.index);
-    assert.equal(pruefen.length, 3, "production is checked before the deploy, again after a first placeholder, and after the deploy");
-    assert.ok(pruefen[1] < deploy && deploy < pruefen[2]);
-    const zweige = [...jobs.ausliefern.matchAll(/^\s+offen\) (\w+) ;;\n\s+unerreichbar\)\n([\s\S]*?);;/gm)];
+    assert.equal(pruefen.length, 2, "production is checked once before the deploy and once after it");
+    assert.ok(pruefen[0] < deploy && deploy < pruefen[1]);
+    const zweige = [...jobs.ausliefern.matchAll(/^\s+offen\) (\w+) ;;\n\s+unklar\)\n([\s\S]*?);;/gm)];
     assert.equal(zweige.length, 2);
-    for (const [, offen, unerreichbar] of zweige) {
+    for (const [, offen, unklar] of zweige) {
         assert.equal(offen, "sperren", "the placeholder replaces the site when it is open");
-        assert.doesNotMatch(unerreichbar, /sperren|platzhalter/, "an unreachable domain keeps the deploy that is online");
-        assert.match(unerreichbar, /exit 1 $/);
+        assert.doesNotMatch(unklar, /sperren|platzhalter/, "an unclear answer keeps the deploy that is online");
+        assert.match(unklar, /exit 1 $/);
     }
-    assert.ok(zweige[0].index < deploy && deploy < zweige[1].index, "an unreachable domain stops the run before the deploy");
-    // The placeholder goes out only when the site is open: from sperren, or first on a site without a deploy, which it does not replace.
-    assert.equal(jobs.ausliefern.match(/(?<![\w/(])platzhalter(?![\w(])/g)?.length, 2);
-    assert.match(jobs.ausliefern, /\n\s+pruefen\n\s+if \[ "\$schutz" = offen \] && \[ "\$erstmals" = true \]; then\n[^\n]*\n\s+platzhalter\n\s+pruefen\n\s+fi\n/);
+    // Nothing happens between the first check and its verdict, and an unclear answer stops the run before the deploy.
+    assert.match(jobs.ausliefern.slice(pruefen[0], zweige[0].index), /^\s+pruefen\n\s+case "\$schutz" in\n$/);
+    assert.ok(zweige[0].index < deploy && deploy < zweige[1].index);
+    // The placeholder goes out only from sperren, so only when the site is provably open, a site without a deploy included.
+    assert.equal(jobs.ausliefern.match(/(?<![\w/(])platzhalter(?![\w(])/g)?.length, 1);
     assert.match(jobs.ausliefern, /sperren\(\) \{\n\s+if platzhalter; then/);
 });
 
