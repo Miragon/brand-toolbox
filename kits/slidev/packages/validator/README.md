@@ -13,9 +13,10 @@ It runs two kinds of checks:
   only introduce through the source is checked here, not in the browser.
 - **Rendered rules** — measured on the live, fully-revealed slide in headless
   Chromium (booted against a Slidev dev server). Reserved for what the source truly
-  cannot show: real layout geometry (`element-overflow`, `overlay-safe-area`) and
-  colours resolved through the CSS cascade (`heading-black`, `card-white`). These
-  four require the server; every other guardrail runs without it.
+  cannot show: real layout geometry (`element-overflow`, `overlay-safe-area`,
+  `window-size-independent`) and colours resolved through the CSS cascade
+  (`heading-black`, `card-white`). These five require the server; every other
+  guardrail runs without it.
 
 The content rules moved from rendered to source with no loss of author-facing
 coverage: Slidev does not enable the markdown-it `typographer` (no `---` → `—`) and
@@ -47,6 +48,7 @@ theme whose layouts and brand invariants the rules enforce.
 ```bash
 slidev-validator                 # source rules only (fast, CI-safe)
 slidev-validator --rendered      # also boot Slidev + Chromium and run rendered rules
+slidev-validator --entry example.md # a deck whose entry is not deck/slides.md
 slidev-validator --format json   # machine-readable report
 slidev-validator --pages "4-6"   # limit the rendered run to some slides
 slidev-validator --port 3030     # dev-server port for the rendered run
@@ -146,6 +148,7 @@ config, so a report — and a CI log — is self-describing.
 | `heading-black` | rendered | required | error |
 | `card-white` | rendered | required | error |
 | `overlay-safe-area` | rendered | required | error |
+| `window-size-independent` | rendered | recommended | error |
 
 `brand-palette` and `brand-logo-asset` read their expected values from
 `src/rules/source/brand-palette.json` — the validator's single machine-readable copy
@@ -177,6 +180,17 @@ slide frontmatter). `overlay-safe-area` reads the toolkit-owned safe-area model 
 cannot be switched off by a deck; its only escape hatch is a per-slide
 `safeAreaExceptions` frontmatter entry (with a reason), which is reported.
 
+`window-size-independent` renders every slide a second time in a 1920x1200 window
+(a presentation screen) beside the validator's 990x557 one and fails a slide whose
+layout differs between the two: an element moved, resized or got another font
+size. Slidev scales one fixed canvas to the window, so a slide only changes with
+the window when something sizes it from the window: viewport units (`vw`, `vh`,
+`vmin`, `vmax`), a media query on the window size or a script reading it. Such a
+slide passes every other check in the small window and then wraps or overflows on
+the presentation screen. The rule names the first element that changed. It sees
+the deck's own styles, the toolkit's and every addon's, so a component the deck
+cannot change goes into an `exceptions` entry for this rule.
+
 Ids are the **stable public API** — config files reference them, so they change
 only in a major version.
 
@@ -205,7 +219,8 @@ reproducible.
 - `src/engine.mjs` — classifies each violation (error / warn / suppressed /
   expired / off / skipped).
 - `src/rendered-runner.mjs` — boots/reuses Slidev, drives Chromium, measures.
-- `src/helpers.mjs` — file discovery. The source-file set is derived from Slidev's
+- `src/helpers.mjs` — file discovery, from the deck entry (`deck/slides.md`, or
+  `--entry`; the entry's folder stands for `deck/` in every scanned glob). The source-file set is derived from Slidev's
   own FS loader (following every `src:` import to any depth), not a fixed folder
   shape, so a flat `deck/chapter/<chapter>/` deck and a nested
   `deck/content/<topic>/<chapter>/slides.md` deck are both scanned in full. Excalidraw

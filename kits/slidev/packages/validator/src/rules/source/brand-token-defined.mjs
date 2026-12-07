@@ -1,7 +1,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { matchesAny } from '../../glob.mjs'
-import { repoRoot, toRel } from '../../helpers.mjs'
+import { inDeckDir, repoRoot, toRel } from '../../helpers.mjs'
 
 /**
  * Every `var(--miragon-*)` must resolve to a token that theme.css actually defines.
@@ -28,7 +28,7 @@ import { repoRoot, toRel } from '../../helpers.mjs'
 /** Where a token may be DEFINED. theme.css is the single token file by design. */
 const DEFINITION_FILES = ['packages/toolkit/styles/theme.css']
 
-/** Where a token may be USED. */
+/** Where a token may be USED (`deck/` stands for the deck's folder, see `inDeckDir`). */
 const USAGE_GLOBS = [
   'packages/toolkit/**/*.vue',
   'packages/toolkit/**/*.css',
@@ -80,6 +80,7 @@ function globRoot(glob) {
 
 /** Absolute paths of every file matching USAGE_GLOBS. */
 function usageFiles() {
+  const usageGlobs = USAGE_GLOBS.map(inDeckDir)
   const files = new Set()
   const walk = (dir) => {
     if (!existsSync(dir)) return
@@ -93,10 +94,10 @@ function usageFiles() {
         continue
       }
       if (st.isDirectory()) walk(p)
-      else if (matchesAny(toRel(p), USAGE_GLOBS)) files.add(p)
+      else if (matchesAny(toRel(p), usageGlobs)) files.add(p)
     }
   }
-  for (const r of new Set(USAGE_GLOBS.map(globRoot))) walk(join(repoRoot(), r))
+  for (const r of new Set(usageGlobs.map(globRoot))) walk(join(repoRoot(), r))
   return [...files].sort()
 }
 

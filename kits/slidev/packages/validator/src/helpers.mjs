@@ -3,7 +3,8 @@
  *
  * The validator runs against the deck in the CURRENT WORKING DIRECTORY: in the
  * template monorepo that is the repo root; in a scaffolded deck it is the deck
- * root. Both keep their slides under `deck/`, entered at `deck/slides.md`, but the
+ * root. Both keep their slides under `deck/`, entered at `deck/slides.md` (another
+ * entry via `--entry`), but the
  * on-disk shape below that is the DECK'S choice: the reference template is flat
  * (one folder per chapter), other decks nest arbitrarily (e.g.
  * `deck/content/<topic>/<chapter>/slides.md`). So source discovery derives the file
@@ -13,7 +14,7 @@
  */
 
 import { readdirSync, existsSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { load } from '@slidev/parser/fs'
 
 /** A file path made repo-relative with forward slashes (for display + glob match). */
@@ -26,14 +27,25 @@ export function repoRoot() {
   return process.env.SLIDEV_VALIDATOR_ROOT || process.cwd()
 }
 
-/** The single deck entry point. */
+/**
+ * The deck entry: `deck/slides.md`, or the file `--entry` names (set as
+ * `SLIDEV_VALIDATOR_ENTRY`, relative to the root) for a deck entered elsewhere.
+ */
 export function deckEntry() {
-  return join(repoRoot(), 'deck', 'slides.md')
+  const entry = process.env.SLIDEV_VALIDATOR_ENTRY
+  return entry ? resolve(repoRoot(), entry) : join(repoRoot(), 'deck', 'slides.md')
 }
 
-/** The deck root everything under `deck/` is discovered from. */
+/** The deck root everything is discovered from: the entry's folder (`deck/` by default). */
 export function deckDir() {
-  return join(repoRoot(), 'deck')
+  return dirname(deckEntry())
+}
+
+/** A repo-relative glob written for the default `deck/` folder, moved to the deck's real folder. */
+export function inDeckDir(glob) {
+  if (!glob.startsWith('deck/')) return glob
+  const dir = toRel(deckDir())
+  return dir ? `${dir}/${glob.slice('deck/'.length)}` : glob.slice('deck/'.length)
 }
 
 /**
@@ -112,6 +124,16 @@ export function excalidrawSvgFiles() {
 
 /** The Slidev canvas is a fixed 16:9 box. Anything rendering past it overflows. */
 export const CANVAS = { width: 980, height: 552 }
+
+/** The validator's own browser window: the canvas plus a small margin. */
+export const VALIDATOR_WINDOW = { width: CANVAS.width + 10, height: CANVAS.height + 5 }
+
+/**
+ * A presentation screen for `window-size-independent`: a slide must look the same in
+ * it. Larger than any viewport breakpoint and 16:10, so a rule on the window's
+ * aspect ratio shows up too.
+ */
+export const PRESENTATION_WINDOW = { width: 1920, height: 1200 }
 
 /**
  * Sub-pixel slack: layout/scroll measurements jitter by ~1px. Real overflow

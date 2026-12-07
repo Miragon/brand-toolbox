@@ -8,7 +8,7 @@
  *   slidev-validator migrate         adopt the validator in an existing deck (config + scripts)
  *   slidev-validator rules           list every rule id, type, category, and default severity
  *
- * Flags: --pages "4-6", --port 3030, --format json, --config <path>,
+ * Flags: --entry <file>, --pages "4-6", --port 3030, --format json, --config <path>,
  *        --max-warnings <n>, -v/--version, -h/--help.
  *
  * Exit code is non-zero on any error-severity violation, an expired exception, a
@@ -16,7 +16,7 @@
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { validate, ConfigError, selfInfo, resolvedToolkitVersion, ruleCatalog } from '../src/index.mjs'
 import { formatText, toJson } from '../src/report.mjs'
@@ -42,13 +42,14 @@ export default {
 const USAGE = `Usage: slidev-validator [command] [options]
 
 Commands:
-  (default)                run the validator over ./deck (source rules)
+  (default)                run the validator over the deck (source rules)
   init                     write a starter slidev-validator.config.mjs
   migrate                  adopt the validator in an existing deck (config + scripts)
   rules                    list every rule id, type, category, and default severity
 
 Options:
   --rendered               also run the rendered (browser) checks
+  --entry <file>           the deck's entry file (default deck/slides.md)
   --pages "4-6"            limit the rendered run to some slides ("2,5,9" or "4-6")
   --port <n>               dev-server port for the rendered run (default 3030)
   --format json            machine-readable report
@@ -63,6 +64,7 @@ function parse(argv) {
     allowPositionals: true,
     options: {
       rendered: { type: 'boolean' },
+      entry: { type: 'string' },
       pages: { type: 'string' },
       port: { type: 'string' },
       format: { type: 'string' },
@@ -144,6 +146,13 @@ function cmdRules(values) {
 }
 
 async function cmdRun(values) {
+  if (values.entry) {
+    if (!existsSync(resolve(values.entry))) {
+      console.error(`Deck entry not found: ${values.entry}`)
+      return 2
+    }
+    process.env.SLIDEV_VALIDATOR_ENTRY = resolve(values.entry)
+  }
   try {
     const { results, summary, meta } = await validate({
       rendered: !!values.rendered,

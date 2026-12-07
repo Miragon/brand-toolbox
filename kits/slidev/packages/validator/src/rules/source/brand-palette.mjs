@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { repoRoot, toRel } from '../../helpers.mjs'
+import { inDeckDir, repoRoot, toRel } from '../../helpers.mjs'
 import { matchesAny } from '../../glob.mjs'
 
 /**
@@ -300,7 +300,8 @@ function globRoot(glob) {
 
 /** Every file under the configured `scan.include` globs, minus `scan.exclude`. */
 export function scanFiles() {
-  const { include, exclude = [] } = BRAND.scan
+  const include = BRAND.scan.include.map(inDeckDir)
+  const exclude = (BRAND.scan.exclude ?? []).map(inDeckDir)
   const files = new Set()
   const walk = (dir) => {
     if (!existsSync(dir)) return
