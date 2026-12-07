@@ -11,6 +11,14 @@
     <CalBooking :people="[{ name: 'Dominik Horn', role: 'Co-Founder', photo: '/team/dominik-horn.webp', calUser: 'dominik-horn',
       events: [{ slug: '15min', label: '15 Min' }, { slug: '30min', label: '30 Min' }] }]" />
 
+  query hängt Parameter an die Adresse der Buchungsseite, an das iframe wie an den Link, etwa die Referenz einer
+  Kundenseite als { "metadata[hubRef]": referenz }: nur Strings, je Wert höchstens 500 Zeichen, embed, embedType und
+  theme bleiben fest (cal-adresse.mjs). Eine geänderte query lädt das iframe neu. Wer eine braucht, bindet die
+  Komponente deshalb erst ein, wenn sie da ist, und ändert sie danach nicht mehr. Ohne query bleibt alles wie zuvor.
+
+  Nach einer Buchung meldet die Komponente booked, ohne Daten: Die Buchung in bookingSuccessfulV2 (mit UID) liest sie
+  nicht.
+
   Ohne embed.js: Das iframe spricht das Protokoll von Cal selbst. Die Seite meldet __iframeReady, wir
   schicken ihr das Aussehen (ui: ohne Details des Termintyps, ohne Rahmen, Farben der Seite) und
   parentKnowsIframeReady, erst dann wird sie sichtbar und meldet linkReady. Ihre Höhe meldet sie mit
@@ -21,19 +29,22 @@
   Box, so steht der Kalender an der Kante der anderen Zeilen. Sonst bekommt Cal die volle Breite. Die
   Fußzeile schneiden wir in beiden Fällen ab: Impressum und Datenschutz stehen in der Rechtsleiste.
 
-  Cal lässt sich nur von freigegebenen Origins einrahmen (Repo Miragon/ops, workloads/cal-diy,
-  istio.framing.users, je Benutzername). Meldet sich die Seite nicht binnen 15 Sekunden, etwa auf
-  einem nicht freigegebenen Port oder in einem Deploy Preview, steht statt ihrer der Link auf Cal.
+  Cal lässt sich nur von freigegebenen Origins einrahmen (Repo Miragon/ops, workloads/cal-diy/helmrelease.yaml,
+  istio.framing.allUsers für die Buchungsseiten aller Benutzer: der Miragon Hub, http://localhost:5173 und, geplant,
+  https://*.on.miragon.io). Meldet sich die Seite nicht binnen 15 Sekunden, etwa auf einem nicht freigegebenen Port oder
+  in einem Deploy Preview, steht statt ihrer der Link auf Cal.
 -->
 <script setup lang="ts">
 import { useData, withBase } from "vitepress"
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { calAdressen } from "./cal-adresse.mjs"
 
 type CalEvent = { slug: string; label: string }
 type CalPerson = { name: string; role: string; photo?: string; calUser: string; events: CalEvent[] }
-const props = withDefaults(defineProps<{ people: CalPerson[]; calOrigin?: string }>(), {
+const props = withDefaults(defineProps<{ people: CalPerson[]; calOrigin?: string; query?: Record<string, string> }>(), {
   calOrigin: "https://cal.miragon.io",
 })
+const emit = defineEmits<{ booked: [] }>()
 
 // Der Namensraum steht im Namen des iframe und in ?embed=, Cal setzt ihn vor jedes Ereignis.
 const NAMESPACE = "miragon"
@@ -89,11 +100,18 @@ let slotObserver: ResizeObserver | undefined
 
 const person = computed(() => props.people[selectedPerson.value])
 const event = computed(() => person.value.events.find((e) => e.slug === selectedSlug.value) ?? person.value.events[0])
-const bookingPage = computed(() => `${props.calOrigin}/${person.value.calUser}/${event.value.slug}`)
-const embedUrl = computed(() => {
-  const query = new URLSearchParams({ embed: NAMESPACE, embedType: "inline", theme: isDark.value ? "dark" : "light" })
-  return `${bookingPage.value}/embed?${query}`
-})
+const addresses = computed(() =>
+  calAdressen({
+    calOrigin: props.calOrigin,
+    calUser: person.value.calUser,
+    slug: event.value.slug,
+    dark: isDark.value,
+    namensraum: NAMESPACE,
+    query: props.query,
+  }),
+)
+const bookingPage = computed(() => addresses.value.link)
+const embedUrl = computed(() => addresses.value.einbettung)
 
 function selectPerson(index: number) {
   selectedPerson.value = index
@@ -171,6 +189,10 @@ function receive(message: MessageEvent) {
       break
     case "linkFailed":
       failed.value = true
+      break
+    // Nur das Ereignis, nie seine Daten: Darin steht die Buchung mit UID.
+    case "bookingSuccessfulV2":
+      emit("booked")
       break
   }
 }
