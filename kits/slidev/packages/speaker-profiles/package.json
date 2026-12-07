@@ -27,8 +27,8 @@
     "slidev": ">=0.48.0"
   },
   "devDependencies": {
-    "@slidev/parser": "53.2.0",
-    "@slidev/types": "53.2.0"
+    "@slidev/parser": "53.2.1",
+    "@slidev/types": "53.2.1"
   },
   "peerDependencies": {
     "@slidev/parser": "^53.0.0",

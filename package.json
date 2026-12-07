@@ -40,7 +40,7 @@
     }
   },
   "devDependencies": {
-    "@miragon/bpmnlint-plugin-rules": "0.24.1",
+    "@miragon/bpmnlint-plugin-rules": "0.25.0",
     "bpmnlint": "12.2.0",
     "zeebe-bpmn-moddle": "2.0.0"
   }
