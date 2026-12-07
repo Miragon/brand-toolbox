@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.4](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.9.3...slidev-validator-v0.9.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* **slidev-validator:** measure a slide only once it has stopped moving ([#363](https://github.com/Miragon/brand-toolbox/issues/363)) ([a4dd34b](https://github.com/Miragon/brand-toolbox/commit/a4dd34b825d7e7b524ab7c4502005762583ffaf1))
+
 ## [0.9.3](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.9.2...slidev-validator-v0.9.3) (2026-12-07)
 
 
