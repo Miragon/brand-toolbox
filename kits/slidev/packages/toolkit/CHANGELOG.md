@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.1](https://github.com/Miragon/brand-toolbox/compare/v2.9.0...v2.9.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **slidev-toolkit:** size slide text relative to the slide, not the window ([#365](https://github.com/Miragon/brand-toolbox/issues/365)) ([000fb41](https://github.com/Miragon/brand-toolbox/commit/000fb41c7864312730e4cb40ef4507b9a99b06e0))
+
 ## [2.9.0](https://github.com/Miragon/brand-toolbox/compare/v2.8.1...v2.9.0) (2026-12-07)
 
 
