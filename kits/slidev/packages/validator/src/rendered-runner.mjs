@@ -51,7 +51,40 @@ async function ensureServer(url, port, log) {
   }
 }
 
-/** Navigate to slide `n`, fully reveal it (all clicks), settle fonts + transitions. */
+/** Animation frames in a row without layout movement before a slide counts as settled. */
+const STILL_FRAMES = 5
+
+/**
+ * Resolve once slide `n` has stopped moving: its own box and every element box in it
+ * unchanged for STILL_FRAMES animation frames. A slide transition (`slide-up`) or a
+ * click animation shifts content after its classes are gone, and a slow machine
+ * stretches that tail, so a fixed wait would measure a slide still on its way in.
+ * Gives up after 5s and measures anyway, so a slide that never settles still gets checked.
+ */
+async function waitForStillSlide(page, n) {
+  await page
+    .waitForFunction(
+      ({ n, stillFrames }) => {
+        const root = document.querySelector(`.slidev-page-${n}:not(.disable-view-transition)`)
+        if (!root) return false
+        const layout = [root, ...root.querySelectorAll('*')]
+          .map((el) => {
+            const r = el.getBoundingClientRect()
+            return `${r.left},${r.top},${r.width},${r.height}`
+          })
+          .join('|')
+        const previous = window.__slidevValidatorStill
+        const frames = previous?.slide === n && previous.layout === layout ? previous.frames + 1 : 0
+        window.__slidevValidatorStill = { slide: n, layout, frames }
+        return frames >= stillFrames
+      },
+      { n, stillFrames: STILL_FRAMES },
+      { polling: 'raf', timeout: 5000 },
+    )
+    .catch(() => {})
+}
+
+/** Navigate to slide `n`, fully reveal it (all clicks), settle fonts, transitions and layout. */
 async function gotoSlideRevealed(page, n) {
   await page.evaluate((n) => window.__slidev__.nav.go(n), n)
   await page.waitForFunction((n) => window.__slidev__.nav.currentPage === n, n)
@@ -59,7 +92,7 @@ async function gotoSlideRevealed(page, n) {
   const clicks = await page.evaluate(() => window.__slidev__.nav.clicksTotal)
   if (clicks > 0) await page.evaluate(({ n, c }) => window.__slidev__.nav.go(n, c), { n, c: clicks })
   await page.evaluate(() => document.fonts?.ready)
-  await page.waitForTimeout(200)
+  await waitForStillSlide(page, n)
 }
 
 /**
