@@ -172,7 +172,9 @@ test("the skill's example page builds in a new customer page, and the skill's ch
     for (const datei of dateien) writeFileSync(datei, datei.endsWith(".svg") ? svg : "%PDF-1.4\n");
 
     // Step 8 of the skill: the probe as the repo's CI runs it, the model check and git status.
-    const { KUNDENSEITE_SCHLUESSEL: _, ...env } = process.env;
+    // As in the repo Miragon/hub-werke, also when this runs in the CI of another repo.
+    const { KUNDENSEITE_SCHLUESSEL: _, ...ohneSchluessel } = process.env;
+    const env = { ...ohneSchluessel, GITHUB_REPOSITORY: "Miragon/hub-werke" };
     let ausgabe = "";
     const probe = () => {
         ausgabe = "";

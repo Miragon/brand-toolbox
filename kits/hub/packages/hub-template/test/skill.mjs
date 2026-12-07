@@ -45,6 +45,11 @@ export function modellZeile(endungen) {
 }
 /** Lists every new file on its own line, also in a new folder. */
 export const STATUS_ZEILE = "git status --short --untracked-files=all";
+/** The skill's branch, and the only push it knows: `main` takes changes only through a pull request with a green probe. */
+export const BRANCH = "ergebnis/<name>";
+export const PUSH_ZEILE = `git push -u origin ${BRANCH}`;
+/** What github.com offers on an upload; the skill's way without a shell takes it. */
+export const UPLOAD_ZWEIG = '"Create a new branch for this commit and start a pull request"';
 
 /**
  * The rules that keep a result page fit for the customer: per section of SKILL.md, the
@@ -149,7 +154,7 @@ function verweisFehler({ bild, text, ziel }) {
 
 /**
  * Lists what does not match, each entry as "<area>: <what>", [] when all is well.
- * Areas: kopf, regeln, alt, pfade, beispiele, befehle, manifest.
+ * Areas: kopf, regeln, alt, pfade, beispiele, befehle, weg, manifest.
  */
 export function pruefen(t) {
     const fehler = [];
@@ -163,7 +168,7 @@ export function pruefen(t) {
     const beschreibung = felder.description ?? "";
     if (!beschreibung || beschreibung.length > 1024 || /[<>]/.test(beschreibung)) melde("kopf", "description fehlt, ist länger als 1024 Zeichen oder hat < oder >");
 
-    // regeln: what the customer sees and the rules a result page keeps (ADR 0022 in the Miragon Hub, decision 28), each with its point.
+    // regeln: what the customer sees and the rules a result page keeps (ADR 0022 in the Miragon Hub, decision 28 and F9), each with its point.
     for (const name of ["What the customer sees", "Rules", "Steps", "Checklist"]) if (!new RegExp(`^## ${name}$`, "m").test(t.skill)) melde("regeln", `kein Abschnitt ${name}`);
     for (const [name, regeln] of Object.entries(REGELN)) {
         const text = abschnitt(t.skill, name);
@@ -249,6 +254,17 @@ export function pruefen(t) {
     if (!modell.length || modell.some((z) => z !== modellZeile(t.modellEndungen))) melde("befehle", `die Prüfung auf Modelldateien ist nicht ${modellZeile(t.modellEndungen)}`);
     const status = zeilen.filter((z) => z.startsWith("git status"));
     if (!status.length || status.some((z) => z !== STATUS_ZEILE)) melde("befehle", `git status nur als ${STATUS_ZEILE}`);
+
+    // weg: on both paths, with a shell and on claude.ai, a branch and a pull request, never main; the consultant merges.
+    const schritte = abschnitt(t.skill, "Steps");
+    if (!schritte.includes(`git switch -c ${BRANCH}`)) melde("weg", `kein eigener Branch ${BRANCH}`);
+    if (!schritte.includes("Never commit or push to `main`")) melde("weg", "SKILL.md verbietet Commit und Push auf main nicht");
+    const pushes = [...t.skill.matchAll(/git push[^`\n]*/g)].map((m) => m[0].trim());
+    if (!pushes.length || pushes.some((p) => p !== PUSH_ZEILE)) melde("weg", `git push nur als ${PUSH_ZEILE}, nicht ${pushes}`);
+    if (!schritte.includes(UPLOAD_ZWEIG)) melde("weg", `der Weg ohne Shell lädt nicht mit ${UPLOAD_ZWEIG} hoch`);
+    if (/gh pr merge|--admin|(?:directly|straight) to (?:the )?`?main/i.test(t.skill.replace("nothing straight to `main`.", ""))) melde("weg", "SKILL.md merged selbst oder schreibt direkt auf main");
+    if (!schritte.includes("the consultant merges")) melde("weg", "SKILL.md sagt nicht, dass die Beraterin oder der Berater merged");
+    if (!abschnitt(t.skill, "Checklist").includes(`the branch \`${BRANCH}\` and a pull request, nothing straight to \`main\``)) melde("weg", "die Checkliste fragt nicht nach Branch und Pull Request");
 
     // manifest: the plugin is miragon-hub, released by release-please like miragon-slidev.
     const plugin = JSON.parse(t.pluginJson);

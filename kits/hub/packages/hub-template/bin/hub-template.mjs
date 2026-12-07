@@ -9,6 +9,9 @@
 //   hub-template bauen [--probe]
 //                         the Netlify build of a customer page, run by its
 //                         netlify.toml: checks the password first (auslieferung/)
+//   hub-template nachpruefen
+//                         the daily check of a published customer page, run by
+//                         the CI of its repo (auslieferung/nachpruefen.mjs)
 //
 // The edge function runs on Deno and the functions on Node, and Netlify bundles
 // them separately, so the shared code is vendored into the repo (netlify/lib/hub)
@@ -64,13 +67,17 @@ function realPath(path) {
 }
 
 if (process.argv[2] === "new" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
-    // Compares real paths, so `new` and `bauen` also run through the node_modules/.bin
-    // link (npx, npm run). Loaded only here: sync and check never import them.
+    // Compares real paths, so `new`, `bauen` and `nachpruefen` also run through the
+    // node_modules/.bin link (npx, npm run). Loaded only here: sync and check never
+    // import them.
     const { runNew } = await import("../kundenseite.mjs");
     process.exitCode = await runNew(process.argv.slice(3));
 } else if (process.argv[2] === "bauen" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
     const { runBauen } = await import("../auslieferung/bauen.mjs");
     process.exitCode = await runBauen(process.argv.slice(3));
+} else if (process.argv[2] === "nachpruefen" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
+    const { runNachpruefen } = await import("../auslieferung/nachpruefen.mjs");
+    process.exitCode = await runNachpruefen(process.argv.slice(3));
 } else if (process.argv[1] && resolve(process.argv[1]) === SELF_FILE) {
     const [command] = process.argv.slice(2);
     if (command === "sync") {
@@ -83,7 +90,7 @@ if (process.argv[2] === "new" && process.argv[1] && realPath(process.argv[1]) ==
         }
         console.log("netlify/lib/hub matches @miragon/hub-template");
     } else {
-        console.log("Usage: hub-template <sync|check|new|bauen>");
+        console.log("Usage: hub-template <sync|check|new|bauen|nachpruefen>");
         process.exit(command ? 1 : 0);
     }
 }

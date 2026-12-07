@@ -6,7 +6,7 @@ Skills for Miragon consultants who keep a customer page: the repo `Miragon/hub-<
 
 | Skill | Invoke as | Purpose |
 |---|---|---|
-| `hub-ergebnis` | `/miragon-hub:hub-ergebnis` | Turns workshop notes, slides, a model or another work result into a German result page in `docs/ergebnisse/`, with its line in the list, pictures and PDFs in `docs/public/ergebnisse/`, models only as an image or PDF without the model inside (BPMN as SVG), Miro boards only as a link, every export read like the page, and nothing internal. It builds the page like the repo's CI, looks for model files in the whole repo and shows the preview before the pull request, and it says what the merge does: whatever reaches `main` is live at once. |
+| `hub-ergebnis` | `/miragon-hub:hub-ergebnis` | Turns workshop notes, slides, a model or another work result into a German result page in `docs/ergebnisse/`, with its line in the list, pictures and PDFs in `docs/public/ergebnisse/`, models only as an image or PDF without the model inside (BPMN as SVG), Miro boards only as a link, every export read like the page, and nothing internal. It builds the page like the repo's CI, looks for model files in the whole repo and shows the preview before the pull request, which it opens from a branch of its own, never on `main`, and it says what the merge does: whatever reaches `main` is live at once. |
 
 The skill is also **model-invoked**: in a customer page repo, "Schreib aus diesen Notizen zum Workshop vom 14. Oktober eine Ergebnisseite." is enough. What the page says stays the consultant's decision, and so does the merge.
 
@@ -44,6 +44,7 @@ The skill follows the customer page template, so the template's tests check it (
 - the paths, the example page and its line in the list match what `new` writes, its README and the example in [`kits/hub/example`](../example);
 - each rule keeps its point, not only its heading (`REGELN` in [`test/skill.mjs`](../packages/hub-template/test/skill.mjs)): no prices or hours, roles instead of names, exports read like the page, links only to the site and Miro, no model file and no image with its model, no recordings, only invented content until the contract allows it, and what taking a page back really takes;
 - the commands are those of the repo's CI and README, the model check names every ending `hub-template bauen` refuses (`MODELL_ENDUNGEN`) and also sees files not added yet, and `git status` lists every new file;
+- it always works on the branch `ergebnis/<name>` and ends in a pull request, on claude.ai through github.com's upload to a new branch, never straight to `main`, which takes changes only through a pull request with a green probe; the consultant merges;
 - nothing of the Miragon Hub's former results repos;
 - each check against broken copies, so a check that cannot fail is noticed.
 

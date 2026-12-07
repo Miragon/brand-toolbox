@@ -36,9 +36,9 @@ The repo's `README.md` ("Inhalte pflegen") and the example in Miragon/brand-tool
 
 ## Steps
 
-1. **Is this a customer page?** Its `netlify.toml` runs `hub-template bauen` and it has `docs/ergebnisse/index.md`. Then run `npm ci` and the probe of step 8 on the unchanged checkout. If anything is missing or fails, stop and show the message: the repo is no customer page yet, or it is broken, and a person fixes that first. A results repo from the Miragon Hub becomes a customer page after the [customer page guide](https://github.com/Miragon/brand-toolbox/blob/main/kits/hub/packages/hub-template/templates/kundenseite/README.md#ergebnis-repo-umbauen) in Miragon/brand-toolbox, which its own README does not have.
+1. **Is this a customer page?** Its `netlify.toml` runs `hub-template bauen` and it has `docs/ergebnisse/index.md`. Then run `npm ci` and the probe of step 8 on the unchanged checkout. If anything is missing or fails, stop and show the message: the repo is no customer page yet, or it is broken, and a person fixes that first. A results repo from the Miragon Hub never becomes a customer page: a person archives it and starts a new repo after the [customer page guide](https://github.com/Miragon/brand-toolbox/blob/main/kits/hub/packages/hub-template/templates/kundenseite/README.md#ergebnis-repo-abl%C3%B6sen) in Miragon/brand-toolbox. Do not copy files from such a repo or its archive yourself.
 2. **Read the material.** Settle the title, the occasion (workshop, meeting) with its date, and what the customer should take away. Ask for what is missing.
-3. **Branch** from an up-to-date `main`: `git switch main && git pull && git switch -c ergebnis/<name>`. Never commit to `main` directly.
+3. **Branch** from an up-to-date `main`: `git switch main && git pull && git switch -c ergebnis/<name>`. Never commit or push to `main`: it takes changes only through a pull request whose probe is green, and GitHub refuses a direct push.
 4. **Name:** short, lowercase letters, digits and hyphens, umlauts written out (`zaehlerwechsel`). The page is `docs/ergebnisse/<name>.md`, its files start with the name, such as `docs/public/ergebnisse/<name>.svg` and `<name>-folien.pdf`. None of them may exist yet.
 5. **Files** into `docs/public/ergebnisse/`, each well below 50 MiB (GitHub warns at 50 MiB and refuses 100 MiB), each opened and read like the page (Rules):
    - BPMN as SVG, other models as an export without their model (Rules).
@@ -61,7 +61,7 @@ The repo's `README.md` ("Inhalte pflegen") and the example in Miragon/brand-tool
    ```
 
    `bauen --probe` is the repo's CI, and the build at Netlify runs the same checks before it publishes the page: it builds the site and fails on a missing picture or PDF, on a link to a file the site does not have, on a dead link between pages, and on a model file or an image that carries its model anywhere under `docs/`. The `grep` line looks for model files in the whole repo, also outside `docs/` and not added yet, and must print nothing. `git status` lists every new file on its own line: only the page, the list and the files of this result. Then `npm run dev` and show the consultant the page and the list in the preview.
-9. **Hand over.** Show the page and say plainly: merged to `main`, it is live for everyone with the password within minutes. Commit, push and open the pull request (`gh pr create`) only when the consultant wants it; the consultant merges.
+9. **Hand over.** Show the page and say plainly: merged to `main`, it is live for everyone with the password within minutes. Commit, push the branch (`git push -u origin ergebnis/<name>`) and open the pull request (`gh pr create`) only when the consultant wants it; the repo's CI runs the probe on it, and the consultant merges once it is green.
 
    **Without a shell,** as in claude.ai: put the page, the changed list and the files into one ZIP with the repo's paths (`docs/ergebnisse/<name>.md`, `docs/ergebnisse/index.md` and the files under `docs/public/ergebnisse/`). The consultant unpacks it and drags its folder `docs` into a single upload at the root of the repo on github.com (Add file → Upload files, "Create a new branch for this commit and start a pull request"). The repo's CI then runs the probe on that branch. Say what nobody has checked then: the `grep` line and `git status` have not run, nobody has seen the preview, and only the consultant can read the page and its files for anything internal.
 
@@ -111,4 +111,5 @@ Zum Nachlesen: die [Folien des Workshops](/ergebnisse/eingangskanaele-folien.pdf
 - [ ] Nothing internal: no notes for Miragon, prices, amounts, hours or effort, no assessments; next steps with roles, not names.
 - [ ] No raw material and no recording in the commit: `git status` listed only the files of this result.
 - [ ] `bauen --probe` passed, and the consultant has seen the preview.
+- [ ] Everything goes through the branch `ergebnis/<name>` and a pull request, nothing straight to `main`.
 - [ ] The consultant knows that the merge to `main` publishes the page at once, and how to take it back.

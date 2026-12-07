@@ -1,138 +1,22 @@
 // The Netlify build of a customer page (auslieferung/bauen.mjs) and its password check
 // (auslieferung/schutz.mjs) against a stand-in for production on 127.0.0.1: every
-// answer the rule of ADR 0022 (decisions 10 and 22) knows, what the build publishes for
-// each, where it stops before any request, and that no log line quotes an answer.
+// answer the rule of ADR 0022 (decisions 10, 22, 27 and 29) knows, what the build
+// publishes for each, where it stops before any request, and that no log line quotes an
+// answer.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import test from "node:test";
+import test, { after } from "node:test";
 
 import { AUSGABE, AUSGABE_FUNCTIONS, AUSGABE_SITE, DIST, FREMDE_AUSGABEN, PLATZHALTER, bauen } from "../auslieferung/bauen.mjs";
 import { abrufen, geschuetztAus, schutzPruefen } from "../auslieferung/schutz.mjs";
+import { FRIST, GEHEIM, GESCHUETZT_401, JSON_FEHLER, JSON_TERMINE, SZENARIEN, freierPort, ohneAntwort, produktion } from "./produktion.mjs";
 
 const AUSLIEFERUNG = fileURLToPath(new URL("../auslieferung/", import.meta.url));
 const TEMPLATE = fileURLToPath(new URL("../templates/kundenseite/", import.meta.url));
-const FRIST = { fristMs: 400 };
-// Every body of the stand-in carries this; it may never reach a log line.
-const GEHEIM = "termin-geheim";
-const JSON_FEHLER = `{"fehler":"hub","x":"${GEHEIM}"}`;
-const JSON_TERMINE = `{"termine":[{"beginn":"${GEHEIM}"}],"referenz":null}`;
-const HTML = `<!doctype html><title>${GEHEIM}</title>`;
-const GESCHUETZT_401 = { status: 401, body: `<p>Passwort ${GEHEIM}</p>` };
-
-/** Answers one request as `art` says: a status and body, a stall, a cut-off body, a reset, a 1xx. */
-function antworte(art, req, res) {
-    if (art.reset) return req.socket.destroy();
-    if (art.vorDemKopf) return; // no answer at all until the deadline
-    if (art.status === 101) return req.socket.end("HTTP/1.1 101 Switching Protocols\r\n\r\n");
-    const body = art.body ?? HTML;
-    const headers = { "content-type": art.type ?? (body.startsWith("{") ? "application/json" : "text/html"), ...(art.location ? { location: art.location } : {}) };
-    if (art.haengt) {
-        res.writeHead(art.status, headers);
-        res.write(body.slice(0, 5)); // the status and a few bytes, then nothing
-        return;
-    }
-    if (art.abbruch) {
-        res.writeHead(art.status, { ...headers, "content-length": String(Buffer.byteLength(body) + 100) });
-        res.write(art.abbruch);
-        setTimeout(() => req.socket.destroy(), 20);
-        return;
-    }
-    res.writeHead(art.status, headers);
-    res.end(art.groesse ? "x".repeat(art.groesse) : body);
-}
-
-/** Production as a stand-in: `antworten["/"]` and `antworten["/api/termine"]`, every request recorded. */
-async function produktion(antworten) {
-    const anfragen = [];
-    const server = createServer((req, res) => {
-        anfragen.push({ url: req.url, headers: req.headers });
-        antworte(antworten[req.url] ?? { status: 404 }, req, res);
-    });
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const { port } = server.address();
-    return {
-        adresse: `http://127.0.0.1:${port}`,
-        port,
-        anfragen,
-        close: () =>
-            new Promise((resolve) => {
-                server.closeAllConnections();
-                server.close(resolve);
-            }),
-    };
-}
-
-/** A port nothing listens on. */
-async function freierPort() {
-    const server = createServer();
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const { port } = server.address();
-    await new Promise((resolve) => server.close(resolve));
-    return port;
-}
-
-function ohneAntwort(text) {
-    assert.ok(!text.includes(GEHEIM), `a message quotes an answer: ${text}`);
-}
-
-// The scenarios of the delivery's simulation (69 runs against stubbed curl), as far as they
-// concern the check before a deploy. [name, GESCHUETZT, how / answers, how /api/termine answers, verdict]
-const SZENARIEN = [
-    // Protected
-    ["geschützt", 401, GESCHUETZT_401, GESCHUETZT_401, "geschuetzt"],
-    ["GESCHUETZT 302 erlaubt", 302, { status: 302, location: "/.netlify/login" }, { status: 302, location: "/.netlify/login" }, "geschuetzt"],
-    // Provably open: a 2xx or the function's JSON, whatever the other path answers
-    ["offen: / 200", 401, { status: 200 }, GESCHUETZT_401, "offen"],
-    ["offen: / 204", 401, { status: 204, body: "" }, GESCHUETZT_401, "offen"],
-    ["offen: / 200, dann Zeitüberschreitung", 401, { status: 200, haengt: true }, GESCHUETZT_401, "offen"],
-    ["offen: /api/termine 200 mit Terminen", 401, GESCHUETZT_401, { status: 200, body: JSON_TERMINE }, "offen"],
-    ["offen: /api/termine 503 mit JSON der Function", 401, GESCHUETZT_401, { status: 503, body: JSON_FEHLER }, "offen"],
-    ["offen: /api/termine 502 mit JSON der Function", 401, GESCHUETZT_401, { status: 502, body: JSON_FEHLER }, "offen"],
-    ["offen: /api/termine 504 mit JSON der Function", 401, GESCHUETZT_401, { status: 504, body: JSON_FEHLER }, "offen"],
-    ["offen: /api/termine 405 mit JSON der Function", 401, GESCHUETZT_401, { status: 405, body: '{"fehler":"methode"}' }, "offen"],
-    ["offen: /api/termine JSON der Function mit 401 = GESCHUETZT", 401, GESCHUETZT_401, { status: 401, body: JSON_FEHLER }, "offen"],
-    ["offen gewinnt: / 503, /api/termine 200", 401, { status: 503 }, { status: 200 }, "offen"],
-    ["offen gewinnt: / 200, /api/termine ohne Antwort", 401, { status: 200 }, { reset: true }, "offen"],
-    ["offen gewinnt: / 429, /api/termine 503 mit JSON", 401, { status: 429 }, { status: 503, body: JSON_FEHLER }, "offen"],
-    ["offen gewinnt: / 404, /api/termine 200", 401, { status: 404 }, { status: 200 }, "offen"],
-    ["offen gewinnt: / 301, /api/termine 502 mit JSON", 401, { status: 301, location: "/x" }, { status: 502, body: JSON_FEHLER }, "offen"],
-    ["offen gewinnt: / 401, /api/termine 200", 401, GESCHUETZT_401, { status: 200 }, "offen"],
-    ["offen: / 200, zu lang", 401, { status: 200, groesse: 1_048_577 }, GESCHUETZT_401, "offen"],
-    // Not clearly protected: the build stops, Netlify keeps the deploy online
-    ["unklar: / 401, /api/termine 404", 401, GESCHUETZT_401, { status: 404 }, "unklar"],
-    ["unklar: / 404, /api/termine 401", 401, { status: 404 }, GESCHUETZT_401, "unklar"],
-    ["unklar: / 401, /api/termine 302", 401, GESCHUETZT_401, { status: 302, location: "/" }, "unklar"],
-    ["unklar: / 401, /api/termine 403", 401, GESCHUETZT_401, { status: 403 }, "unklar"],
-    ["unklar: / 401, /api/termine 429", 401, GESCHUETZT_401, { status: 429 }, "unklar"],
-    ["unklar: GESCHUETZT 302, / 302, /api/termine 401", 302, { status: 302, location: "/x" }, GESCHUETZT_401, "unklar"],
-    ["unklar: beide 404 (Site ohne Deploy)", 401, { status: 404 }, { status: 404 }, "unklar"],
-    ["unklar: / 301", 401, { status: 301, location: "/" }, GESCHUETZT_401, "unklar"],
-    ["unklar: beide 302 auf eine offene Seite, nicht gefolgt", 401, { status: 302, location: "/offen" }, { status: 302, location: "/offen" }, "unklar"],
-    ["unklar: / 405", 401, { status: 405 }, GESCHUETZT_401, "unklar"],
-    ["unklar: / 410", 401, { status: 410 }, GESCHUETZT_401, "unklar"],
-    ["unklar: / 403", 401, { status: 403 }, GESCHUETZT_401, "unklar"],
-    ["unklar: / 408", 401, { status: 408 }, GESCHUETZT_401, "unklar"],
-    ["unklar: / 101", 401, { status: 101 }, GESCHUETZT_401, "unklar"],
-    ["unklar: / 503", 401, { status: 503 }, GESCHUETZT_401, "unklar"],
-    ["unklar: / 503 mit JSON (nur /api/termine zählt)", 401, { status: 503, body: JSON_FEHLER }, GESCHUETZT_401, "unklar"],
-    ["unklar: /api/termine 503 mit HTML", 401, GESCHUETZT_401, { status: 503 }, "unklar"],
-    ["unklar: /api/termine 503 mit fremdem JSON", 401, GESCHUETZT_401, { status: 503, body: `{"message":"${GEHEIM}"}` }, "unklar"],
-    ["unklar: /api/termine 503 mit JSON-Liste", 401, GESCHUETZT_401, { status: 503, body: `["fehler","${GEHEIM}"]` }, "unklar"],
-    ["unklar: /api/termine 502 mit HTML, / geschützt", 401, GESCHUETZT_401, { status: 502 }, "unklar"],
-    ["unklar: Zeitüberschreitung vor dem Kopf", 401, { vorDemKopf: true }, { vorDemKopf: true }, "unklar"],
-    ["unklar: Verbindung zurückgesetzt", 401, { reset: true }, { reset: true }, "unklar"],
-    ["unklar: beide GESCHUETZT, dann Zeitüberschreitung", 401, { status: 401, haengt: true }, { status: 401, haengt: true }, "unklar"],
-    ["unklar: nur /api/termine GESCHUETZT, dann Zeitüberschreitung", 401, GESCHUETZT_401, { status: 401, haengt: true }, "unklar"],
-    ["unklar: /api/termine GESCHUETZT, Abbruch mitten im JSON", 401, GESCHUETZT_401, { status: 401, body: JSON_FEHLER, abbruch: '{"fehler":' }, "unklar"],
-    ["unklar: / GESCHUETZT, Verbindung abgebrochen", 401, { status: 401, abbruch: "<p>Pass" }, GESCHUETZT_401, "unklar"],
-    ["unklar: / 404 mit Inhalt, /api/termine 502 mit HTML", 401, { status: 404, body: `<h1>${GEHEIM}</h1>` }, { status: 502 }, "unklar"],
-    ["unklar: / GESCHUETZT, zu lang", 401, { status: 401, groesse: 1_048_577 }, GESCHUETZT_401, "unklar"],
-];
 
 for (const [name, geschuetzt, wurzel, api, erwartet] of SZENARIEN) {
     test(`Prüfung: ${name}`, async () => {
@@ -173,7 +57,7 @@ test("Prüfung: no answer at all (unknown host, refused, TLS against plain HTTP)
 test("Prüfung: a request reads the whole body and says when it could not", async () => {
     const prod = await produktion({ "/": { status: 401, body: "ganz" }, "/api/termine": { status: 401, abbruch: '{"fehler":' } });
     try {
-        assert.deepEqual(await abrufen(prod.adresse, "/", FRIST), { status: 401, vollstaendig: true, text: "ganz" });
+        assert.deepEqual(await abrufen(prod.adresse, "/", FRIST), { status: 401, vollstaendig: true, fremdesZiel: false, text: "ganz" });
         const abgebrochen = await abrufen(prod.adresse, "/api/termine", FRIST);
         assert.equal(abgebrochen.status, 401);
         assert.equal(abgebrochen.vollstaendig, false);
@@ -181,6 +65,50 @@ test("Prüfung: a request reads the whole body and says when it could not", asyn
     } finally {
         await prod.close();
     }
+});
+
+test("Prüfung: a request says only whether a 3xx leads to another origin, never where", async () => {
+    const prod = await produktion({
+        "/relativ": { status: 302, location: "/.netlify/login" },
+        "/gleich": { status: 301, location: (host) => `http://${host}/${GEHEIM}` },
+        "/leer": { status: 302, location: "" },
+        "/ohne": { status: 302 },
+        "/kein-3xx": { status: 200, location: `https://${GEHEIM}.example/` },
+        "/fremd": { status: 301, location: `https://${GEHEIM}.netlify.app/` },
+        "/fremder-port": { status: 307, location: (host) => `http://${host.split(":")[0]}:1/` },
+        "/anderes-schema": { status: 308, location: (host) => `https://${host}/` },
+        "/kaputt": { status: 302, location: "http://[" },
+        "/abgebrochen": { status: 302, location: `https://${GEHEIM}.netlify.app/`, haengt: true },
+        "/zu-lang": { status: 301, location: `https://${GEHEIM}.netlify.app/`, groesse: 1_048_577 },
+    });
+    try {
+        for (const [pfad, fremd] of [
+            ["/relativ", false],
+            ["/gleich", false],
+            ["/leer", false],
+            ["/ohne", false],
+            ["/kein-3xx", false],
+            ["/fremd", true],
+            ["/fremder-port", true],
+            ["/anderes-schema", true],
+            ["/kaputt", true],
+            ["/abgebrochen", true],
+            ["/zu-lang", true],
+        ]) {
+            const antwort = await abrufen(prod.adresse, pfad, FRIST);
+            assert.equal(antwort.fremdesZiel, fremd, pfad);
+            assert.ok(!Object.keys(antwort).some((k) => !["status", "vollstaendig", "fremdesZiel", "text", "fehler"].includes(k)), `${pfad}: never the Location itself`);
+        }
+        assert.deepEqual(
+            prod.anfragen.map((a) => a.url),
+            ["/relativ", "/gleich", "/leer", "/ohne", "/kein-3xx", "/fremd", "/fremder-port", "/anderes-schema", "/kaputt", "/abgebrochen", "/zu-lang"],
+            "no redirect followed",
+        );
+    } finally {
+        await prod.close();
+    }
+    const keine = await abrufen(`http://127.0.0.1:${await freierPort()}`, "/", FRIST);
+    assert.equal(keine.fremdesZiel, false);
 });
 
 test("GESCHUETZT: empty means placeholder, only a 3xx or 4xx other than 404 counts", () => {
@@ -200,9 +128,14 @@ const TOML = readFileSync(join(TEMPLATE, "netlify.toml"), "utf8");
 
 const git = (cwd, ...args) => assert.equal(spawnSync("git", args, { cwd, stdio: "ignore" }).status, 0, `git ${args.join(" ")}`);
 
+// Every repo a test makes goes again when the file is done.
+const angelegt = [];
+after(() => angelegt.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+
 /** A clone of a customer page, as Netlify and the CI have it: a git work tree (`klon: false` leaves git out). */
 function repo(dateien = {}, { klon = true } = {}) {
     const dir = mkdtempSync(join(tmpdir(), "kundenseite-bauen-"));
+    angelegt.push(dir);
     const alle = {
         "package.json": JSON.stringify({ name: `hub-${SLUG}`, private: true }),
         "netlify.toml": TOML,
@@ -278,7 +211,7 @@ test("bauen: protected, the page goes out with the function and the headers from
     assert.match(r.log, /ist geschützt/);
 });
 
-test("bauen: without GESCHUETZT only the placeholder, without a request (C-1)", async () => {
+test("bauen: without GESCHUETZT only the placeholder, without a request (F10 in ADR 0022)", async () => {
     for (const GESCHUETZT of ["", "  ", undefined]) {
         const r = await lauf({ env: { GESCHUETZT }, antworten: { "/": { status: 200 }, "/api/termine": { status: 200, body: JSON_TERMINE } } });
         assert.equal(r.code, 0, r.log);
@@ -335,7 +268,7 @@ test("bauen: unclear, nothing is built and Netlify keeps the deploy online", asy
     }
 });
 
-test("bauen: stops before any request outside production (C-3)", async () => {
+test("bauen: stops before any request outside production (F12 in ADR 0022)", async () => {
     for (const CONTEXT of ["deploy-preview", "branch-deploy", "dev", "", undefined]) {
         const r = await lauf({ env: { CONTEXT } });
         assert.equal(r.code, 1, String(CONTEXT));
@@ -345,7 +278,7 @@ test("bauen: stops before any request outside production (C-3)", async () => {
     }
 });
 
-test("bauen: stops when the main domain is not https://<slug>.on.miragon.io (C-4)", async () => {
+test("bauen: stops when the main domain is not https://<slug>.on.miragon.io (F13 in ADR 0022)", async () => {
     for (const URL of [
         undefined,
         "",
@@ -368,7 +301,7 @@ test("bauen: stops when the main domain is not https://<slug>.on.miragon.io (C-4
     assert.equal(r.code, 0, r.log);
 });
 
-test("bauen: a results repo before its conversion never gets content, an open one gets the placeholder (C-4)", async () => {
+test("bauen: files of a results repo never get content, an open one gets the placeholder (F13 in ADR 0022)", async () => {
     for (const dateien of [{ "rohmaterial/": "" }, { "hub.yml": "kunde: x\n" }, { "rohmaterial/notiz.md": "x", "hub.yml": "" }]) {
         // Protected: checked after the requests, so it stops before the page is built.
         const geschuetzt = await lauf({ dateien });
@@ -376,7 +309,7 @@ test("bauen: a results repo before its conversion never gets content, an open on
         assert.deepEqual(geschuetzt.anfragen, ["/", "/api/termine"]);
         assert.equal(geschuetzt.gebaut, 0);
         assert.ok(!existsSync(join(geschuetzt.cwd, AUSGABE)));
-        assert.match(geschuetzt.log, /Ergebnis-Repo umbauen/);
+        assert.match(geschuetzt.log, /Ergebnis-Repo ablösen/);
         // Provably open: the placeholder still replaces what is online.
         const offen = await lauf({ dateien, antworten: { "/": { status: 200 }, "/api/termine": { status: 404 } } });
         assert.equal(offen.code, 0, offen.log);
@@ -404,7 +337,7 @@ const FREMDE_TOML = [
     ["no netlify.toml", null, /netlify\.toml fehlt/],
 ];
 
-test("bauen: stops unless netlify.toml is the package's, GESCHUETZT aside (F11)", async () => {
+test("bauen: stops unless netlify.toml is the package's, GESCHUETZT aside (F11 in ADR 0022)", async () => {
     for (const [was, toml, grund = /netlify\.toml ist nicht die aus @miragon\/hub-template [0-9.]+, erste Abweichung in Zeile \d+\./] of FREMDE_TOML) {
         assert.notEqual(toml, TOML, was);
         // Netlify would publish them with the placeholder too, and the CI is the only check of a netlify.toml that no longer runs bauen.
@@ -485,7 +418,7 @@ test("bauen: GESCHUETZT must be a 3xx or 4xx other than 404, checked before any 
     }
 });
 
-test("bauen: a page without index.html, with _redirects or a failed build never goes out (D-5)", async () => {
+test("bauen: a page without index.html, with _redirects or a failed build never goes out (decision 29 and F11 in ADR 0022)", async () => {
     for (const [seitenOptionen, grund] of [
         [{ dateien: { "ergebnisse/index.html": "<p>x</p>" } }, /index\.html/],
         [{ dateien: { "index.html": "<p>x</p>", _redirects: "/* /index.html 401!\n" } }, /_redirects/],
@@ -539,7 +472,7 @@ const MIT_MODELL = {
     "alt.svg": '<svg xmlns="http://www.w3.org/2000/svg"><metadata><mxGraphModel><root/></mxGraphModel></metadata></svg>',
 };
 
-test("bauen: a model file or an image that carries its model under docs/ never goes out (F4, F5)", async () => {
+test("bauen: a model file or an image that carries its model under docs/ never goes out (F13 in ADR 0022)", async () => {
     const faelle = [
         ...["prozess.bpmn", "Prozess.BPMN", "regeln.dmn", "karte.wmap", "plan.ttm.json", "kontext.cml", "skizze.excalidraw", "skizze.drawio"].map((name) => ({ [`docs/public/ergebnisse/${name}`]: "x" })),
         { "docs/ergebnisse/regeln.dmn": "x" },
@@ -580,7 +513,7 @@ test("bauen: a model file or an image that carries its model under docs/ never g
     assert.equal(gut.code, 0, gut.log);
 });
 
-test("bauen: a page that links a file of its own the build does not have never goes out (F10)", async () => {
+test("bauen: a page that links a file of its own the build does not have never goes out (F13 in ADR 0022)", async () => {
     for (const [seite, html] of [
         ["index.html", '<a href="/ergebnisse/folien.pdf">Folien</a>'],
         ["index.html", '<img src="/ergebnisse/bild.svg" alt="Bild">'],
@@ -632,5 +565,18 @@ test("bauen --probe: checks the repo and builds, without Netlify, a request or o
         const falsch = await lauf({ probe: true, ...optionen });
         assert.equal(falsch.code, 1);
         assert.match(falsch.log, grund);
+    }
+});
+
+test("bauen --probe: in GitHub Actions only in the repo Miragon/hub-<slug> of package.json", async () => {
+    for (const GITHUB_REPOSITORY of [`Miragon/hub-${SLUG}`, `miragon/HUB-${SLUG}`, "", undefined]) {
+        const r = await lauf({ probe: true, env: { GITHUB_REPOSITORY } });
+        assert.equal(r.code, 0, `${GITHUB_REPOSITORY}: ${r.log}`);
+    }
+    for (const GITHUB_REPOSITORY of ["Miragon/hub-anderer-kunde", `Miragon/hub-${SLUG}-archiv`, `Andere/hub-${SLUG}`, "Miragon/brand-toolbox"]) {
+        const r = await lauf({ probe: true, env: { GITHUB_REPOSITORY } });
+        assert.equal(r.code, 1, `${GITHUB_REPOSITORY}: ${r.log}`);
+        assert.equal(r.gebaut, 0, "stops before the page is built");
+        assert.match(r.log, new RegExp(`^fehler: package\\.json heißt hub-${SLUG}, das Repo aber "${GITHUB_REPOSITORY}"\\. Beide gehören zusammen`, "m"));
     }
 });

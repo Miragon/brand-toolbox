@@ -17,15 +17,21 @@
 // 3. It stops when the site's main address is not https://<slug>.on.miragon.io, then
 //    requests / and /api/termine without the password (schutz.mjs): provably open gives
 //    the placeholder, unclear stops the build and Netlify keeps the deploy online.
-// 4. Only when production is clearly protected: it stops on a results repo of the
-//    Miragon Hub before its conversion (rohmaterial/, hub.yml), on a model file or an
-//    image that carries its model under docs/, and on a page without index.html, with
+// 4. Only when production is clearly protected: it stops on files of a results repo of
+//    the Miragon Hub (rohmaterial/, hub.yml), which a customer page never takes over (a
+//    new repo replaces such a repo, it is never converted), on a model file or an image
+//    that carries its model under docs/, and on a page without index.html, with
 //    _redirects or with a link to a file of its own it does not have. Else the page goes
 //    out with the function /api/termine and the headers, both from this package.
 //
 // `--probe` (the repo's CI) checks the repo and builds the page, without Netlify,
 // without a request and without AUSGABE. It is the only check of a netlify.toml that no
-// longer runs this build at all. It never prints an answer, the password or the key.
+// longer runs this build at all. In GitHub Actions it also stops when the repo is not
+// Miragon/hub-<slug> of package.json. It never prints an answer, the password or the key.
+// `hub-template nachpruefen` (nachpruefen.mjs) repeats the requests of rule 3 once a day in
+// the repo's CI, with the build's verdict while GESCHUETZT is set and a rule of its own for
+// an empty one (platzhalterPruefen in schutz.mjs). The domain check of rule 3 is not
+// repeated: it reads the domain from package.json, not from Netlify.
 
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -72,10 +78,11 @@ export const PLATZHALTER =
 
 const USAGE = "Aufruf: hub-template bauen [--probe]";
 
-class Abbruch extends Error {}
+/** A stop with a German message for the log, never an answer, the password or the key. */
+export class Abbruch extends Error {}
 
 /** The slug from package.json, which `hub-template new` names hub-<slug>. */
-function slugAus(cwd) {
+export function slugAus(cwd) {
     let name;
     try {
         name = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")).name;
@@ -85,6 +92,19 @@ function slugAus(cwd) {
     const slug = typeof name === "string" && name.startsWith("hub-") ? name.slice(4) : "";
     if (!SLUG.test(slug)) throw new Abbruch(`package.json heißt ${JSON.stringify(name)}, nicht hub-<slug> wie das Repo der Kundenseite.`);
     return slug;
+}
+
+/**
+ * In GitHub Actions (GITHUB_REPOSITORY set) the repo must be Miragon/hub-<slug> of the
+ * slug in package.json. A slug copied from another customer page would otherwise pass
+ * the probe, and the daily check would measure that customer's site instead.
+ */
+export function repoPruefen(env, slug) {
+    const repo = env.GITHUB_REPOSITORY;
+    if (repo === undefined || repo === "") return;
+    if (repo.toLowerCase() !== `miragon/hub-${slug}`) {
+        throw new Abbruch(`package.json heißt hub-${slug}, das Repo aber ${JSON.stringify(repo)}. Beide gehören zusammen: name in package.json ist hub-<slug> des Repos Miragon/hub-<slug>, nach ihm prüft der Build die Domain und misst die Nachprüfung die Seite.`);
+    }
 }
 
 /** Every file under `dir`, as paths relative to it with /, without the folders `ohne` names. */
@@ -99,12 +119,15 @@ function dateienUnter(dir, ohne = [], rel = "") {
 const liste = (pfade, n = 10) => `${pfade.slice(0, n).join(", ")}${pfade.length > n ? ` und ${pfade.length - n} weitere` : ""}`;
 
 /**
- * What only content needs: no results repo of the Miragon Hub before its conversion,
- * and under docs/ no model file and no image that carries its model.
+ * What only content needs: none of the files of a results repo of the Miragon Hub (in
+ * case someone copies them over from the archive), and under docs/ no model file and no
+ * image that carries its model.
  */
 function inhaltPruefen(cwd) {
     if (existsSync(join(cwd, "rohmaterial")) || existsSync(join(cwd, "hub.yml"))) {
-        throw new Abbruch("Das Repo enthält rohmaterial/ oder hub.yml, es ist noch ein Ergebnis-Repo. Erst umbauen (README, „Ergebnis-Repo umbauen“).");
+        throw new Abbruch(
+            "Das Repo enthält rohmaterial/ oder hub.yml aus einem Ergebnis-Repo des Miragon Hub. Auf eine Kundenseite kommen nur die freigegebenen Ergebnisse als Seiten, nie Dateien wie diese: entfernen. Stammt das Repo vom Ergebnis-Repo ab, mit dessen Historie, ein neues ohne Historie anlegen (README, „Ergebnis-Repo ablösen“).",
+        );
     }
     const docs = join(cwd, "docs");
     if (!existsSync(docs)) return;
@@ -123,10 +146,21 @@ function inhaltPruefen(cwd) {
     }
 }
 
+/** The one line of netlify.toml a customer page sets itself, with its value. */
+const GESCHUETZT_ZEILE = /^ {2}GESCHUETZT = "([^"\\\n]*)"$/gm;
+
+/**
+ * The value of GESCHUETZT in netlify.toml as Netlify hands it to the build, or null
+ * without exactly one line `  GESCHUETZT = "<Status>"`. Read by `nachpruefen` as well.
+ */
+export function geschuetztInToml(text) {
+    const treffer = [...text.replaceAll("\r\n", "\n").matchAll(GESCHUETZT_ZEILE)];
+    return treffer.length === 1 ? treffer[0][1] : null;
+}
+
 /** netlify.toml without the value of GESCHUETZT, or null without exactly one such line. */
 function ohneGeschuetzt(text) {
-    const zeile = /^ {2}GESCHUETZT = "[^"\\\n]*"$/gm;
-    return (text.match(zeile) ?? []).length === 1 ? text.replace(zeile, '  GESCHUETZT = ""') : null;
+    return geschuetztInToml(text) === null ? null : text.replace(GESCHUETZT_ZEILE, '  GESCHUETZT = ""');
 }
 
 /**
@@ -286,7 +320,7 @@ export async function bauen({ cwd = process.cwd(), env = process.env, probe = fa
         schluesselPruefen(env);
         eigenesPruefen(cwd);
         if (probe) {
-            slugAus(cwd);
+            repoPruefen(env, slugAus(cwd));
             inhaltPruefen(cwd);
             if ((await seiteBauen({ cwd, env })) !== 0) throw new Abbruch("npm run build ist gescheitert.");
             standPruefen(cwd);
