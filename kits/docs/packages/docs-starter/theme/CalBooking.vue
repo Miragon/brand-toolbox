@@ -31,7 +31,7 @@
 
   Cal lässt sich nur von freigegebenen Origins einrahmen (Repo Miragon/ops, workloads/cal-diy/helmrelease.yaml,
   istio.framing.allUsers für die Buchungsseiten aller Benutzer: der Miragon Hub, http://localhost:5173 und, geplant,
-  https://*.kunden.miragon.io). Meldet sich die Seite nicht binnen 15 Sekunden, etwa auf einem nicht freigegebenen Port oder
+  https://*.on.miragon.io). Meldet sich die Seite nicht binnen 15 Sekunden, etwa auf einem nicht freigegebenen Port oder
   in einem Deploy Preview, steht statt ihrer der Link auf Cal.
 -->
 <script setup lang="ts">

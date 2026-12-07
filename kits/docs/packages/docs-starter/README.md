@@ -86,7 +86,7 @@ const contacts = [
 
 With at least 720px for the calendar, the component shows only the inside of Cal's booking box, flush with the other rows: in a 1024px wide frame Cal draws that box 760px wide in the middle, with the instance's 92px footer below (measured on cal.miragon.io, constants in the component). If the instance changes that layout, the cut-out shifts; with less room, Cal gets the full width and its own layout.
 
-Cal lets only allowed origins frame a booking page: in `Miragon/ops`, `workloads/cal-diy/helmrelease.yaml`, `istio.framing.allUsers` lists the origins that may frame the booking pages of every user: the Miragon Hub, `http://localhost:5173` (the port of `vitepress dev`) and, planned, the customer pages under `https://*.kunden.miragon.io`. A new origin goes there once, not once per user. On any other origin the page does not load, and after 15 seconds the component shows a link to the booking page instead.
+Cal lets only allowed origins frame a booking page: in `Miragon/ops`, `workloads/cal-diy/helmrelease.yaml`, `istio.framing.allUsers` lists the origins that may frame the booking pages of every user: the Miragon Hub, `http://localhost:5173` (the port of `vitepress dev`) and, planned, the customer pages under `https://*.on.miragon.io`. A new origin goes there once, not once per user. On any other origin the page does not load, and after 15 seconds the component shows a link to the booking page instead.
 
 ## Options
 
