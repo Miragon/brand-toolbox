@@ -1,0 +1,5 @@
+# Put into every customer page, placeholder included, by its build (hub-template bauen).
+# No search engine indexes it, and links to other sites do not carry its address.
+/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: same-origin

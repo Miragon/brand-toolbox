@@ -1,0 +1,26 @@
+{
+  "name": "hub-stadtwerke-musterstadt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "@braintree/sanitize-url": "7.1.2",
+    "cytoscape": "3.35.0",
+    "cytoscape-cose-bilkent": "4.1.0",
+    "dayjs": "1.11.23",
+    "debug": "4.4.3",
+    "mermaid": "12.4.0",
+    "vitepress": "1.6.4",
+    "vitepress-plugin-mermaid": "2.0.17"
+  },
+  "overrides": {
+    "vite": "6.4.5",
+    "vitepress-plugin-mermaid": {
+      "mermaid": "$mermaid"
+    }
+  }
+}

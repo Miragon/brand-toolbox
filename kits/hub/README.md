@@ -34,9 +34,15 @@ npm run dev:site
 
 Write your pages in `site/docs/` (the other language in its subfolder, `site/docs/en/` here) and your slides in `deck/`; `npm run dev` shows the deck alone. Before the site goes live, connect the repo to Netlify and set the password: `NETLIFY.md` in your new repo walks you through both. Then send participants the site address, the user name and the password.
 
+## Customer pages
+
+The same kit makes a protected page per Miragon customer, with results, contacts and appointments: `npx @miragon/hub-template@latest new <slug> --name "<customer>"`. Netlify builds each page from its own repo and publishes it at `<slug>.on.miragon.io`, but only content it has checked to be behind the password, and the repo's CI checks once a day that it still is. The new repo's README walks through the setup, including protecting `main` and replacing a customer's existing results repo `hub-<slug>` with a new repo without its history, and [example/](example/) shows the fictional Stadtwerke Musterstadt (from the repo root: `npm run build -w kits/docs/packages/docs-starter`, then `npm run dev -w kits/hub/example`; a test booking there lands in a real calendar). Details: [@miragon/hub-template](packages/hub-template/README.md#customer-pages-profile-kunde).
+
 ## With your AI assistant
 
 The `create-training-hub` skill of the `miragon-slidev` Claude Code plugin walks you through setting up and running a training. Your new repo offers the plugin once you trust its folder in Claude Code; then ask it to set up a new training.
+
+For customer pages, the `hub-ergebnis` skill of the `miragon-hub` plugin turns workshop notes, slides or a model into a result page, with models only as an image or PDF and nothing internal, and builds it before the pull request. Miragon staff install it from the internal `Miragon/skills` marketplace: [plugin/](plugin/README.md).
 
 ## Help and feedback
 

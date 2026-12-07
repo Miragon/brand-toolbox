@@ -5,7 +5,8 @@
   "workspaces": [
     "kits/*/packages/*",
     "kits/slidev/deck",
-    "kits/docs/example"
+    "kits/docs/example",
+    "kits/hub/example"
   ],
   "scripts": {
     "dev": "npm run dev -w kits/slidev/deck",

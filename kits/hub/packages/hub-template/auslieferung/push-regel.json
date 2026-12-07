@@ -1,0 +1,14 @@
+{
+  "name": "rohmaterial",
+  "target": "push",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "rules": [
+    {
+      "type": "file_path_restriction",
+      "parameters": {
+        "restricted_file_paths": ["rohmaterial/**/*", "hub.yml"]
+      }
+    }
+  ]
+}

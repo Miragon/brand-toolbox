@@ -1,0 +1,28 @@
+# Kundenseite, verwaltet von @miragon/hub-template (Profil kunde). Von Hand nur GESCHUETZT unten
+# eintragen (README, „Einrichten“), alles andere kommt mit dem Paket (README, „Aktualisieren“).
+#
+# Netlify baut nur main und veröffentlicht sofort. Der Build fragt die Seite und /api/termine erst
+# ohne Passwort ab und baut den Inhalt nur, wenn beide mit GESCHUETZT antworten (README,
+# „Veröffentlichen“). Er schreibt alles, was Netlify veröffentlicht, selbst nach .kundenseite/: die
+# Seite oder den Platzhalter, die Function nur bei geschützter Seite.
+
+[build]
+  command = "node node_modules/@miragon/hub-template/bin/hub-template.mjs bauen"
+  publish = ".kundenseite/site"
+
+[functions]
+  directory = ".kundenseite/functions"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Der Status, mit dem diese Site ohne Passwort auf / und /api/termine antwortet, gemessen nach
+  # README, „Einrichten“: ein 3xx oder 4xx, nie 404. Leer zeigt die Site nur den Platzhalter.
+  GESCHUETZT = ""
+
+# Keine zweite Adresse neben Production, die das Passwort vielleicht nicht schützt: Deploy Previews
+# und Branch Deploys scheitern, auch wenn sie jemand bei Netlify einschaltet.
+[context.deploy-preview]
+  command = "echo 'Kundenseiten haben keine Deploy Previews (README, Einrichten).' >&2; exit 1"
+
+[context.branch-deploy]
+  command = "echo 'Kundenseiten haben keine Branch Deploys (README, Einrichten).' >&2; exit 1"

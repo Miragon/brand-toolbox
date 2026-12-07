@@ -1,0 +1,62 @@
+name: CI
+
+# Ohne Secrets, ohne Netlify, veröffentlicht nichts: Netlify baut und veröffentlicht nur main selbst
+# (README, „Veröffentlichen“). Verwaltet von @miragon/hub-template (Profil kunde).
+# - probe: baut jeden Pull Request, main und jeden Lauf von Hand zur Probe. Die Regel für main verlangt
+#   ihn grün (README, „Einrichten“, Schritt 1), darum heißt der Job wie der Check in main-regel.json. Er
+#   läuft auch von Hand: Ein übersprungener Job meldet „Success“, und ein Lauf von Hand auf dem Branch
+#   eines Pull Request ersetzte sonst dessen rote Probe. Nur im geplanten Lauf auf main bleibt er aus.
+# - nachpruefen: misst einmal am Tag, ob die Seite noch hinter dem Passwort liegt, bei leerem GESCHUETZT,
+#   ob sie ohne Passwort nicht mehr als den Platzhalter zeigt, und scheitert sonst. GitHub schickt dann
+#   eine Mail (README, „Einrichten“, Schritt 1).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Täglich um 05:17 UTC (06:17 MEZ, 07:17 MESZ), nicht zur vollen Stunde, wenn GitHub geplante Läufe
+    # am ehesten verschiebt oder auslässt.
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # „Zuletzt aktualisiert“ kommt aus der Git-Historie.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Wie der Build bei Netlify, ohne die Abfrage der Seite: netlify.toml wie aus dem Paket, keine eigenen
+      # Functions, Weiterleitungen oder Einstellungen, kein rohmaterial/ und keine hub.yml aus einem
+      # Ergebnis-Repo, keine Modelldateien unter docs/, Startseite da, keine Links auf fehlende Dateien.
+      # Prüft als Einziges eine netlify.toml, die den Build bei Netlify nicht mehr aufruft.
+      - run: node node_modules/@miragon/hub-template/bin/hub-template.mjs bauen --probe
+
+  nachpruefen:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Ruft / und /api/termine ohne Passwort ab, wie der Build, mit GESCHUETZT aus netlify.toml, auch
+      # wenn es leer ist. Baut nichts neu und nimmt nichts vom Netz.
+      - run: node node_modules/@miragon/hub-template/bin/hub-template.mjs nachpruefen

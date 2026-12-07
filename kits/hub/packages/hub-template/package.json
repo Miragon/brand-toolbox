@@ -2,13 +2,14 @@
   "name": "@miragon/hub-template",
   "version": "0.3.4",
   "type": "module",
-  "description": "Sign-in gate for Miragon training hubs on Netlify: signed session cookie, login/logout functions, edge gate, rate limit and the login pages. Scaffolded by `npm create @miragon/slidev-deck -- --hub`; `hub-template sync` updates the managed files.",
+  "description": "Two Netlify profiles for Miragon: the sign-in gate of training hubs (scaffolded by `npm create @miragon/slidev-deck -- --hub`, kept current by `hub-template sync`) and customer pages built with @miragon/docs-starter (`hub-template new <slug> --name <customer>`).",
   "keywords": [
     "miragon",
     "netlify",
     "training",
     "hub",
-    "login"
+    "login",
+    "customer-page"
   ],
   "license": "MIT",
   "repository": {
@@ -22,7 +23,8 @@
     "hub-template": "bin/hub-template.mjs"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test/*.test.mjs",
+    "test:beispiel": "node --test test/beispiel.check.mjs"
   },
   "engines": {
     "node": ">=22.22.0"
@@ -31,7 +33,9 @@
     "bin",
     "lib",
     "templates",
-    "scaffold.mjs"
+    "auslieferung",
+    "scaffold.mjs",
+    "kundenseite.mjs"
   ],
   "publishConfig": {
     "access": "public",
@@ -41,5 +45,15 @@
     "./scaffold": "./scaffold.mjs",
     "./config": "./lib/hub/config.mjs",
     "./package.json": "./package.json"
+  },
+  "devDependencies": {
+    "@braintree/sanitize-url": "7.1.2",
+    "cytoscape": "3.35.0",
+    "cytoscape-cose-bilkent": "4.1.0",
+    "dayjs": "1.11.23",
+    "debug": "4.4.3",
+    "mermaid": "12.4.0",
+    "vitepress": "1.6.4",
+    "vitepress-plugin-mermaid": "2.0.17"
   }
 }
