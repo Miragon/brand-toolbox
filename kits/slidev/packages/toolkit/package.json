@@ -27,11 +27,11 @@
     }
   },
   "dependencies": {
-    "@iconify-json/lucide": "1.2.160"
+    "@iconify-json/lucide": "1.2.161"
   },
   "devDependencies": {
     "@paper-design/shaders": "0.0.82",
-    "@slidev/types": "53.2.0"
+    "@slidev/types": "53.2.1"
   },
   "peerDependencies": {
     "@paper-design/shaders": ">=0.0.82 <0.1.0",
