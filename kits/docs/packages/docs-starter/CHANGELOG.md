@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v1.2.0...docs-starter-v2.0.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **docs-starter:** siteUrl is required. A build without it stops with "miragonDocs: siteUrl fehlt". Add siteUrl: "https://miragon.github.io" to miragonDocs({ … }); see kits/docs/MIGRATION.md.
+
+### Features
+
+* **docs-starter:** give every docs site a sitemap, canonical links, link previews and JSON-LD ([#356](https://github.com/Miragon/brand-toolbox/issues/356)) ([65d13f9](https://github.com/Miragon/brand-toolbox/commit/65d13f94b90a9a5f9a6cd083e53dc2e3ba9965ec))
+
 ## [1.2.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v1.1.1...docs-starter-v1.2.0) (2026-12-04)
 
 
