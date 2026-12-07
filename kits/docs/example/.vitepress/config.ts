@@ -2,6 +2,7 @@ import { miragonDocs } from "@miragon/docs-starter"
 
 export default miragonDocs({
   repo: "Miragon/beispiel",
+  siteUrl: "https://miragon.github.io",
   title: "Miragon Example",
   description: "A sample site that builds with the Miragon docs kit.",
   productPage: "https://miragon.ai/",

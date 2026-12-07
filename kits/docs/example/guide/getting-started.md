@@ -1,3 +1,7 @@
+---
+description: Install the Miragon docs kit and see what a tool's docs page looks like with it.
+---
+
 # Getting started
 
 This page shows what a tool's docs page looks like with the kit. Jump to [Changes from 0.6](#changes-from-06), [Über uns](#über-uns) or the [second Setup](#setup-1).
