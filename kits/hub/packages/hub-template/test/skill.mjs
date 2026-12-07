@@ -32,8 +32,11 @@ const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const BILD = /\.(svg|png|jpe?g|webp)$/;
 const PDF = /\.pdf$/;
 const MIRO = /^https:\/\/miro\.com\/app\/board\/[^/?#\s]+=?\/?$/;
-/** Another page of the site: ./name or /path, without an ending. */
-const SEITE = /^(?:\.\/|\/)(?:[a-z0-9]+(?:-[a-z0-9]+)*\/?)*$/;
+/**
+ * Another page of the site: ./name or /path, without an ending. Segments joined by one /,
+ * so every string has one way to match (no exponential backtracking, CodeQL js/redos).
+ */
+const SEITE = /^(?:\.\/|\/)(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*\/?)?$/;
 
 /**
  * The skill's model check: every file of the repo, also outside docs/ and not added yet,
