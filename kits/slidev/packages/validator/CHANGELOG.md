@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.10.0](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.9.4...slidev-validator-v0.10.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **slidev-validator:** fail a slide that changes with the window size ([#367](https://github.com/Miragon/brand-toolbox/issues/367))
+
+### Features
+
+* **slidev-validator:** fail a slide that changes with the window size ([#367](https://github.com/Miragon/brand-toolbox/issues/367)) ([55b5003](https://github.com/Miragon/brand-toolbox/commit/55b50031c3694a155e5ecfb7b885f33eb28e1b21))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <3 to >=2.9.1
+
 ## [0.9.4](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.9.3...slidev-validator-v0.9.4) (2026-12-07)
 
 
