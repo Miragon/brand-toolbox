@@ -332,7 +332,7 @@ function openSlide(no: number, ev: MouseEvent) {
   margin-bottom: 0.5rem;
 }
 .agenda-title {
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-size: 25.74px;
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.02em;

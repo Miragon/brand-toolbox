@@ -157,7 +157,7 @@ const rightVerdictClass = computed(() => (props.leftIsGood ? 'verdict-bad' : 've
   margin-bottom: 0.6rem;
 }
 .goodbad-title {
-  font-size: clamp(1.7rem, 2.8vw, 2.2rem);
+  font-size: 27.72px;
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.02em;

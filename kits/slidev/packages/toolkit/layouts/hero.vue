@@ -109,7 +109,7 @@ const emphasisVar = 'var(--miragon-accent)'
 
 /* Aussage dominiert die Slide: sehr groß, dunkel, fett. */
 .hero-body :deep(h1) {
-  font-size: clamp(3rem, 5.4vw, 4.6rem);
+  font-size: 53.46px;
   line-height: 1.08;
   font-weight: 800;
   letter-spacing: -0.02em;

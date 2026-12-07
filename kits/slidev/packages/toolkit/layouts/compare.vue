@@ -144,7 +144,7 @@ const rightMark = computed(() => (twoTone.value || props.accent === 'green' ? 'v
   margin-bottom: 0.75rem;
 }
 .compare-title {
-  font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+  font-size: 31.68px;
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.02em;

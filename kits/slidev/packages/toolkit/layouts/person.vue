@@ -198,10 +198,10 @@ function onPhotoError(e: Event) {
   flex-direction: row-reverse;
 }
 .person-content .person-figure {
-  width: clamp(12rem, 21vw, 16.5rem);
+  width: 207.9px;
 }
 .person-content .person-initials {
-  font-size: clamp(3rem, 6vw, 4.75rem);
+  font-size: 59.4px;
 }
 
 .person-text {
@@ -210,7 +210,7 @@ function onPhotoError(e: Event) {
   min-width: 0;
 }
 .person-name {
-  font-size: clamp(2.4rem, 4.4vw, 3.4rem);
+  font-size: 43.56px;
   line-height: 1.05;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -279,13 +279,13 @@ function onPhotoError(e: Event) {
   align-items: center;
 }
 .duo-card .person-figure {
-  width: clamp(8.5rem, 15vw, 12rem);
+  width: 148.5px;
 }
 .duo-card .person-initials {
-  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-size: 44.55px;
 }
 .duo-name {
-  font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+  font-size: 25.74px;
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.01em;
