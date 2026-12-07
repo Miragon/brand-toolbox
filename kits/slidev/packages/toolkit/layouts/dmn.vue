@@ -279,7 +279,7 @@ const diagramA11y = computed<Record<string, string>>(() => {
   margin-bottom: 0.55rem;
 }
 .dmn-title {
-  font-size: clamp(1.7rem, 2.7vw, 2.2rem);
+  font-size: 1.7rem;
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.02em;

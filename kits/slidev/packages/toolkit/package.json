@@ -26,6 +26,9 @@
       }
     }
   },
+  "scripts": {
+    "test": "node --test"
+  },
   "dependencies": {
     "@iconify-json/lucide": "1.2.161"
   },

@@ -237,7 +237,7 @@ const showsSharedCaption = computed(() => !captions.value[selected.value])
   margin-bottom: 0.55rem;
 }
 .window-title {
-  font-size: clamp(1.7rem, 2.7vw, 2.2rem);
+  font-size: 1.7rem;
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.02em;

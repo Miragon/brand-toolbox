@@ -104,7 +104,7 @@ const accentVar = 'var(--miragon-accent)'
   margin-bottom: 0.75rem;
 }
 .content-title {
-  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  font-size: 33.66px;
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.02em;

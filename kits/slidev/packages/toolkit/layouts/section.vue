@@ -125,7 +125,7 @@ const accentVar = 'var(--miragon-accent)'
 }
 
 .section-body :deep(h1) {
-  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  font-size: 49.5px;
   line-height: 1.08;
   font-weight: 800;
   letter-spacing: -0.02em;

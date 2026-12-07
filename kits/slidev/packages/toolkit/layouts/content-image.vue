@@ -157,7 +157,7 @@ const columns = computed(() => {
   margin-bottom: 0.6rem;
 }
 .ci-title {
-  font-size: clamp(1.75rem, 2.6vw, 2rem);
+  font-size: 1.75rem;
   line-height: 1.2;
   font-weight: 800;
   letter-spacing: -0.02em;
