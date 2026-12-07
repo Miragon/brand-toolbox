@@ -9,6 +9,9 @@ if (/[<>]/.test(kunde.name)) throw new Error("kundenseite.ts: Der Name des Kunde
 
 export default miragonDocs({
   repo: `Miragon/hub-${kunde.slug}`,
+  // Die Adresse der Kundenseite (ADR 0022 im Miragon Hub, Entscheidung 25). docs-starter 2 braucht sie für Sitemap,
+  // Canonical und og:url, alles hinter dem Passwort.
+  siteUrl: `https://${kunde.slug}.on.miragon.io`,
   title: kunde.name,
   siteTitle: kunde.name.replaceAll("&", "&amp;"),
   description: "Ergebnisse, Ansprechpartner und Termine der Zusammenarbeit mit Miragon",

@@ -72,6 +72,11 @@ test("the pages show what the customer page promises and nothing of the repo", (
     assert.match(start, /href="mailto:dominik\.horn@example\.com"/);
     assert.match(start, /<title>Willkommen \| Stadtwerke Musterstadt<\/title>/);
     assert.match(page("ergebnisse/zaehlerwechsel.html"), /<img src="\/ergebnisse\/zaehlerwechsel\.svg"/);
+    // siteUrl is the customer page's own address (decision 25): canonical, og:url and the sitemap name it, never another site.
+    assert.match(start, /<link rel="canonical" href="https:\/\/stadtwerke-musterstadt\.on\.miragon\.io\/">/);
+    assert.match(page("ergebnisse/zaehlerwechsel.html"), /<meta property="og:url" content="https:\/\/stadtwerke-musterstadt\.on\.miragon\.io\/ergebnisse\/zaehlerwechsel">/);
+    const sitemap = page("sitemap.xml");
+    assert.deepEqual([...new Set([...sitemap.matchAll(/<loc>(https:\/\/[^/<]+)\//g)].map((m) => m[1]))], ["https://stadtwerke-musterstadt.on.miragon.io"]);
 
     for (const path of ["index.html", "termine.html", "ergebnisse/index.html", "ergebnisse/zaehlerwechsel.html", "404.html"]) {
         const html = page(path);
