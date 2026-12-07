@@ -8,7 +8,7 @@
  */
 
 import { loadConfig } from './config.mjs'
-import { runSourceRules, runRenderedRules, summarize } from './engine.mjs'
+import { isActive, runSourceRules, runRenderedRules, summarize } from './engine.mjs'
 import { sourceRules, renderedRules, allRules } from './rules/index.mjs'
 import { measureDeck } from './rendered-runner.mjs'
 import { slideSourceFiles, excalidrawSvgFiles } from './helpers.mjs'
@@ -40,6 +40,8 @@ export async function validate(opts = {}) {
     const { measured, title } = await measureDeck({
       port: opts.port ?? Number(process.env.VERIFY_PORT ?? 3030),
       pages: opts.pages ?? process.env.VERIFY_PAGES,
+      // The second, presentation-sized window only when its rule can report.
+      compareWindows: isActive(config, 'window-size-independent') || config.exceptions.some((e) => e.rule === 'window-size-independent'),
       log: opts.log,
     })
     deckTitle = title

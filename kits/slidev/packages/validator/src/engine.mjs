@@ -85,9 +85,9 @@ export function runRenderedRules(rules, config, measured) {
     if (!isActive(config, rule.id) && !referenced) {
       return { rule, status: 'off', errors: [], warns: [], suppressed: [], expired: [] }
     }
-    // A rendered rule consumes either the generic DOM metrics (default) or the
-    // dedicated safe-area measurement.
-    const pick = rule.consumes === 'safeArea' ? (m) => m.safeArea : (m) => m.metrics
+    // A rendered rule consumes the generic DOM metrics (default) or a dedicated
+    // measurement it names (`safeArea`, `windowLayouts`).
+    const pick = rule.consumes ? (m) => m[rule.consumes] : (m) => m.metrics
     const violations = []
     for (const m of measured) {
       const data = pick(m)

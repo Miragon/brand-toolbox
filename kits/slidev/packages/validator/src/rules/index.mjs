@@ -28,6 +28,7 @@ import { elementOverflow } from './rendered/element-overflow.mjs'
 import { headingBlack } from './rendered/heading-black.mjs'
 import { cardWhite } from './rendered/card-white.mjs'
 import { overlaySafeArea } from './rendered/overlay-safe-area.mjs'
+import { windowSizeIndependent } from './rendered/window-size-independent.mjs'
 
 /** Every rule, source then rendered, in report order. */
 export const allRules = [
@@ -50,6 +51,7 @@ export const allRules = [
   headingBlack,
   cardWhite,
   overlaySafeArea,
+  windowSizeIndependent,
 ]
 
 export const sourceRules = allRules.filter((r) => r.type === 'source')
