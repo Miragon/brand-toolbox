@@ -2,11 +2,12 @@
   Kundenseite, verwaltet von @miragon/hub-template (Profil kunde): die Seite „Termine“. Oben die nächsten Termine des
   Kunden, darunter die Buchung bei den Ansprechpartnern aus ../kundenseite.ts mit CalBooking aus @miragon/docs-starter.
 
-  Termine und Referenz liefert /api/termine, eine Netlify Function, die zentral ausgeliefert wird und den Miragon Hub
-  fragt. Die Referenz geht als metadata[hubRef] an Cal, daran ordnet der Hub eine Buchung diesem Kunden zu. CalBooking
-  entsteht erst nach der ersten Antwort und behält dann seine Referenz, denn eine neue lädt das iframe neu. Nur wenn sie
-  älter als zwölf Stunden ist und noch nichts gebucht, holt die Seite eine frische, sobald sie wieder sichtbar wird: Der
-  Hub nimmt eine Referenz 24 Stunden lang an (ADR 0022 im Miragon Hub, F2).
+  Termine und Referenz liefert /api/termine, die Netlify Function aus @miragon/hub-template, die den Miragon Hub fragt.
+  Der Build legt sie nur dazu, wenn die Seite hinter dem Passwort liegt. Die Referenz geht als metadata[hubRef] an Cal,
+  daran ordnet der Hub eine Buchung diesem Kunden zu. CalBooking entsteht erst nach der ersten Antwort und behält dann
+  seine Referenz, denn eine neue lädt das iframe neu. Nur wenn sie älter als zwölf Stunden ist und noch nichts gebucht,
+  holt die Seite eine frische, sobald sie wieder sichtbar wird: Der Hub nimmt eine Referenz 24 Stunden lang an (ADR 0022
+  im Miragon Hub, F2).
 
   Nach einer Buchung lädt die Liste zwei Minuten lang alle 15 Sekunden neu, nur solange die Seite sichtbar ist.
   Umbuchen und Absagen gehen nur über die Einladung von Cal. Beim Bauen steht hier nur der Ladezustand.
@@ -17,7 +18,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 import { ansprechpartner } from "../kundenseite"
 
 // Ohne Referenz, etwa wenn der Hub nicht antwortet, bietet die Seite die Buchung trotzdem an, mit dem Hinweis, dass
-// der Termin hier nicht erscheint. false zeigt stattdessen nur den Hinweis mit „Erneut versuchen“. Noch zu bestätigen.
+// der Termin hier nicht erscheint (bestätigt am 2026-12-06, ADR 0022 im Miragon Hub, V2). false bliebe als Rückweg:
+// Dann zeigt die Seite ohne Referenz nur den Hinweis mit „Erneut versuchen“.
 const BUCHEN_OHNE_REFERENZ = true
 const NACHLADEN_MS = 15_000
 const NACHLADEN_DAUER_MS = 120_000

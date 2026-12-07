@@ -46,6 +46,20 @@
       "include-component-in-tag": true,
       "initial-version": "0.1.0"
     },
+    "kits/hub/plugin": {
+      "release-type": "simple",
+      "package-name": "miragon-hub-plugin",
+      "component": "miragon-hub-plugin",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": ".claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        }
+      ]
+    },
     "kits/docs/packages/docs-starter": {
       "package-name": "@miragon/docs-starter",
       "component": "docs-starter",

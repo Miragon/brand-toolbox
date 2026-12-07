@@ -30,7 +30,7 @@ const json = (status, body) => (_req, res) => {
 };
 
 /** Calls the function with the given environment and records everything it logs. */
-async function aufruf(env, request = new Request("https://stadtwerke-musterstadt.kunden.miragon.io/api/termine")) {
+async function aufruf(env, request = new Request("https://stadtwerke-musterstadt.on.miragon.io/api/termine")) {
     const vorher = { ...process.env };
     const log = [];
     const original = {};
@@ -100,7 +100,7 @@ test("hands on at most 20 appointments with exactly beginn, ende and berater, an
 test("reads nothing from the visitor's request: no cookie, origin or query reaches the hub", async () => {
     const stelle = await hub(json(200, { termine: [], referenz: REFERENZ }));
     try {
-        const request = new Request("https://stadtwerke-musterstadt.kunden.miragon.io/api/termine?kunde=anderer", {
+        const request = new Request("https://stadtwerke-musterstadt.on.miragon.io/api/termine?kunde=anderer", {
             headers: { cookie: "nf_jwt=passwort-cookie", origin: "https://evil.example", "x-forwarded-for": "203.0.113.9" },
         });
         const { res } = await aufruf({ KUNDENSEITE_SCHLUESSEL: SCHLUESSEL, HUB_URL: stelle.url }, request);

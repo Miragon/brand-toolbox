@@ -1,9 +1,0 @@
-{
-  "name": "kundenseiten",
-  "private": true,
-  "description": "Liefert die Kundenseiten von Miragon aus: netlify-cli und die Function /api/termine aus @miragon/hub-template, exakt gepinnt.",
-  "devDependencies": {
-    "@miragon/hub-template": "0.4.0",
-    "netlify-cli": "27.16.3"
-  }
-}

@@ -1,9 +1,10 @@
 // The appointments of a customer page: GET /api/termine.
 //
-// The only function of a customer page (profile "kunde"). The central delivery puts
-// this file into every customer site as functions/termine.mjs, from the pinned
-// @miragon/hub-template, never from the customer's repo: a fix reaches every site
-// with the next delivery, and no repo can change what runs with its key.
+// The only function of a customer page (profile "kunde"). The build of every customer
+// page (`hub-template bauen`, bauen.mjs) copies this file into the site's functions
+// folder, from the @miragon/hub-template its repo pins, and only when production is
+// clearly behind the password: an open site never has it. A fix reaches a site with
+// its next build after the pin is raised.
 //
 // It asks the Miragon Hub server-side, GET <HUB_URL>/api/kundenseite/termine with
 // the site's key as bearer, and hands on exactly
@@ -19,8 +20,9 @@
 // logs the key, the reference or the hub's answer: a log line is a fixed text with
 // a status or an error name.
 //
-// KUNDENSEITE_SCHLUESSEL  site variable: scope Functions, "Contains secret values",
-//                         a value for Production only
+// KUNDENSEITE_SCHLUESSEL  site variable: scope Functions only, never Builds (the build
+//                         runs the repo's dependencies), "Contains secret values", a
+//                         value for Production only
 // HUB_URL                 only for tests and test sites (hub-dev); default below
 
 const HUB_URL = "https://hub.miragon.io";

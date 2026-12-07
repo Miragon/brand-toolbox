@@ -13,8 +13,10 @@
 //   template, so `{{ … }}` or `<…>` in a name would run or break the build. The
 //   name may not contain `<` or `>` either: VitePress puts the title unescaped into
 //   an inline script of every page (config.mts refuses such a name as well).
-// The Netlify function and the headers are not part of the repo. The central
-// delivery takes them from auslieferung/ of the @miragon/hub-template it pins.
+// netlify.toml (the same for every customer, GESCHUETZT aside) lets Netlify build the
+// page with `hub-template bauen` (auslieferung/bauen.mjs) from the @miragon/hub-template
+// the repo pins: the password check first, then the page with the function and the
+// headers from auslieferung/. Neither is part of the repo.
 
 import { readdirSync, statSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -36,6 +38,7 @@ const USAGE = 'Aufruf: hub-template new <slug> --name "<Name des Kunden>"';
 const GITIGNORE = `node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+.kundenseite/
 .netlify/
 .env
 .env.*

@@ -1,7 +1,8 @@
 name: CI
 
-# Baut die Kundenseite, ohne Secrets und ohne sie auszuliefern. Ausgeliefert wird zentral
-# (README, „Veröffentlichen“). Verwaltet von @miragon/hub-template (Profil kunde).
+# Baut die Kundenseite zur Probe, ohne Secrets, ohne Netlify und ohne sie zu veröffentlichen: Netlify
+# baut und veröffentlicht nur main selbst (README, „Veröffentlichen“). Verwaltet von
+# @miragon/hub-template (Profil kunde).
 on:
   pull_request:
   push:
@@ -25,4 +26,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # Wie der Build bei Netlify, ohne die Abfrage der Seite: netlify.toml wie aus dem Paket, keine eigenen
+      # Functions, Weiterleitungen oder Einstellungen, kein Ergebnis-Repo vor dem Umbau, keine Modelldateien
+      # unter docs/, Startseite da, keine Links auf fehlende Dateien. Prüft als Einziges eine netlify.toml,
+      # die den Build bei Netlify nicht mehr aufruft.
+      - run: node node_modules/@miragon/hub-template/bin/hub-template.mjs bauen --probe

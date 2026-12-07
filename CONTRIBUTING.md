@@ -21,7 +21,8 @@ An npm workspace. Each concern is a kit under `kits/`, holding its npm packages,
 | [`kits/slidev/packages/speaker-profiles/`](kits/slidev/packages/speaker-profiles/) | The `@miragon/slidev-speaker-profiles` addon: per-speaker slide selections, stable slide ids. | [README](kits/slidev/packages/speaker-profiles/README.md) |
 | [`kits/slidev/plugin/`](kits/slidev/plugin/) | The `miragon-slidev` Claude Code plugin: the `slides`, `excalidraw` and `create-training-hub` skills. Listed by [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json); consumed by decks via the plugin marketplace, not copied. | [README](kits/slidev/plugin/README.md) |
 | [`kits/hub/packages/hub-template/`](kits/hub/packages/hub-template/) | The `@miragon/hub-template` training hub: VitePress site with a sign-in gate. Its second profile, `hub-template new`, scaffolds a customer page. | [README](kits/hub/packages/hub-template/README.md) |
-| [`kits/hub/example/`](kits/hub/example/) and [`templates/auslieferung/`](kits/hub/templates/auslieferung/) | The customer page of the fictional Stadtwerke Musterstadt, the output of `hub-template new` with content (a test keeps it equal), and the template of the central repo that delivers customer pages. | [README](kits/hub/example/README.md) |
+| [`kits/hub/plugin/`](kits/hub/plugin/) | The `miragon-hub` Claude Code plugin: the `hub-ergebnis` skill, which writes a result page for a customer page. Served by the private `Miragon/skills` marketplace, not by this repo's. The template's tests check it (`test/skill.test.mjs` of `hub-template`). | [README](kits/hub/plugin/README.md) |
+| [`kits/hub/example/`](kits/hub/example/) | The customer page of the fictional Stadtwerke Musterstadt, the output of `hub-template new` with content (a test keeps it equal). Netlify builds a customer page from its own repo with `hub-template bauen` (`netlify.toml`). | [README](kits/hub/example/README.md) |
 | [`kits/docs/packages/docs-starter/`](kits/docs/packages/docs-starter/) | The `@miragon/docs-starter` VitePress docs kit: config (compiled to `dist/` on `prepack`, because Node does not strip types under `node_modules`) and theme (shipped as source, compiled by Vite). `npm run test:tarball` builds a consumer site from the packed tarball. | [README](kits/docs/packages/docs-starter/README.md) |
 | [`kits/docs/example/`](kits/docs/example/) and [`templates/`](kits/docs/templates/) | A consumer `docs/` folder that builds with the package (its `package.json` is the consumer template), and the files a docs repo copies. | [MIGRATION](kits/docs/MIGRATION.md) |
 | [`.miragon/`](.miragon/) | Files copied from the `miragon-brand` plugin of Miragon/corporate-identity (the docs token CSS in `docs-starter`), listed in `brand-assets.yaml` with their checksums in `brand-assets.sha256`, the same convention other Miragon repos use. CI runs `sha256sum -c .miragon/brand-assets.sha256`; a new kit version is copied with the plugin's `brand-assets.mjs`. | |
@@ -32,7 +33,7 @@ An npm workspace. Each concern is a kit under `kits/`, holding its npm packages,
 
 ### Adding a package or a kit
 
-A new package goes to `kits/<kit>/packages/<name>/` and gets, in the same PR: an entry in `release-please-config.json` and `.release-please-manifest.json`, `repository.url` and `repository.directory` in its `package.json`, and a `<kit>/<name>` choice under `beta_package` in `release-please.yml`. `npm run check:release` (in CI) fails until all of them agree. Its very first npm publish is a one-time manual step (see Releases).
+A new package goes to `kits/<kit>/packages/<name>/` and gets, in the same PR: an entry in `release-please-config.json` and `.release-please-manifest.json`, `repository.url` and `repository.directory` in its `package.json`, and a `<kit>/<name>` choice under `beta_package` in `release-please.yml`. `npm run check:release` (in CI) fails until all of them agree. Its very first npm publish is a one-time manual step (see Releases). A Claude Code plugin goes to `kits/<kit>/plugin/` and needs the same entries, with `release-type: simple` and its `.claude-plugin/plugin.json` as an extra file, and the same version in `plugin.json` and the manifest (`0.0.0` until its first release); it has no beta.
 
 ## Local development
 
@@ -53,7 +54,7 @@ npm run verify   # full render + checklist per slide against the design rules
 
 ## Commits and PR titles
 
-PRs are **squash-merged**, so the PR title becomes the commit message on `main` and must be a valid [Conventional Commit](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `ci:`, `build:`, `test:`, `revert:`). The **PR Title** workflow enforces this. Scope changes to the package they touch (`feat(slidev-toolkit): …`, `fix(create-slidev-deck): …`) so they land in the right changelog. Scope skill changes `miragon-slidev` (`feat(miragon-slidev): …`) so they bump the plugin and land in [`kits/slidev/plugin/CHANGELOG.md`](kits/slidev/plugin/CHANGELOG.md).
+PRs are **squash-merged**, so the PR title becomes the commit message on `main` and must be a valid [Conventional Commit](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `ci:`, `build:`, `test:`, `revert:`). The **PR Title** workflow enforces this. Scope changes to the package they touch (`feat(slidev-toolkit): …`, `fix(create-slidev-deck): …`) so they land in the right changelog. Scope skill changes `miragon-slidev` (`feat(miragon-slidev): …`) so they bump the plugin and land in [`kits/slidev/plugin/CHANGELOG.md`](kits/slidev/plugin/CHANGELOG.md), and changes to the `hub-ergebnis` skill `miragon-hub` (`fix(miragon-hub): …`) for `kits/hub/plugin/CHANGELOG.md`.
 
 ## Releases
 
@@ -65,6 +66,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 - `@miragon/slidev-speaker-profiles` — tags `slidev-speaker-profiles-vX.Y.Z`.
 - `@miragon/hub-template` — tags `hub-template-vX.Y.Z`.
 - `miragon-slidev` (the Claude Code plugin) — tags `miragon-slidev-plugin-vX.Y.Z`. Bumps `kits/slidev/plugin/.claude-plugin/plugin.json` + `kits/slidev/plugin/CHANGELOG.md`; **not published to npm** — the marketplace serves the plugin straight from this git repo, so the tagged version bump is all consumers need (Claude Code auto-updates installed plugins to it).
+- `miragon-hub` (the Claude Code plugin with the `hub-ergebnis` skill) — tags `miragon-hub-plugin-vX.Y.Z`, the same way: bumps `kits/hub/plugin/.claude-plugin/plugin.json` + `kits/hub/plugin/CHANGELOG.md`, not published to npm; the `Miragon/skills` marketplace serves it from this repo.
 
 On every push to `main`, release-please maintains a Release PR per target (version bump + changelog) from the conventional commits since the last release. Merging a Release PR cuts its GitHub release and tag and, for the npm packages, publishes each released one to npm via tokenless OIDC Trusted Publishing. The scaffolder is released deliberately: cut a new `create-slidev-deck` release when you want template content or a newer toolkit pin to reach freshly-scaffolded decks.
 
