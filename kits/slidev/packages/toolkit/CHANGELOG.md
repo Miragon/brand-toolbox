@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.9.0](https://github.com/Miragon/brand-toolbox/compare/v2.8.1...v2.9.0) (2026-12-07)
+
+
+### Features
+
+* **slidev-toolkit:** frame any slidev-addon-diagram-js component written in a bpmn or dmn slide ([#350](https://github.com/Miragon/brand-toolbox/issues/350)) ([756a9d7](https://github.com/Miragon/brand-toolbox/commit/756a9d765df670955c67d448432ff2230b3b9595)), closes [#347](https://github.com/Miragon/brand-toolbox/issues/347)
+* **slidev-toolkit:** keep slidev-addon-diagram-js's filled buttons in brand blue ([#351](https://github.com/Miragon/brand-toolbox/issues/351)) ([000af6c](https://github.com/Miragon/brand-toolbox/commit/000af6cb744e65922ef35886a76915d1c735ea58))
+* **slidev-toolkit:** put the brand on slidev-addon-diagram-js's variables and turn its tile card off in toolkit frames ([#348](https://github.com/Miragon/brand-toolbox/issues/348)) ([8da1268](https://github.com/Miragon/brand-toolbox/commit/8da12689cf70588187a6daecf172c45a96fefb69)), closes [#347](https://github.com/Miragon/brand-toolbox/issues/347)
+* **slidev-toolkit:** show a Lucide icon instead of the ghost numeral on section and subsection slides ([#352](https://github.com/Miragon/brand-toolbox/issues/352)) ([135f579](https://github.com/Miragon/brand-toolbox/commit/135f579b6dae6faaf1f90b135de33380959faf9a))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 5 updates ([#361](https://github.com/Miragon/brand-toolbox/issues/361)) ([6061642](https://github.com/Miragon/brand-toolbox/commit/606164292776f2b443d68927382f86da6083d94e))
+* **slidev-toolkit:** frame a bpmn path simulation at the slide's height and put a bare addon tile on the brand card ([#355](https://github.com/Miragon/brand-toolbox/issues/355)) ([64fa60b](https://github.com/Miragon/brand-toolbox/commit/64fa60ba19c3ae876f3815c7be18e59fdb80c825))
+
 ## [2.8.1](https://github.com/Miragon/brand-toolbox/compare/v2.8.0...v2.8.1) (2026-12-02)
 
 

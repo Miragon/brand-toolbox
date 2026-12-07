@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.7.23](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.7.22...create-slidev-deck-v1.7.23) (2026-12-07)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @miragon/slidev-toolkit bumped from 2.8.1 to 2.9.0
+    * @miragon/slidev-speaker-profiles bumped from 0.3.5 to 0.3.6
+    * @miragon/slidev-validator bumped from 0.9.2 to 0.9.3
+
 ## [1.7.22](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.7.21...create-slidev-deck-v1.7.22) (2026-12-02)
 
 
