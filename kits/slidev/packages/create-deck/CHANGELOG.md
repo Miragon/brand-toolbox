@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.7.26](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.7.25...create-slidev-deck-v1.7.26) (2026-12-09)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @miragon/hub-template bumped from 0.3.4 to 0.4.0
+  * devDependencies
+    * @miragon/slidev-toolkit bumped from 2.9.1 to 2.10.0
+
 ## [1.7.25](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.7.24...create-slidev-deck-v1.7.25) (2026-12-07)
 
 

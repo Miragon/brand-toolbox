@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.0.0...docs-starter-v2.1.0) (2026-12-09)
+
+
+### Features
+
+* **docs-starter:** let CalBooking pass a query to Cal and emit booked ([#358](https://github.com/Miragon/brand-toolbox/issues/358)) ([570c688](https://github.com/Miragon/brand-toolbox/commit/570c68845bd2585c4283725275f13a0e179a7318))
+
 ## [2.0.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v1.2.0...docs-starter-v2.0.0) (2026-12-07)
 
 

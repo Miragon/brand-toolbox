@@ -1,6 +1,6 @@
 {
   "name": "@miragon/hub-template",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "type": "module",
   "description": "Two Netlify profiles for Miragon: the sign-in gate of training hubs (scaffolded by `npm create @miragon/slidev-deck -- --hub`, kept current by `hub-template sync`) and customer pages built with @miragon/docs-starter (`hub-template new <slug> --name <customer>`).",
   "keywords": [
