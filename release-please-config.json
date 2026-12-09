@@ -2,14 +2,19 @@
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "node",
   "bump-minor-pre-major": true,
+  "separate-pull-requests": true,
+  "always-update": true,
+  "group-pull-request-title-pattern": "chore(${component}): release ${branch}",
   "plugins": [
-    "node-workspace"
+    "node-workspace",
+    "kit-release-groups"
   ],
   "packages": {
     "kits/slidev/packages/toolkit": {
       "package-name": "@miragon/slidev-toolkit",
-      "changelog-path": "CHANGELOG.md",
-      "include-component-in-tag": false
+      "component": "slidev-toolkit",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md"
     },
     "kits/slidev/packages/create-deck": {
       "package-name": "@miragon/create-slidev-deck",

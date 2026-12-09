@@ -26,14 +26,14 @@ An npm workspace. Each concern is a kit under `kits/`, holding its npm packages,
 | [`kits/docs/packages/docs-starter/`](kits/docs/packages/docs-starter/) | The `@miragon/docs-starter` VitePress docs kit: config (compiled to `dist/` on `prepack`, because Node does not strip types under `node_modules`) and theme (shipped as source, compiled by Vite). `npm run test:tarball` builds a consumer site from the packed tarball. | [README](kits/docs/packages/docs-starter/README.md) |
 | [`kits/docs/example/`](kits/docs/example/) and [`templates/`](kits/docs/templates/) | A consumer `docs/` folder that builds with the package (its `package.json` is the consumer template), and the files a docs repo copies. | [MIGRATION](kits/docs/MIGRATION.md) |
 | [`.miragon/`](.miragon/) | Files copied from the `miragon-brand` plugin of Miragon/corporate-identity (the docs token CSS in `docs-starter`), listed in `brand-assets.yaml` with their checksums in `brand-assets.sha256`, the same convention other Miragon repos use. CI runs `sha256sum -c .miragon/brand-assets.sha256`; a new kit version is copied with the plugin's `brand-assets.mjs`. | |
-| [`shared/scripts/`](shared/scripts/) | Scripts every kit uses: the release-config check (`npm run check:release`) and the publish step. | |
+| [`shared/scripts/`](shared/scripts/) | Scripts every kit uses: the release-config check (`npm run check:release`), the release run with its plugin for one release PR per kit (`npm run test:release`) and the publish step. | |
 | [`.github/`](.github/) | CI, release and supply-chain automation. | [.github/WORKFLOWS.md](.github/WORKFLOWS.md) |
 
 `kits/slidev/` is laid out like a deck repository with the toolkit next to it: `deck/`, `packages/`, `CLAUDE.md`, `.slidev-profiles/` and the deck CI template `.github/workflows/ci.yml` (GitHub only runs the root `.github/`). `create-slidev-deck` copies from there, and the validator runs with `kits/slidev/` as its root. The reference deck consumes the toolkit by name (`theme: '@miragon/slidev-toolkit'`); the workspace symlink resolves it, so editing the toolkit is reflected live in the deck. The plugin's skills are the single source of truth under `kits/slidev/plugin/skills/`; `.claude/skills` is a symlink to them.
 
 ### Adding a package or a kit
 
-A new package goes to `kits/<kit>/packages/<name>/` and gets, in the same PR: an entry in `release-please-config.json` and `.release-please-manifest.json`, `repository.url` and `repository.directory` in its `package.json`, and a `<kit>/<name>` choice under `beta_package` in `release-please.yml`. `npm run check:release` (in CI) fails until all of them agree. Its very first npm publish is a one-time manual step (see Releases). A Claude Code plugin goes to `kits/<kit>/plugin/` and needs the same entries, with `release-type: simple` and its `.claude-plugin/plugin.json` as an extra file, and the same version in `plugin.json` and the manifest (`0.0.0` until its first release); it has no beta.
+A new package goes to `kits/<kit>/packages/<name>/` and gets, in the same PR: an entry in `release-please-config.json` (with a `component`, which its tag includes) and `.release-please-manifest.json`, `repository.url` and `repository.directory` in its `package.json`, and a `<kit>/<name>` choice under `beta_package` in `release-please.yml`. `npm run check:release` (in CI) fails until all of them agree. Its very first npm publish is a one-time manual step (see Releases). A Claude Code plugin goes to `kits/<kit>/plugin/` and needs the same entries, with `release-type: simple` and its `.claude-plugin/plugin.json` as an extra file, and the same version in `plugin.json` and the manifest (`0.0.0` until its first release); it has no beta.
 
 ## Local development
 
@@ -60,15 +60,16 @@ PRs are **squash-merged**, so the PR title becomes the commit message on `main` 
 
 Releases are automated with [release-please](https://github.com/googleapis/release-please). Each release target has its own release line:
 
-- `@miragon/slidev-toolkit` — tags `vX.Y.Z`.
+- `@miragon/slidev-toolkit` — tags `slidev-toolkit-vX.Y.Z` (up to 2.10.0 `vX.Y.Z`).
 - `@miragon/create-slidev-deck` — tags `create-slidev-deck-vX.Y.Z`.
 - `@miragon/slidev-validator` — tags `slidev-validator-vX.Y.Z`.
 - `@miragon/slidev-speaker-profiles` — tags `slidev-speaker-profiles-vX.Y.Z`.
 - `@miragon/hub-template` — tags `hub-template-vX.Y.Z`.
+- `@miragon/docs-starter` — tags `docs-starter-vX.Y.Z`.
 - `miragon-slidev` (the Claude Code plugin) — tags `miragon-slidev-plugin-vX.Y.Z`. Bumps `kits/slidev/plugin/.claude-plugin/plugin.json` + `kits/slidev/plugin/CHANGELOG.md`; **not published to npm** — the marketplace serves the plugin straight from this git repo, so the tagged version bump is all consumers need (Claude Code auto-updates installed plugins to it).
 - `miragon-hub` (the Claude Code plugin with the `hub-ergebnis` skill) — tags `miragon-hub-plugin-vX.Y.Z`, the same way: bumps `kits/hub/plugin/.claude-plugin/plugin.json` + `kits/hub/plugin/CHANGELOG.md`, not published to npm; the `Miragon/skills` marketplace serves it from this repo.
 
-On every push to `main`, release-please maintains a Release PR per target (version bump + changelog) from the conventional commits since the last release. Merging a Release PR cuts its GitHub release and tag and, for the npm packages, publishes each released one to npm via tokenless OIDC Trusted Publishing. The scaffolder is released deliberately: cut a new `create-slidev-deck` release when you want template content or a newer toolkit pin to reach freshly-scaffolded decks.
+On every push to `main`, release-please maintains **one Release PR per kit** (`chore(slidev): release main`, `chore(hub): …`, `chore(docs): …`) from the conventional commits since the last release: it bumps the version and changelog of every package and plugin of that kit that has something to release. The kits release independently: merging the hub's Release PR leaves the Slidev one open. Merging a Release PR cuts the GitHub release and tag of each target in it and, for the npm packages, publishes each released one to npm via tokenless OIDC Trusted Publishing. A release of `@miragon/hub-template` also bumps `create-slidev-deck`, which pins it, in the Slidev Release PR. The grouping is a release-please plugin of this repo, [`shared/scripts/kit-release-groups.mjs`](shared/scripts/kit-release-groups.mjs); `npm run test:release` checks it against `release-please-config.json`. The scaffolder is released deliberately: cut a new `create-slidev-deck` release when you want template content or a newer toolkit pin to reach freshly-scaffolded decks.
 
 A brand-new package's very first publish needs a one-time manual publish (OIDC can't configure a trusted publisher for a package that does not exist yet); every later release is tokenless. Full detail — the App-token auth, the OIDC constraints, and the template-only guards — is in [.github/WORKFLOWS.md](.github/WORKFLOWS.md).
 

@@ -1,9 +1,12 @@
 name: Release
 
-# On every push to main, release-please maintains a "Release PR" that bumps each
-# package under kits/*/packages/* (and the Claude plugins) and updates their
-# CHANGELOG.md. Merging that Release PR creates the GitHub releases/tags and
-# triggers the npm publish job, once per released package.
+# On every push to main, release-please maintains one release PR per kit
+# (kits/<kit>/) that bumps the kit's packages and Claude plugin and updates their
+# CHANGELOG.md. Merging a kit's release PR creates its GitHub releases/tags and
+# triggers the npm publish job, once per released package. The grouping per kit
+# is the kit-release-groups plugin (shared/scripts/kit-release-groups.mjs); the
+# release-please action cannot load plugins, so shared/scripts/release.mjs runs
+# release-please instead of it.
 #
 # The GitHub App token (not the default GITHUB_TOKEN) is required so the bot's
 # commits/tags trigger downstream workflows — a plain GITHUB_TOKEN would not.
@@ -85,13 +88,17 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_PLEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
-      - id: release_please
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      # Releases merged kit release PRs, then opens or updates one release PR
+      # per kit. Writes the released paths to the output paths_released.
+      - id: release_please
+        env:
+          RELEASE_PLEASE_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: node shared/scripts/release.mjs
       # The npm packages to publish: the released ones, or all of them on a
       # `publish_current` dispatch. Paths outside kits/*/packages/* (the Claude
       # plugins) are released by release-please but never published to npm.

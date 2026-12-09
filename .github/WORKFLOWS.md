@@ -6,8 +6,8 @@ The workflows that keep the template building, releasing and secure. All actions
 
 | File | Name | Trigger | Does |
 |---|---|---|---|
-| `ci.yml` | CI | push to `main`, every PR, manual | `npm ci`, `npm run check:release` (every package has the same release setup), `check:ids`, `slidev build` of the reference deck, then `npm run verify:source`. No browser involved. A required CI status (`build`). The deck CI that scaffolded decks get is a separate file, `kits/slidev/.github/workflows/ci.yml`, which GitHub never runs here. |
-| `release-please.yml` | Release | push to `main`, manual | **Template-only.** Maintains a release PR per target from conventional commits; on merge, cuts the tag/GitHub release and publishes every released package under `kits/*/packages/*` to npm. The Claude Code plugins `miragon-slidev` and `miragon-hub` also have release lines (tag + `kits/<kit>/plugin/.claude-plugin/plugin.json` + CHANGELOG bump) but are **not** published to npm — their marketplaces serve them straight from git. |
+| `ci.yml` | CI | push to `main`, every PR, manual | `npm ci`, `npm run check:release` (every package has the same release setup), `npm run test:release` (release PRs are grouped per kit), `check:ids`, `slidev build` of the reference deck, then `npm run verify:source`. No browser involved. A required CI status (`build`). The deck CI that scaffolded decks get is a separate file, `kits/slidev/.github/workflows/ci.yml`, which GitHub never runs here. |
+| `release-please.yml` | Release | push to `main`, manual | **Template-only.** Maintains one release PR per kit from conventional commits (see below); on merge, cuts the tags/GitHub releases of that kit and publishes every released package under `kits/*/packages/*` to npm. The Claude Code plugins `miragon-slidev` and `miragon-hub` also have release lines (tag + `kits/<kit>/plugin/.claude-plugin/plugin.json` + CHANGELOG bump) but are **not** published to npm — their marketplaces serve them straight from git. |
 | `pin-check.yml` | Pin Check | push to `main`, every PR, manual | Fails if any `package.json` reintroduces a version range, wildcard, dist-tag or mutable git ref ([`Miragon/pin-npm-dependencies`](https://github.com/Miragon/pin-npm-dependencies)). |
 | `pr-title.yml` | PR Title | PR opened / edited | **Template-only.** Validates the PR title as a conventional-commit subject (`feat:`, `fix:`, `chore:`, …) so squash-merges give release-please a clean history. |
 | `scaffold-test.yml` | Scaffold Test | push to `main`, every PR, manual | **Template-only.** Runs the `create-slidev-deck` structural smoke test, then scaffolds a deck and checks it installs, builds and verifies with the toolkit pulled from npm. Also builds the customer page example `kits/hub/example` with secrets in the environment and checks that none of them reaches the site, runs its Netlify build (`hub-template bauen`) against a local stand-in for a protected domain, builds what `hub-template new` writes for a customer name with `&`, quotes and braces, and builds the example page of the `hub-ergebnis` skill in a new customer page and runs the skill's checks there (`test:beispiel` of `hub-template`). `npm test` of `hub-template` also holds that skill to the customer page template (`test/skill.test.mjs`), the customer page CI to the rulesets its repo gets (`test/ci.test.mjs`), and runs the daily check `hub-template nachpruefen` against a local stand-in (`test/nachpruefen.test.mjs`). |
@@ -28,6 +28,20 @@ Forking this repo copies every file here into the new repo, but only this repo o
 This repo was renamed from `Miragon/slidev-deck-template`, briefly to `Miragon/brand-packages`, and then to `Miragon/brand-toolbox`. GitHub redirects both old names, and the redirect still carries load: decks scaffolded before the rename register the old slug as their Claude Code marketplace (`autoUpdate: true`), and older `create-slidev-deck` versions download their skeleton from it. **Never create a repository with either old name in the Miragon org.** It would break the redirect, and whoever owns that repository would serve skills to those decks.
 
 Build Deck and Pin Check are deliberately *not* guarded — every deck repo wants them.
+
+## One release PR per kit
+
+release-please opens one release PR per kit, on the branch `release-please--branches--main--groups--<kit>` with the title `chore(<kit>): release main`. The kits release independently. release-please itself can only open one PR for everything, one per package, or one per group of packages with the same version (`linked-versions`), so the grouping is a plugin of this repo, [`shared/scripts/kit-release-groups.mjs`](../shared/scripts/kit-release-groups.mjs). The release-please action cannot load a plugin, so the job runs release-please from [`shared/scripts/release.mjs`](../shared/scripts/release.mjs) and writes `paths_released` itself, as the action did.
+
+`release-please-config.json` holds it together, and `npm run test:release` (in CI) fails when a part is missing:
+
+- `separate-pull-requests: true`, otherwise release-please (and `node-workspace`, which follows it) merges everything into one PR before the plugin runs.
+- `kit-release-groups` as the **last** plugin.
+- `group-pull-request-title-pattern: chore(${component}): release ${branch}`: release-please reads a merged PR's title with it.
+- `always-update: true`: every run rebuilds each open release PR on the current `main`. After one kit's PR is merged, the others would otherwise keep a stale `.release-please-manifest.json` and `package-lock.json` and conflict.
+- Every package has a component in its tag (`include-component-in-tag`). In a kit PR with a single release, release-please finds that release only by its component. That is why the toolkit tags `slidev-toolkit-vX.Y.Z` since 2.10.0; its earlier tags are `vX.Y.Z`, and `slidev-toolkit-v2.10.0` marks the same commit as `v2.10.0`, so release-please finds the last release.
+
+The plugin imports release-please internals (`Merge`, `BranchName`, `ManifestPlugin`). `release-please` is pinned in the root `package.json`; `npm run test:release` runs a kit PR through the real release-please and fails when an update breaks it.
 
 ## npm publishing (Trusted Publishing / OIDC)
 
