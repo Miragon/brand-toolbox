@@ -172,8 +172,9 @@ accent: blue
   REQUIRED: `title`.
   OPTIONAL: `image` (a screenshot, a cover or a photo in the chapter's
   resources/) with `image-alt` and `image-fit` (`contain` shows it whole,
-  `crop` keeps the top of a page), `tag` + `tag-icon` (the small chip above
-  the title), `subtitle` (author and year, team, role; only what the title
+  `crop` keeps the top of a page), `stage="accent"` (a soft blue-to-green
+  wash behind a picture without a background), `tag` + `tag-icon` (the small
+  chip above the title), `subtitle` (author and year, team, role; only what the title
   and the link do not already say), `href` (a link at the bottom, shortened
   with `link-label`), `footnote` (e.g. an ISBN), `accent` like any Card. The
   slot is the body: one or two sentences.
@@ -206,10 +207,44 @@ accent: blue
   the left, and takes the body's full height, so the picture is the focal point.
   HOW TO USE: write the card on its own, without a CardGrid. A lead sentence
   above it is fine, but then the card keeps its own height.
-  Transition: "And when the content is a table?"
+  Transition: "And a cover without a background of its own gets an accent."
 -->
 
 <MediaCard title="Lucide icons" image="/resources/03-theme/lucide-icons.jpg" image-fit="crop" tag="Docs" tag-icon="i-lucide-library-big" href="https://lucide.dev/icons/">The deck's one icon set: search a glyph, then use its name as the icon class.</MediaCard>
+
+---
+id: s-3da8998b
+layout: content
+title: An accent behind a cover
+eyebrow: 03 - The Miragon theme
+accent: blue
+---
+
+<!--
+  MediaCard `stage`: the same book twice, once on the default stage (the
+  slide's ground), once with `stage="accent"`, a soft wash from brand blue to
+  green behind the picture.
+  HOW TO USE: set `stage="accent"` for a picture without a background of its
+  own (a cover, a cut-out product shot); a page screenshot covers the wash, so
+  leave it off there. Keep a row consistent: all `accent` or none.
+  Transition: "And when the content is a table?"
+-->
+
+<CardGrid cols="2">
+
+<MediaCard title="Building Micro-Frontends" image="/resources/03-theme/building-micro-frontends.png" tag="Book" tag-icon="i-lucide-book" subtitle="Luca Mezzalira · O'Reilly, 2025" accent="blue">
+
+The default stage: the picture sits on the slide's ground.
+
+</MediaCard>
+
+<MediaCard title="Building Micro-Frontends" image="/resources/03-theme/building-micro-frontends.png" stage="accent" tag="Book" tag-icon="i-lucide-book" subtitle="Luca Mezzalira · O'Reilly, 2025" accent="blue-mid">
+
+With `stage="accent"`: a soft wash from blue to green behind the cover.
+
+</MediaCard>
+
+</CardGrid>
 
 ---
 id: s-89805ad0
