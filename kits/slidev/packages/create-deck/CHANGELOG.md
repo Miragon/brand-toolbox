@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.7.26...create-slidev-deck-v1.8.0) (2026-12-09)
+
+
+### Features
+
+* **create-slidev-deck:** scaffold the hub with the latest hub-template instead of a pinned dependency ([#370](https://github.com/Miragon/brand-toolbox/issues/370)) ([e081a48](https://github.com/Miragon/brand-toolbox/commit/e081a48943d7addb868dfe42344a6236000efcef))
+
 ## [1.7.26](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.7.25...create-slidev-deck-v1.7.26) (2026-12-09)
 
 
