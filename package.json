@@ -24,7 +24,7 @@
     "shot": "node kits/slidev/scripts/shot.mjs",
     "lint:bpmn": "bpmnlint kits/slidev/deck/chapter/04-diagrams/resources/recruitment.bpmn && bpmnlint -c .bpmnlintrc.zeebe.json kits/slidev/deck/chapter/04-diagrams/resources/recruitment.zeebe.bpmn",
     "check:release": "node shared/scripts/check-release-config.mjs",
-    "test:release": "node --test 'shared/scripts/*.test.mjs'"
+    "test:release": "node --test shared/scripts/kit-release-groups.test.mjs"
   },
   "overrides": {
     "magic-string@1.4.3": "1.4.2",

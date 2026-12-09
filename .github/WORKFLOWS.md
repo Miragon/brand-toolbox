@@ -39,9 +39,12 @@ release-please opens one release PR per kit, on the branch `release-please--bran
 - `kit-release-groups` as the **last** plugin.
 - `group-pull-request-title-pattern: chore(${component}): release ${branch}`: release-please reads a merged PR's title with it.
 - `always-update: true`: every run rebuilds each open release PR on the current `main`. After one kit's PR is merged, the others would otherwise keep a stale `.release-please-manifest.json` and `package-lock.json` and conflict.
+- No package depends on a package of another kit (`npm run check:release`). Its pin would change in one kit's PR and the version it pins in another's; between the two merges, `npm ci` fails on `main`, in CI and in this job.
 - Every package has a component in its tag (`include-component-in-tag`). In a kit PR with a single release, release-please finds that release only by its component. That is why the toolkit tags `slidev-toolkit-vX.Y.Z` since 2.10.0; its earlier tags are `vX.Y.Z`, and `slidev-toolkit-v2.10.0` marks the same commit as `v2.10.0`, so release-please finds the last release.
 
-The plugin imports release-please internals (`Merge`, `BranchName`, `ManifestPlugin`). `release-please` is pinned in the root `package.json`; `npm run test:release` runs a kit PR through the real release-please and fails when an update breaks it.
+`node-workspace` gives the update of the root `package-lock.json`, with the versions of all kits, to the first PR. The plugin gives each kit PR its own instead, with only that kit's versions.
+
+The plugin imports release-please internals (`Merge`, `BranchName`, `ManifestPlugin`, `PackageLockJson`). `release-please` is pinned in the root `package.json`; `npm run test:release` runs a kit PR through the real release-please and fails when an update breaks it.
 
 ## npm publishing (Trusted Publishing / OIDC)
 

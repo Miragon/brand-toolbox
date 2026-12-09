@@ -24,6 +24,20 @@ for (const dir of allNpmPackageDirs()) {
   if (!releaseWorkflow.includes(`- ${betaChoice}\n`)) problems.push(`${dir}: missing beta_package choice "${betaChoice}" in release-please.yml`)
 }
 
+// Each kit has its own release PR (kit-release-groups.mjs). A package that pins
+// a package of another kit would have to be released in the same PR, or main
+// stops installing (`npm ci`) between the two merges.
+const kitOf = (dir) => dir.split('/')[1]
+const kitByPackageName = new Map(allNpmPackageDirs().map((dir) => [readJson(join(dir, 'package.json')).name, kitOf(dir)]))
+for (const dir of allNpmPackageDirs()) {
+  const pkg = readJson(join(dir, 'package.json'))
+  const dependencies = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies, ...pkg.optionalDependencies }
+  for (const name of Object.keys(dependencies)) {
+    const kit = kitByPackageName.get(name)
+    if (kit && kit !== kitOf(dir)) problems.push(`${dir}: depends on ${name} of the ${kit} kit; kits are released separately`)
+  }
+}
+
 for (const dir of pluginDirs) {
   const plugin = readJson(join(dir, '.claude-plugin', 'plugin.json'))
   if (!config.packages[dir]) problems.push(`${dir}: no entry in release-please-config.json`)

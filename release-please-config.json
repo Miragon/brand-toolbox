@@ -12,9 +12,9 @@
   "packages": {
     "kits/slidev/packages/toolkit": {
       "package-name": "@miragon/slidev-toolkit",
+      "changelog-path": "CHANGELOG.md",
       "component": "slidev-toolkit",
-      "include-component-in-tag": true,
-      "changelog-path": "CHANGELOG.md"
+      "include-component-in-tag": true
     },
     "kits/slidev/packages/create-deck": {
       "package-name": "@miragon/create-slidev-deck",
