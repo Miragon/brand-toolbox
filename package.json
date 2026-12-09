@@ -23,7 +23,8 @@
     "verify:source": "cd kits/slidev && SLIDEV_PROFILE=none slidev-validator",
     "shot": "node kits/slidev/scripts/shot.mjs",
     "lint:bpmn": "bpmnlint kits/slidev/deck/chapter/04-diagrams/resources/recruitment.bpmn && bpmnlint -c .bpmnlintrc.zeebe.json kits/slidev/deck/chapter/04-diagrams/resources/recruitment.zeebe.bpmn",
-    "check:release": "node shared/scripts/check-release-config.mjs"
+    "check:release": "node shared/scripts/check-release-config.mjs",
+    "test:release": "node --test shared/scripts/kit-release-groups.test.mjs"
   },
   "overrides": {
     "magic-string@1.4.3": "1.4.2",
@@ -43,6 +44,7 @@
   "devDependencies": {
     "@miragon/bpmnlint-plugin-rules": "0.25.0",
     "bpmnlint": "12.2.0",
+    "release-please": "17.12.0",
     "zeebe-bpmn-moddle": "2.0.0"
   }
 }

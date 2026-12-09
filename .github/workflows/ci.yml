@@ -33,6 +33,12 @@ jobs:
       - name: Every package has the same release setup
         run: npm run check:release
 
+      # The kit-release-groups plugin against the release config: one release PR
+      # per kit, and a merged one releases exactly its packages. It imports
+      # release-please internals, so this also guards a release-please update.
+      - name: Release PRs are grouped per kit
+        run: npm run test:release
+
       # Files copied from the miragon-brand plugin (Miragon/corporate-identity), listed in
       # .miragon/brand-assets.yaml. Fails when a copy was edited by hand.
       - name: Brand assets are unchanged copies
