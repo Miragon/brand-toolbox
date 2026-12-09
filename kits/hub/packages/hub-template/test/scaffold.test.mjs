@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -137,3 +137,60 @@ for (const locale of ["de", "en"]) {
         }
     });
 }
+
+// ---- hub-template init: the hub next to a deck --------------------------------
+
+const CLI = join(import.meta.dirname, "..", "bin", "hub-template.mjs");
+const SELF = JSON.parse(await readFile(join(import.meta.dirname, "..", "package.json"), "utf8"));
+
+/** A deck as create-slidev-deck leaves it: a package.json and a .gitignore. */
+async function deck() {
+    const dir = await mkdtemp(join(tmpdir(), "hub-init-"));
+    const pkg = { name: "demo-training", type: "module", private: true, scripts: { build: "slidev build", verify: "slidev-validator" }, devDependencies: { portless: "1.0.0" } };
+    await writeFile(join(dir, "package.json"), JSON.stringify(pkg, null, 2) + "\n");
+    await writeFile(join(dir, ".gitignore"), "node_modules/\n");
+    return dir;
+}
+const init = (dir, args = []) => execFileSync("node", [CLI, "init", ...args], { cwd: dir, encoding: "utf8", stdio: "pipe" });
+
+test("init adds the hub to the deck in the current directory", async () => {
+    const dir = await deck();
+    const log = init(dir, ["--title", "Demo Training", "--locale", "en"]);
+
+    const hub = (await import(join(dir, "hub.config.mjs"))).default;
+    assert.deepEqual([hub.slug, hub.title, hub.locale], ["demo-training", "Demo Training", "en"]);
+    assert.deepEqual(await check(join(dir, "netlify/lib/hub")), { ok: true });
+
+    const pkg = JSON.parse(await readFile(join(dir, "package.json"), "utf8"));
+    assert.deepEqual(Object.keys(pkg).slice(0, 2), ["name", "version"]);
+    assert.equal(pkg.version, HUB_INITIAL_VERSION, "release-please starts from the version in package.json");
+    assert.deepEqual(pkg.workspaces, ["site"]);
+    assert.equal(pkg.devDependencies["@miragon/hub-template"], SELF.version, "the hub pins the hub-template that wrote it");
+    assert.equal(pkg.devDependencies.portless, "1.0.0");
+    assert.equal(pkg.scripts.build, "npm run build:site");
+    assert.equal(pkg.scripts["build:deck"], "slidev build deck/slides.md --out ../dist");
+    assert.equal(pkg.scripts.verify, "slidev-validator");
+
+    const ignore = await readFile(join(dir, ".gitignore"), "utf8");
+    assert.match(ignore, /^node_modules\/$/m);
+    assert.match(ignore, /^site\/docs\/public\/deck\/$/m);
+
+    // What is left to do in Netlify is spelled out at the end of the run.
+    assert.match(log, /SESSION_SECRET/);
+    assert.match(log, /NETLIFY\.md/);
+});
+
+test("init takes the slug from package.json and the title from the slug", async () => {
+    const dir = await deck();
+    init(dir);
+    const hub = (await import(join(dir, "hub.config.mjs"))).default;
+    assert.deepEqual([hub.slug, hub.title, hub.locale], ["demo-training", "demo-training", "de"]);
+});
+
+test("init refuses a bad locale and a directory without a deck", async () => {
+    const withDeck = await deck();
+    assert.throws(() => init(withDeck, ["--locale", "fr"]), /locale/);
+    const empty = await mkdtemp(join(tmpdir(), "hub-init-empty-"));
+    assert.throws(() => init(empty), /package\.json/);
+    assert.deepEqual(await readdir(empty), [], "nothing is written next to no deck");
+});

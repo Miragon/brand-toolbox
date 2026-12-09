@@ -17,10 +17,13 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const CLI = join(HERE, '..', 'bin', 'index.mjs')
 const REPO_ROOT = join(HERE, '..', '..', '..', '..', '..')
 const SELF = JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8'))
+// --hub runs this hub-template, not the one on npm.
+const HUB_TEMPLATE = join(REPO_ROOT, 'kits', 'hub', 'packages', 'hub-template')
+const HUB_TEMPLATE_VERSION = JSON.parse(readFileSync(join(HUB_TEMPLATE, 'package.json'), 'utf8')).version
 
 const run = (args) =>
   execFileSync('node', [CLI, ...args], {
-    env: { ...process.env, CREATE_DECK_SKELETON: REPO_ROOT },
+    env: { ...process.env, CREATE_DECK_SKELETON: REPO_ROOT, CREATE_DECK_HUB_TEMPLATE: HUB_TEMPLATE },
     encoding: 'utf8',
     stdio: 'pipe',
   })
@@ -246,7 +249,7 @@ test('--hub adds the sign-in hub next to the deck', () => {
     const manifest = JSON.parse(readFileSync(join(t.dir, '.release-please-manifest.json'), 'utf8'))
     assert.equal(pkg.version, manifest['.'], 'release-please starts from the version in package.json')
     assert.deepEqual(pkg.workspaces, ['site'])
-    assert.equal(pkg.devDependencies['@miragon/hub-template'], SELF.dependencies['@miragon/hub-template'])
+    assert.equal(pkg.devDependencies['@miragon/hub-template'], HUB_TEMPLATE_VERSION)
     assert.equal(pkg.scripts.build, 'npm run build:site')
     assert.equal(pkg.scripts['build:deck'], 'slidev build deck/slides.md --out ../dist')
     assert.ok(pkg.scripts['hub:check'])
@@ -260,9 +263,15 @@ test('--hub adds the sign-in hub next to the deck', () => {
     assert.match(log, /SESSION_SECRET/)
     assert.match(log, /SITE_PASSWORD/)
     assert.match(log, /NETLIFY\.md/)
+    assert.ok(log.indexOf('Your deck is ready') < log.indexOf('SESSION_SECRET'), 'the hub steps come after the deck steps')
   } finally {
     t.cleanup()
   }
+})
+
+test('--hub runs hub-template at scaffold time: no dependency ties the slidev and hub kits together', () => {
+  const dependencies = { ...SELF.dependencies, ...SELF.devDependencies }
+  assert.equal(dependencies['@miragon/hub-template'], undefined)
 })
 
 test('--hub derives the title from the directory, --no-hub stays deck only', () => {
