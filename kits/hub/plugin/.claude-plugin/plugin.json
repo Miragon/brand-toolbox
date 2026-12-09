@@ -1,7 +1,7 @@
 {
   "name": "miragon-hub",
   "description": "Skills for Miragon consultants who keep a customer page (the repo Miragon/hub-<slug> made with @miragon/hub-template, live at <slug>.on.miragon.io behind a password): hub-ergebnis turns workshop notes, slides, a model or another work result into a German result page, with models only as an image or PDF, Miro boards only as a link and nothing internal, and builds it before the pull request.",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "author": {
     "name": "Miragon"
   },

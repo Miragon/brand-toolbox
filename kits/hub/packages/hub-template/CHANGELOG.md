@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.3.4...hub-template-v0.4.0) (2026-12-09)
+
+
+### Features
+
+* **hub-template:** scaffold and build customer pages behind a password check, with the hub-ergebnis skill ([#360](https://github.com/Miragon/brand-toolbox/issues/360)) ([fb61ede](https://github.com/Miragon/brand-toolbox/commit/fb61ede170907fd89668642408fc91cb9c9e4b78))
+
+
+### Bug Fixes
+
+* **hub-template:** tell training hubs to add their repo to the NETLIFY_AUTH_TOKEN org secret ([#359](https://github.com/Miragon/brand-toolbox/issues/359)) ([d107e65](https://github.com/Miragon/brand-toolbox/commit/d107e656daca88c0298030b245d235a63ba4e4b1))
+
 ## [0.3.4](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.3.3...hub-template-v0.3.4) (2026-11-23)
 
 

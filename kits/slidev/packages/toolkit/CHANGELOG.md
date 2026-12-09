@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.0](https://github.com/Miragon/brand-toolbox/compare/v2.9.1...v2.10.0) (2026-12-09)
+
+
+### Features
+
+* **slidev-toolkit:** let a MediaCard lay a brand accent behind its picture ([#369](https://github.com/Miragon/brand-toolbox/issues/369)) ([84e09f9](https://github.com/Miragon/brand-toolbox/commit/84e09f95c379025a47c04826adfc5b30aca9cad6))
+
 ## [2.9.1](https://github.com/Miragon/brand-toolbox/compare/v2.9.0...v2.9.1) (2026-12-07)
 
 

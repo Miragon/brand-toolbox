@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.11.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.10.0...miragon-slidev-plugin-v2.11.0) (2026-12-09)
+
+
+### Features
+
+* **slidev-toolkit:** let a MediaCard lay a brand accent behind its picture ([#369](https://github.com/Miragon/brand-toolbox/issues/369)) ([84e09f9](https://github.com/Miragon/brand-toolbox/commit/84e09f95c379025a47c04826adfc5b30aca9cad6))
+
+
+### Bug Fixes
+
+* **hub-template:** tell training hubs to add their repo to the NETLIFY_AUTH_TOKEN org secret ([#359](https://github.com/Miragon/brand-toolbox/issues/359)) ([d107e65](https://github.com/Miragon/brand-toolbox/commit/d107e656daca88c0298030b245d235a63ba4e4b1))
+
 ## [2.10.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.9.1...miragon-slidev-plugin-v2.10.0) (2026-12-07)
 
 
