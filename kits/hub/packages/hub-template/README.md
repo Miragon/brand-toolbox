@@ -11,6 +11,18 @@ npm create @miragon/slidev-deck@latest my-training -- --hub --title "My Training
 
 Without `--hub` you get the deck only. In a terminal, the scaffold asks.
 
+`--hub` runs `hub-template init` of the latest `@miragon/hub-template` in the new
+deck. To add the hub to a deck you already have, run it there yourself:
+
+```bash
+npx @miragon/hub-template@latest init --title "My Training" --locale de
+```
+
+The slug defaults to the `name` in `package.json`. `init` also sets the deck's
+`version` to `0.0.0` (the first release is `0.1.0`), adds the `site` workspace and
+the hub's scripts (`build` becomes the whole hub, `build:deck` the deck alone), and
+pins this package as a devDependency.
+
 ## What you get
 
 | Path | What it is |

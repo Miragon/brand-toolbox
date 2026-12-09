@@ -2,6 +2,9 @@
 // hub-template: keep the managed sign-in code in a training repo current, and
 // scaffold and build a customer page.
 //
+//   hub-template init [--title <text>] [--locale <de|en>] [--slug <slug>]
+//                         add the training hub to the deck in the current
+//                         directory (scaffold.mjs); create-slidev-deck --hub runs it
 //   hub-template sync     copy lib/hub/* into netlify/lib/hub/ (and write VERSION)
 //   hub-template check    exit 1 when netlify/lib/hub/ differs from this version
 //   hub-template new <slug> --name "<customer>"
@@ -23,6 +26,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SOURCE = join(HERE, "..", "lib", "hub");
@@ -58,6 +62,21 @@ export async function check(target = TARGET) {
 
 const SELF_FILE = fileURLToPath(import.meta.url);
 
+async function runInit(argv) {
+    try {
+        const { values } = parseArgs({
+            args: argv,
+            options: { title: { type: "string" }, locale: { type: "string" }, slug: { type: "string" } },
+        });
+        const { addHubToDeck, nextStepsText } = await import("../scaffold.mjs");
+        const { config } = await addHubToDeck(process.cwd(), values);
+        console.log(nextStepsText(config));
+    } catch (err) {
+        console.error(err instanceof Error ? err.message : err);
+        process.exitCode = 1;
+    }
+}
+
 function realPath(path) {
     try {
         return realpathSync(path);
@@ -66,7 +85,11 @@ function realPath(path) {
     }
 }
 
-if (process.argv[2] === "new" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
+if (process.argv[2] === "init" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
+    // Not awaited: scaffold.mjs imports sync() from this module, which has to
+    // finish evaluating first.
+    runInit(process.argv.slice(3));
+} else if (process.argv[2] === "new" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
     // Compares real paths, so `new`, `bauen` and `nachpruefen` also run through the
     // node_modules/.bin link (npx, npm run). Loaded only here: sync and check never
     // import them.
@@ -90,7 +113,7 @@ if (process.argv[2] === "new" && process.argv[1] && realPath(process.argv[1]) ==
         }
         console.log("netlify/lib/hub matches @miragon/hub-template");
     } else {
-        console.log("Usage: hub-template <sync|check|new|bauen|nachpruefen>");
+        console.log("Usage: hub-template <init|sync|check|new|bauen|nachpruefen>");
         process.exit(command ? 1 : 0);
     }
 }

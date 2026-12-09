@@ -1,11 +1,13 @@
 // Writes the training hub into a repo: the Netlify wrappers, hub.config.mjs, the
 // build scripts, a placeholder VitePress site and the checklist of what is still
-// to do in Netlify. Used by `npm create @miragon/slidev-deck -- --hub`; exported
-// so it can be tested and reused.
+// to do in Netlify. `hub-template init` adds it to a deck, which is what
+// `npm create @miragon/slidev-deck -- --hub` runs; exported so it can be tested
+// and reused.
 //
 // The managed sign-in code (netlify/lib/hub/) is copied in by sync(), not
 // written here, so scaffolding and `hub-template sync` can never disagree.
 
+import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +17,7 @@ import { resolveConfig } from "./lib/hub/config.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = join(HERE, "templates");
+const SELF = JSON.parse(readFileSync(join(HERE, "package.json"), "utf8"));
 
 export const HUB_SCRIPTS = {
     build: "npm run build:site",
@@ -532,6 +535,48 @@ export default ${JSON.stringify({ slug: config.slug, title: config.title, locale
         }
     }
     return { config, written };
+}
+
+const GITIGNORE = `
+# training hub: build output and generated files
+site/docs/.vitepress/dist/
+site/docs/.vitepress/cache/
+site/docs/public/deck/
+site/docs/public/login/
+site/docs/public/*/login/
+.netlify/
+`;
+
+/**
+ * Add the hub to the deck in \`target\`: the hub's files, and in the deck's
+ * package.json the version release-please starts from, the \`site\` workspace, the
+ * hub's scripts and this package pinned. The slug defaults to the package name.
+ * @param {string} target repo root of a deck
+ * @param {{slug?: string, title?: string, locale?: string}} raw hub config
+ */
+export async function addHubToDeck(target, raw) {
+    const manifest = join(target, "package.json");
+    if (!existsSync(manifest)) throw new Error(`${target} has no package.json: run init in a deck`);
+    const { name, version, ...deck } = JSON.parse(await readFile(manifest, "utf8"));
+    const result = await writeHub(target, { ...raw, slug: raw.slug ?? name });
+
+    // The hub builds the deck as part of the site: \`build\` is the whole hub, the
+    // plain deck build keeps a name of its own. \`site/\` is a workspace so its
+    // VitePress dependencies stay out of the deck's.
+    const pkg = {
+        name,
+        version: HUB_INITIAL_VERSION,
+        ...deck,
+        scripts: { ...deck.scripts, ...HUB_SCRIPTS },
+        devDependencies: { ...deck.devDependencies, "@miragon/hub-template": SELF.version },
+        workspaces: ["site"],
+    };
+    await writeFile(manifest, JSON.stringify(pkg, null, 2) + "\n");
+
+    const ignore = join(target, ".gitignore");
+    const current = existsSync(ignore) ? await readFile(ignore, "utf8") : "";
+    await writeFile(ignore, current.replace(/\n*$/, "\n") + GITIGNORE);
+    return result;
 }
 
 /** The "what is still to do" block printed after scaffolding. */
