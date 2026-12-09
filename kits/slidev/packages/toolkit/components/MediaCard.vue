@@ -21,6 +21,9 @@ const props = withDefaults(
     /* `contain` shows the whole picture (a cover, a photo), `crop` fills the
        stage and keeps the top (a page screenshot). */
     imageFit?: 'contain' | 'crop'
+    /* `accent` lays a soft blue-to-green wash behind the picture, for a
+       cut-out or a cover without a background of its own. */
+    stage?: 'ground' | 'accent'
     /* A short label above the title, rendered as a small Chip. */
     tag?: string
     tagIcon?: string
@@ -32,7 +35,7 @@ const props = withDefaults(
     /* What the slide shows instead of the full `href`, e.g. a short link. */
     linkLabel?: string
   }>(),
-  { imageAlt: '', imageFit: 'contain' },
+  { imageAlt: '', imageFit: 'contain', stage: 'ground' },
 )
 
 const shownLink = computed(
@@ -43,6 +46,7 @@ const shownLink = computed(
 <template>
   <Card>
     <template v-if="image" #media>
+      <div v-if="stage === 'accent'" class="mg-media__accent" aria-hidden="true"></div>
       <img class="mg-media__image" :class="`mg-media__image--${imageFit}`" :src="image" :alt="imageAlt" />
     </template>
     <template v-if="tag" #eyebrow>
@@ -60,6 +64,17 @@ const shownLink = computed(
 </template>
 
 <style scoped>
+/* Brand blue and green, mixed into the surface so the wash stays calm and
+   follows the mode. */
+.mg-media__accent {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--miragon-blue) 16%, var(--miragon-surface)),
+    color-mix(in srgb, var(--miragon-green) 16%, var(--miragon-surface))
+  );
+}
 /* Positioned, so the picture never sets the card's size: the stage does.
    `--mg-stage-pad` comes from the Card's stage. */
 .mg-media__image {
