@@ -69,7 +69,9 @@ jobs:
           validator_tgz="$(pack kits/slidev/packages/validator)"
           profiles_tgz="$(pack kits/slidev/packages/speaker-profiles)"
           hub_tgz="$(pack kits/hub/packages/hub-template)"
-          CREATE_DECK_SKELETON="$PWD" node kits/slidev/packages/create-deck/bin/index.mjs "$RUNNER_TEMP/smoke-hub" --hub --title "Smoke Hub"
+          # --hub runs hub-template init: this checkout's, not the latest on npm.
+          CREATE_DECK_SKELETON="$PWD" CREATE_DECK_HUB_TEMPLATE="$PWD/kits/hub/packages/hub-template" \
+            node kits/slidev/packages/create-deck/bin/index.mjs "$RUNNER_TEMP/smoke-hub" --hub --title "Smoke Hub"
           cd "$RUNNER_TEMP/smoke-hub"
           npm install --no-save "$RUNNER_TEMP/$toolkit_tgz" "$RUNNER_TEMP/$validator_tgz" "$RUNNER_TEMP/$profiles_tgz" "$RUNNER_TEMP/$hub_tgz"
           npm run hub:check

@@ -26,8 +26,11 @@
 // Reproducibility: the skeleton is fetched from this template repo pinned to the
 // tag that matches THIS package's version, so a given create-slidev-deck version
 // always emits an identical deck. `--ref`, `--toolkit-version` and
-// `--validator-version` override.
+// `--validator-version` override. The hub (`--hub`) is the exception: it comes from
+// `hub-template init` of the latest @miragon/hub-template, which is released on
+// its own.
 
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -36,7 +39,6 @@ import { fileURLToPath } from 'node:url'
 import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { downloadTemplate } from 'giget'
-import { HUB_INITIAL_VERSION, HUB_SCRIPTS, nextStepsText, writeHub } from '@miragon/hub-template/scaffold'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = 'Miragon/brand-toolbox'
@@ -48,7 +50,6 @@ const SELF = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)
 const TOOLKIT_VERSION = SELF.devDependencies['@miragon/slidev-toolkit']
 const VALIDATOR_VERSION = SELF.devDependencies['@miragon/slidev-validator']
 const SPEAKER_PROFILES_VERSION = SELF.devDependencies['@miragon/slidev-speaker-profiles']
-const HUB_TEMPLATE_VERSION = SELF.dependencies['@miragon/hub-template']
 const DECK_NODE_ENGINE = '>=22.22.0'
 
 // Paths copied verbatim from the fetched skeleton into the new deck, as
@@ -168,7 +169,10 @@ Options:
 
 Env:
   CREATE_DECK_SKELETON=<dir>   copy the skeleton from a local checkout instead of
-                               fetching (development / offline).`
+                               fetching (development / offline).
+  CREATE_DECK_HUB_TEMPLATE=<dir>
+                               run --hub with the hub-template package in <dir>
+                               instead of the latest one from npm.`
 
 /** Fetch (or locally copy) the template repo into a scratch dir; return its path. */
 async function fetchSkeleton(ref) {
@@ -197,7 +201,7 @@ function deckNameFrom(dir) {
 }
 
 /** Build the standalone deck package.json from the fetched skeleton's manifests. */
-function buildPackageJson(scratch, deckName, toolkitVersion, validatorVersion, speakerProfilesVersion, hub = false) {
+function buildPackageJson(scratch, deckName, toolkitVersion, validatorVersion, speakerProfilesVersion) {
   const readManifest = (rel) => JSON.parse(readFileSync(join(scratch, rel), 'utf8'))
   const deckPkg = readManifest(DECK_MANIFEST)
   // npm `overrides` only take effect in a root manifest. The deck's overrides are
@@ -211,8 +215,6 @@ function buildPackageJson(scratch, deckName, toolkitVersion, validatorVersion, s
   if (!portlessVersion) throw new Error(`Reference ${DECK_MANIFEST} is missing devDependency portless`)
   const pkg = {
     name: deckName,
-    // A hub is released with release-please, which bumps this version.
-    ...(hub ? { version: HUB_INITIAL_VERSION } : {}),
     type: 'module',
     private: true,
     engines: { node: DECK_NODE_ENGINE },
@@ -249,16 +251,8 @@ function buildPackageJson(scratch, deckName, toolkitVersion, validatorVersion, s
     devDependencies: {
       '@miragon/slidev-validator': validatorVersion,
       portless: portlessVersion,
-      ...(hub ? { '@miragon/hub-template': HUB_TEMPLATE_VERSION } : {}),
     },
     ...(overrides && Object.keys(overrides).length ? { overrides } : {}),
-  }
-  if (hub) {
-    // The hub builds the deck as part of the site: `build` is the whole hub,
-    // the plain deck build keeps a name of its own. `site/` is a workspace so
-    // its VitePress dependencies stay out of the deck's.
-    pkg.workspaces = ['site']
-    pkg.scripts = { ...pkg.scripts, ...HUB_SCRIPTS }
   }
   return JSON.stringify(pkg, null, 2) + '\n'
 }
@@ -294,14 +288,28 @@ async function rollback(target, preexisting) {
   }
 }
 
-/** Assemble the deck in `target`: skeleton, prune, then the generated overlay. */
+/**
+ * Add the training hub to the deck in `target` with `hub-template init`, the latest
+ * from npm: no dependency ties create-slidev-deck to a hub-template version, so
+ * the slidev and hub kits are released separately. Returns the next steps it prints.
+ */
+function addHub(target, hub) {
+  const local = process.env.CREATE_DECK_HUB_TEMPLATE
+  const [command, ...hubTemplate] = local
+    ? [process.execPath, join(resolve(local), 'bin', 'hub-template.mjs')]
+    : ['npx', '--yes', '@miragon/hub-template@latest']
+  const init = ['init', '--slug', hub.slug, '--title', hub.title, '--locale', hub.locale]
+  return execFileSync(command, [...hubTemplate, ...init], { cwd: target, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+}
+
+/** Assemble the deck in `target`: skeleton, prune, then the generated overlay. Returns the hub's next steps. */
 async function layDownDeck({ scratch, target, deckName, toolkitVersion, validatorVersion, speakerProfilesVersion, ref, preexisting, hub }) {
   try {
     await mkdir(target, { recursive: true })
     await copySkeleton(scratch, target, ref)
     for (const rel of PRUNE) await rm(join(target, rel), { force: true })
 
-    const packageJson = buildPackageJson(scratch, deckName, toolkitVersion, validatorVersion, speakerProfilesVersion, Boolean(hub))
+    const packageJson = buildPackageJson(scratch, deckName, toolkitVersion, validatorVersion, speakerProfilesVersion)
     await writeFile(join(target, 'package.json'), packageJson)
     const portlessJson = JSON.stringify({ name: deckName, script: 'dev:app' }, null, 2) + '\n'
     await writeFile(join(target, 'portless.json'), portlessJson)
@@ -309,17 +317,9 @@ async function layDownDeck({ scratch, target, deckName, toolkitVersion, validato
     await mkdir(join(target, '.claude'), { recursive: true })
     await writeFile(join(target, '.claude', 'settings.json'), CLAUDE_SETTINGS)
     await cp(join(HERE, '..', 'templates', 'README.md'), join(target, 'README.md'))
-    if (hub) {
-      await writeHub(target, hub)
-      // The hub's own checks live in .github/workflows/hub.yml; the deck's ci.yml
-      // keeps running next to it. .gitignore: generated sign-in pages and the built deck.
-      const ignore = join(target, '.gitignore')
-      const current = existsSync(ignore) ? readFileSync(ignore, 'utf8') : ''
-      await writeFile(
-        ignore,
-        `${current.replace(/\n*$/, '\n')}\n# training hub: build output and generated files\nsite/docs/.vitepress/dist/\nsite/docs/.vitepress/cache/\nsite/docs/public/deck/\nsite/docs/public/login/\nsite/docs/public/*/login/\n.netlify/\n`,
-      )
-    }
+    // The hub's own checks live in .github/workflows/hub.yml; the deck's ci.yml
+    // keeps running next to it.
+    return hub ? addHub(target, hub) : ''
   } catch (err) {
     await rollback(target, preexisting)
     throw err
@@ -342,7 +342,7 @@ async function askHub() {
   }
 }
 
-function printNextSteps(dir, hub) {
+function printNextSteps(dir, hubNextSteps) {
   console.log(`
 Done. Your deck is ready in ${dir}
 
@@ -352,8 +352,8 @@ Next steps:
   npx portless service install   # one-time per machine: HTTPS proxy for the .localhost dev URL
   npm run dev                  # serves at https://${deckNameFrom(dir)}.localhost
 
-Build with 'npm run ${hub ? 'build:deck' : 'build'}', check brand guardrails with 'npm run verify'. The deck needs npm: its overrides and workspaces are npm features.`)
-  if (hub) console.log(nextStepsText(hub))
+Build with 'npm run ${hubNextSteps ? 'build:deck' : 'build'}', check brand guardrails with 'npm run verify'. The deck needs npm: its overrides and workspaces are npm features.`)
+  if (hubNextSteps) console.log(hubNextSteps.trimEnd())
 }
 
 async function main() {
@@ -383,13 +383,14 @@ async function main() {
   console.log(`Scaffolding ${deckName} from ${source} ...`)
 
   const scratch = await fetchSkeleton(ref)
+  let hubNextSteps
   try {
-    await layDownDeck({ scratch, target, deckName, toolkitVersion, validatorVersion, speakerProfilesVersion, ref, preexisting, hub })
+    hubNextSteps = await layDownDeck({ scratch, target, deckName, toolkitVersion, validatorVersion, speakerProfilesVersion, ref, preexisting, hub })
   } finally {
     await rm(scratch, { recursive: true, force: true })
   }
 
-  printNextSteps(opts.target, hub)
+  printNextSteps(opts.target, hubNextSteps)
 }
 
 main().catch((err) => {
