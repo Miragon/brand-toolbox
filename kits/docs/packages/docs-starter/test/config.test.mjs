@@ -67,6 +67,7 @@ test('miragonDocs: fixed values, English by default, base from DOCS_BASE', async
     title: 'Did this page help?',
     text: 'A star on GitHub helps other teams find bpmn-cli.',
     button: 'Star',
+    sponsor: { link: 'https://github.com/sponsors/Miragon', button: 'Sponsor' },
   })
 
   const local = await loadConfig(site, miragonDocsCall({ repo: 'Miragon/x', siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.' }), { DOCS_BASE: undefined })
@@ -103,19 +104,27 @@ test('miragonDocs: de-DE switches the fixed texts to German, wrong options abort
   assert.equal(t.miragon.legal.label, 'Rechtliches')
   assert.equal(t.miragon.legal.message, 'MIT-Lizenz.')
   assert.equal(t.miragon.github.prompt.text, 'Ein Stern auf GitHub hilft anderen Teams, Operate zu finden.')
+  assert.equal(t.miragon.github.prompt.sponsor.button, 'Sponsern')
 
   const withoutStars = await loadConfig(site, miragonDocsCall({ repo: 'Miragon/x', siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.', githubStars: false }))
   assert.deepEqual(withoutStars.themeConfig.miragon.github, {
     link: 'https://github.com/Miragon/x',
     showStars: false,
     stars: undefined,
-    prompt: { title: 'Did this page help?', text: 'A star on GitHub helps other teams find X.', button: 'Star' },
+    prompt: {
+      title: 'Did this page help?',
+      text: 'A star on GitHub helps other teams find X.',
+      button: 'Star',
+      sponsor: { link: 'https://github.com/sponsors/Miragon', button: 'Sponsor' },
+    },
   })
   assert.deepEqual(withoutStars.themeConfig.socialLinks, [{ icon: 'github', link: 'https://github.com/Miragon/x' }])
 
   const withoutPrompt = await loadConfig(site, miragonDocsCall({ repo: 'Miragon/x', siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.', starPrompt: false }))
   assert.equal(withoutPrompt.themeConfig.miragon.github.showStars, true)
   assert.equal(withoutPrompt.themeConfig.miragon.github.prompt, undefined)
+  const withoutSponsor = await loadConfig(site, miragonDocsCall({ repo: 'Miragon/x', siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.', sponsor: false }))
+  assert.equal(withoutSponsor.themeConfig.miragon.github.prompt.sponsor, undefined)
   const withoutBoth = await loadConfig(site, miragonDocsCall({ repo: 'Miragon/x', siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.', githubStars: false, starPrompt: false }))
   assert.equal(withoutBoth.themeConfig.miragon.github, undefined)
 

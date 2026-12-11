@@ -714,6 +714,14 @@
   width: 13px;
   color: var(--cd-gruen);
 }
+.miragon-star-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.miragon-star-prompt .miragon-star-prompt-sponsor svg {
+  color: var(--vp-c-text-2);
+}
 
 /* =========================================================
    ZOOM

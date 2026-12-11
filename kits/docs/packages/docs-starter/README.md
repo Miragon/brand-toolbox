@@ -90,7 +90,7 @@ Cal lets only allowed origins frame a booking page: in `Miragon/ops`, `workloads
 
 ## Options
 
-All options of `miragonDocs()` are typed and documented in [`src/config.ts`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/packages/docs-starter/src/config.ts) (`MiragonDocsOptions`): `siteUrl` (required), `ogImage`, `lang` (`en-US` or `de-DE`), `siteTitle`, `githubStars`, `starPrompt`, `socialLinks`, `branch`, `docsDir`, `footerMessage`, and pass-throughs for `head`, `markdown`, `vite`, `mermaid`, `srcExclude`, `rewrites`, `ignoreDeadLinks`, `sitemap`.
+All options of `miragonDocs()` are typed and documented in [`src/config.ts`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/packages/docs-starter/src/config.ts) (`MiragonDocsOptions`): `siteUrl` (required), `ogImage`, `lang` (`en-US` or `de-DE`), `siteTitle`, `githubStars`, `starPrompt`, `sponsor`, `socialLinks`, `branch`, `docsDir`, `footerMessage`, and pass-throughs for `head`, `markdown`, `vite`, `mermaid`, `srcExclude`, `rewrites`, `ignoreDeadLinks`, `sitemap`.
 
 ## License
 

@@ -20,7 +20,7 @@
  * Fest im Kit: base aus DOCS_BASE, saubere URLs, Datum der letzten Änderung, Sitemap, je Seite
  * Canonical, Open Graph, Twitter-Card und WebSite-JSON-LD (seo.ts), Komet als Icon, zwei
  * theme-color, Geist vorgeladen, Shiki-Themes mit AA, Anker wie auf GitHub, Mermaid, Komet und
- * Produktname im Titel, Gliederung H2 und H3, lokale Suche, Bearbeiten-Link, GitHub mit Sternen im Header, Bitte um einen Stern am Seitenende, 404-Texte und die Rechtsleiste
+ * Produktname im Titel, Gliederung H2 und H3, lokale Suche, Bearbeiten-Link, GitHub mit Sternen im Header, Bitte um einen Stern oder ein Sponsoring am Seitenende, 404-Texte und die Rechtsleiste
  * (Copyright, Impressum, Datenschutz) auf jeder Seite. Die Farben kommen aus theme/miragon.css.
  */
 import { copyFile, mkdir, readFile } from "node:fs/promises"
@@ -36,6 +36,7 @@ import { pruefeOgImage, pruefeSiteUrl, seoHead } from "./seo.js"
 export { miragonLegal, type MiragonLegal, type MiragonLegalThemeConfig } from "./legal.js"
 
 const PACKAGE_NAME = "@miragon/docs-starter"
+const SPONSORS = "https://github.com/sponsors/Miragon"
 const FAVICON = "logo/miragon-komet-blau.svg"
 const FAVICON_FILE = fileURLToPath(new URL(`../assets/${FAVICON}`, import.meta.url))
 
@@ -92,6 +93,8 @@ export interface MiragonDocsOptions {
   githubStars?: boolean
   /** Bitte um einen Stern am Ende jeder Seite mit Seitenleiste. Standard true. */
   starPrompt?: boolean
+  /** Knopf "Sponsor" neben "Star" in der Bitte, auf github.com/sponsors/Miragon. Standard true. */
+  sponsor?: boolean
   /** Weitere Icons nach dem GitHub-Icon, etwa npm. */
   socialLinks?: DefaultTheme.SocialLink[]
   /** Zweig für den Bearbeiten-Link. Standard "main". */
@@ -127,7 +130,7 @@ export interface MiragonGitHub {
   showStars: boolean
   stars?: number
   /** Bitte um einen Stern am Ende jeder Seite mit Seitenleiste (theme/StarPrompt.vue), fehlt bei starPrompt: false. */
-  prompt?: { title: string; text: string; button: string }
+  prompt?: { title: string; text: string; button: string; sponsor?: { link: string; button: string } }
 }
 
 /**
@@ -156,6 +159,7 @@ const TEXTE = {
       text: `A star on GitHub helps other teams find ${name}.`,
       button: "Star",
     }),
+    sponsorButton: "Sponsor",
     lastUpdated: "Last updated",
     // Was passiert ist und was zu tun ist, im Satzbau statt „PAGE NOT FOUND“ und Zitat.
     notFound: {
@@ -174,6 +178,7 @@ const TEXTE = {
       text: `Ein Stern auf GitHub hilft anderen Teams, ${name} zu finden.`,
       button: "Stern",
     }),
+    sponsorButton: "Sponsern",
     lastUpdated: "Zuletzt aktualisiert",
     notFound: {
       title: "Diese Seite gibt es nicht",
@@ -338,7 +343,10 @@ export async function miragonDocs(options: MiragonDocsOptions): Promise<UserConf
                 prompt:
                   options.starPrompt === false
                     ? undefined
-                    : texte.starPrompt(options.title.replace(/^Miragon\s+/, "")),
+                    : {
+                        ...texte.starPrompt(options.title.replace(/^Miragon\s+/, "")),
+                        ...(options.sponsor === false ? {} : { sponsor: { link: SPONSORS, button: texte.sponsorButton } }),
+                      },
               },
       },
     },
