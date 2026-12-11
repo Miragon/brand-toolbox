@@ -4,6 +4,7 @@
   "description": "The Miragon docs kit for VitePress: config, theme, colours light and dark, GitHub anchors, Mermaid and the legal row, installed instead of copied.",
   "type": "module",
   "license": "MIT",
+  "funding": "https://github.com/sponsors/Miragon",
   "engines": {
     "node": ">=22.12.0"
   },
