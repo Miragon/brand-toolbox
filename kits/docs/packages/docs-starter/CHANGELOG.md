@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.1.0...docs-starter-v2.2.0) (2026-12-11)
+
+
+### Features
+
+* **docs-starter:** add a Sponsor button next to Star at the end of each docs page ([#377](https://github.com/Miragon/brand-toolbox/issues/377)) ([e0d4e25](https://github.com/Miragon/brand-toolbox/commit/e0d4e252c94f7e00cbb08060421e4b199c939144))
+
 ## [2.1.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.0.0...docs-starter-v2.1.0) (2026-12-09)
 
 
