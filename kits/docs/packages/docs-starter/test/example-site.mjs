@@ -18,6 +18,7 @@ export function assertExampleSite(dist) {
   assert.match(start, /<a class="miragon-github" href="https:\/\/github\.com\/Miragon\/beispiel" target="_blank" rel="noopener noreferrer" aria-label="GitHub">/)
   assert.doesNotMatch(start, /miragon-github-stars/)
   assert.match(start, /<aside class="miragon-star-prompt">[\s\S]*?Did this page help\?[\s\S]*?<\/aside>/)
+  assert.match(start, /<a class="miragon-star-prompt-sponsor" href="https:\/\/github\.com\/sponsors\/Miragon" target="_blank" rel="noopener noreferrer">[\s\S]*?Sponsor[\s\S]*?<\/a>/)
   assert.doesNotMatch(page('index.html'), /miragon-star-prompt/)
 
   for (const [path, className] of [['index.html', 'miragon-legal'], ['guide/getting-started.html', 'miragon-legal has-sidebar']]) {
