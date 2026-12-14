@@ -31,16 +31,16 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@iconify-json/lucide": "1.2.161"
+    "@iconify-json/lucide": "1.2.164"
   },
   "devDependencies": {
-    "@paper-design/shaders": "0.0.82",
+    "@paper-design/shaders": "0.0.84",
     "@slidev/types": "53.2.1"
   },
   "peerDependencies": {
     "@paper-design/shaders": ">=0.0.82 <0.1.0",
-    "mermaid": "12.4.0",
-    "vue": "3.5.46"
+    "mermaid": "12.4.1",
+    "vue": "3.5.47"
   },
   "files": [
     "layouts",
