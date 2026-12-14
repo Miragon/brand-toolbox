@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@slidev/parser": "53.2.1",
-    "playwright-chromium": "1.65.1"
+    "playwright-chromium": "1.65.2"
   },
   "peerDependencies": {
     "@miragon/slidev-toolkit": ">=2.0.0 <3",
