@@ -6,7 +6,6 @@
  * `chromium`) keeps this a plain CLI with no test-runner dependency.
  */
 
-import { spawn } from 'node:child_process'
 import { chromium } from 'playwright-chromium'
 import { VALIDATOR_WINDOW, PRESENTATION_WINDOW, deckEntry, repoRoot, parsePages, slugFromTitle, toRel } from './helpers.mjs'
 import { measureSlide } from './rules/rendered/measure.mjs'
@@ -14,6 +13,7 @@ import { measureSafeArea } from './rules/rendered/safe-area/measure.mjs'
 import { loadSafeAreaConfig } from './rules/rendered/safe-area/config.mjs'
 import { describeChange, measureLayout } from './rules/rendered/window-size-independent.mjs'
 import { slideFileMap } from './slide-files.mjs'
+import { startSlidevServer } from './slidev-server.mjs'
 
 /** Resolve true when the URL answers, false on timeout. */
 async function waitForServer(url, timeoutMs) {
@@ -37,19 +37,13 @@ async function ensureServer(url, port, log) {
     return async () => {}
   }
   log(`Starting Slidev at ${url} ...`)
-  const child = spawn('npx', ['slidev', deckEntry(), '--port', String(port)], {
-    cwd: repoRoot(),
-    stdio: 'ignore',
-    env: process.env,
-  })
+  const server = startSlidevServer({ root: repoRoot(), entry: deckEntry(), port })
   const up = await waitForServer(url, 120_000)
   if (!up) {
-    child.kill('SIGTERM')
+    await server.stop()
     throw new Error(`Slidev dev server did not come up at ${url} within 120s.`)
   }
-  return async () => {
-    child.kill('SIGTERM')
-  }
+  return server.stop
 }
 
 /** Animation frames in a row without layout movement before a slide counts as settled. */
