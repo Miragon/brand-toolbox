@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.2.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.1.0...docs-starter-v2.2.0) (2026-12-14)
+
+
+### Features
+
+* **docs-starter:** add a Sponsor button next to Star at the end of each docs page ([#377](https://github.com/Miragon/brand-toolbox/issues/377)) ([e0d4e25](https://github.com/Miragon/brand-toolbox/commit/e0d4e252c94f7e00cbb08060421e4b199c939144))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 10 updates ([#379](https://github.com/Miragon/brand-toolbox/issues/379)) ([1d7d600](https://github.com/Miragon/brand-toolbox/commit/1d7d6002ee8ca1608adb1aca76a488cedd836a99))
+
 ## [2.1.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.0.0...docs-starter-v2.1.0) (2026-12-09)
 
 
