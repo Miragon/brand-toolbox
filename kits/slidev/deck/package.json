@@ -12,11 +12,11 @@
   },
   "dependencies": {
     "@slidev/cli": "53.2.1",
-    "slidev-addon-diagram-js": "2.18.0",
+    "slidev-addon-diagram-js": "2.19.2",
     "vue": "3.5.47"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "1.2.164",
+    "@iconify-json/lucide": "1.2.165",
     "portless": "0.19.0"
   }
 }
