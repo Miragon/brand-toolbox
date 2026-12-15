@@ -24,7 +24,6 @@ updates:
       time: "06:00"
       timezone: Europe/Berlin
     open-pull-requests-limit: 5
-    # Keeps peer ranges of kits/*/packages/* (#245).
     versioning-strategy: widen
     commit-message:
       prefix: "fix"
