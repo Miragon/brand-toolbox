@@ -38,6 +38,22 @@ for (const dir of allNpmPackageDirs()) {
   }
 }
 
+// A peer is shared with the project that installs the package, so it has to be a
+// range: an exact peer breaks `npm ci` there as soon as Dependabot bumps the
+// project's own copy (#245). The root .npmrc has save-exact=true, and when
+// Dependabot updates a dependency that a workspace declares only as a peer, npm
+// rewrites that peer to the exact version. An exact devDependency of the same name
+// takes the bump instead and leaves the peer range alone. Packages of this repo are
+// never bumped by Dependabot, so they need no devDependency.
+const EXACT_VERSION = /^=?v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/
+for (const dir of allNpmPackageDirs()) {
+  const pkg = readJson(join(dir, 'package.json'))
+  for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
+    if (EXACT_VERSION.test(range.trim())) problems.push(`${dir}: peer ${name} is pinned to ${range}; declare a range, e.g. ^${range.replace(/^=?v?/, '')}`)
+    if (!kitByPackageName.has(name) && !pkg.devDependencies?.[name]) problems.push(`${dir}: peer ${name} has no devDependency; add it pinned, so Dependabot bumps that instead of the peer range`)
+  }
+}
+
 for (const dir of pluginDirs) {
   const plugin = readJson(join(dir, '.claude-plugin', 'plugin.json'))
   if (!config.packages[dir]) problems.push(`${dir}: no entry in release-please-config.json`)

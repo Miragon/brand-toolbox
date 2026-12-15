@@ -24,7 +24,13 @@ updates:
       time: "06:00"
       timezone: Europe/Berlin
     open-pull-requests-limit: 5
-    versioning-strategy: increase-if-necessary
+    # widen keeps a range that already allows the new version (the peers of
+    # kits/*/packages/*, shared with the decks that install them) and bumps an
+    # exact pin to the new exact version. On its own it does not keep a peer a
+    # range: npm (save-exact) rewrites a dependency that a workspace declares
+    # only as a peer, so each peer also has a pinned devDependency, which takes
+    # the bump. `npm run check:release` fails on an exact peer (#245).
+    versioning-strategy: widen
     commit-message:
       prefix: "fix"
       prefix-development: "chore"
