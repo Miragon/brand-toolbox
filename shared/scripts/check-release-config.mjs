@@ -38,13 +38,7 @@ for (const dir of allNpmPackageDirs()) {
   }
 }
 
-// A peer is shared with the project that installs the package, so it has to be a
-// range: an exact peer breaks `npm ci` there as soon as Dependabot bumps the
-// project's own copy (#245). The root .npmrc has save-exact=true, and when
-// Dependabot updates a dependency that a workspace declares only as a peer, npm
-// rewrites that peer to the exact version. An exact devDependency of the same name
-// takes the bump instead and leaves the peer range alone. Packages of this repo are
-// never bumped by Dependabot, so they need no devDependency.
+// Peers stay ranges; a pinned devDependency takes Dependabot's bump (#245).
 const EXACT_VERSION = /^=?v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/
 for (const dir of allNpmPackageDirs()) {
   const pkg = readJson(join(dir, 'package.json'))
