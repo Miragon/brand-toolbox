@@ -38,6 +38,16 @@ for (const dir of allNpmPackageDirs()) {
   }
 }
 
+// Peers stay ranges; a pinned devDependency takes Dependabot's bump (#245).
+const EXACT_VERSION = /^=?v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/
+for (const dir of allNpmPackageDirs()) {
+  const pkg = readJson(join(dir, 'package.json'))
+  for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
+    if (EXACT_VERSION.test(range.trim())) problems.push(`${dir}: peer ${name} is pinned to ${range}; declare a range, e.g. ^${range.replace(/^=?v?/, '')}`)
+    if (!kitByPackageName.has(name) && !pkg.devDependencies?.[name]) problems.push(`${dir}: peer ${name} has no devDependency; add it pinned, so Dependabot bumps that instead of the peer range`)
+  }
+}
+
 for (const dir of pluginDirs) {
   const plugin = readJson(join(dir, '.claude-plugin', 'plugin.json'))
   if (!config.packages[dir]) problems.push(`${dir}: no entry in release-please-config.json`)

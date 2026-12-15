@@ -61,6 +61,8 @@ The plugin imports release-please internals (`Merge`, `BranchName`, `ManifestPlu
 
 `dependabot.yml` opens two grouped PRs per ecosystem: one for minors and patches, one for majors. Every PR is gated by the required checks on `main` (`build`, `pin-check`, `validate-pr-title`, `scaffold-test`, `docs-starter`). `dependabot-automerge.yml` arms auto-merge on the minor/patch PR, so it lands by itself once those checks are green; the major PR waits for a maintainer. Security updates stay in one bundle per ecosystem, so one containing a major is merged by hand.
 
+The peers of the published packages (`kits/*/packages/*`) are ranges, because the decks and sites that install a package bring their own copy and Dependabot bumps it there. Every `package.json` of the repo pins exactly, and `.npmrc` has `save-exact=true`, so npm rewrites a dependency that a workspace declares only as a peer to the exact version when Dependabot updates it. Each such peer therefore also has a pinned devDependency of the same name, which takes the bump, and `versioning-strategy: widen` leaves a range alone while the new version fits into it. `npm run check:release` fails on an exact peer or a peer without a devDependency ([#245](https://github.com/Miragon/brand-toolbox/issues/245)).
+
 ## Deployment
 
 The repository has no site of its own and no GitHub Pages. Netlify hosts only the reference deck of the Slidev kit at [slidev-template.netlify.app](https://slidev-template.netlify.app): it builds `npm run build` from `netlify.toml` on its own builders (no Chromium: the PDF export is kept out of `build`), and the kit READMEs link to it.

@@ -24,7 +24,7 @@ updates:
       time: "06:00"
       timezone: Europe/Berlin
     open-pull-requests-limit: 5
-    versioning-strategy: increase-if-necessary
+    versioning-strategy: widen
     commit-message:
       prefix: "fix"
       prefix-development: "chore"
