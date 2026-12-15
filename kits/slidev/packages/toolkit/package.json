@@ -31,7 +31,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@iconify-json/lucide": "1.2.164"
+    "@iconify-json/lucide": "1.2.165"
   },
   "devDependencies": {
     "@paper-design/shaders": "0.0.84",
