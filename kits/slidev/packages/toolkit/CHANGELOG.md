@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.10.1](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.10.0...slidev-toolkit-v2.10.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 10 updates ([#379](https://github.com/Miragon/brand-toolbox/issues/379)) ([1d7d600](https://github.com/Miragon/brand-toolbox/commit/1d7d6002ee8ca1608adb1aca76a488cedd836a99))
+* **deps:** bump the npm group with 2 updates ([#388](https://github.com/Miragon/brand-toolbox/issues/388)) ([c137c85](https://github.com/Miragon/brand-toolbox/commit/c137c85d60229b622aef51b263a4276dbda2abcc))
+* **deps:** keep the vue and mermaid peers ranges so deck installs survive a vue bump ([#385](https://github.com/Miragon/brand-toolbox/issues/385)) ([c92174a](https://github.com/Miragon/brand-toolbox/commit/c92174ac4586b27fb7ccafd778fd2b14d2dcc4ef))
+
 ## [2.10.0](https://github.com/Miragon/brand-toolbox/compare/v2.9.1...v2.10.0) (2026-12-09)
 
 

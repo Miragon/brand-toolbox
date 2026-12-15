@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.7](https://github.com/Miragon/brand-toolbox/compare/slidev-speaker-profiles-v0.3.6...slidev-speaker-profiles-v0.3.7) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 10 updates ([#379](https://github.com/Miragon/brand-toolbox/issues/379)) ([1d7d600](https://github.com/Miragon/brand-toolbox/commit/1d7d6002ee8ca1608adb1aca76a488cedd836a99))
+* **deps:** keep the vue and mermaid peers ranges so deck installs survive a vue bump ([#385](https://github.com/Miragon/brand-toolbox/issues/385)) ([c92174a](https://github.com/Miragon/brand-toolbox/commit/c92174ac4586b27fb7ccafd778fd2b14d2dcc4ef))
+
 ## [0.3.6](https://github.com/Miragon/brand-toolbox/compare/slidev-speaker-profiles-v0.3.5...slidev-speaker-profiles-v0.3.6) (2026-12-07)
 
 
