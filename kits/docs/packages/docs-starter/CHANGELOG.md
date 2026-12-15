@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.2.0...docs-starter-v2.2.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** keep the vue and mermaid peers ranges so deck installs survive a vue bump ([#385](https://github.com/Miragon/brand-toolbox/issues/385)) ([c92174a](https://github.com/Miragon/brand-toolbox/commit/c92174ac4586b27fb7ccafd778fd2b14d2dcc4ef))
+
 ## [2.2.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.1.0...docs-starter-v2.2.0) (2026-12-14)
 
 
