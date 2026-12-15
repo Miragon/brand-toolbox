@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.1](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.10.0...slidev-validator-v0.10.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 10 updates ([#379](https://github.com/Miragon/brand-toolbox/issues/379)) ([1d7d600](https://github.com/Miragon/brand-toolbox/commit/1d7d6002ee8ca1608adb1aca76a488cedd836a99))
+* **slidev-validator:** stop the whole Slidev server so the port is free afterwards ([#384](https://github.com/Miragon/brand-toolbox/issues/384)) ([39bf6fd](https://github.com/Miragon/brand-toolbox/commit/39bf6fd5cfdc020716abc24883cb1e527909cf0f)), refs [#375](https://github.com/Miragon/brand-toolbox/issues/375)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <3 to >=2.10.1
+
 ## [0.10.0](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.9.4...slidev-validator-v0.10.0) (2026-12-07)
 
 
