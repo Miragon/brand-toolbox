@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.12.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.11.0...miragon-slidev-plugin-v2.12.0) (2026-12-16)
+
+
+### Features
+
+* **slidev-toolkit:** reveal a Mermaid sequence diagram click by click ([#399](https://github.com/Miragon/brand-toolbox/issues/399)) ([37610ab](https://github.com/Miragon/brand-toolbox/commit/37610ab9ed008a9eec1fdaef1e592bce485403bd)), refs [#336](https://github.com/Miragon/brand-toolbox/issues/336)
+
 ## [2.11.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.10.0...miragon-slidev-plugin-v2.11.0) (2026-12-09)
 
 
