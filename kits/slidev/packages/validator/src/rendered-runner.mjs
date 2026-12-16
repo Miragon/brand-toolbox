@@ -14,6 +14,7 @@ import { loadSafeAreaConfig } from './rules/rendered/safe-area/config.mjs'
 import { describeChange, measureLayout } from './rules/rendered/window-size-independent.mjs'
 import { slideFileMap } from './slide-files.mjs'
 import { startSlidevServer } from './slidev-server.mjs'
+import { trackRequests, waitForNoRequests, waitForSettledSlide } from './settle.mjs'
 
 /** Resolve true when the URL answers, false on timeout. */
 async function waitForServer(url, timeoutMs) {
@@ -44,39 +45,6 @@ async function ensureServer(url, port, log) {
     throw new Error(`Slidev dev server did not come up at ${url} within 120s.`)
   }
   return server.stop
-}
-
-/** Animation frames in a row without layout movement before a slide counts as settled. */
-const STILL_FRAMES = 5
-
-/**
- * Resolve once slide `n` has stopped moving: its own box and every element box in it
- * unchanged for STILL_FRAMES animation frames. A slide transition (`slide-up`) or a
- * click animation shifts content after its classes are gone, and a slow machine
- * stretches that tail, so a fixed wait would measure a slide still on its way in.
- * Gives up after 5s and measures anyway, so a slide that never settles still gets checked.
- */
-async function waitForStillSlide(page, n) {
-  await page
-    .waitForFunction(
-      ({ n, stillFrames }) => {
-        const root = document.querySelector(`.slidev-page-${n}:not(.disable-view-transition)`)
-        if (!root) return false
-        const layout = [root, ...root.querySelectorAll('*')]
-          .map((el) => {
-            const r = el.getBoundingClientRect()
-            return `${r.left},${r.top},${r.width},${r.height}`
-          })
-          .join('|')
-        const previous = window.__slidevValidatorStill
-        const frames = previous?.slide === n && previous.layout === layout ? previous.frames + 1 : 0
-        window.__slidevValidatorStill = { slide: n, layout, frames }
-        return frames >= stillFrames
-      },
-      { n, stillFrames: STILL_FRAMES },
-      { polling: 'raf', timeout: 5000 },
-    )
-    .catch(() => {})
 }
 
 /** Resolve once the Slidev app is up (again, after a reload). */
@@ -111,32 +79,47 @@ async function retryAfterReload(page, step) {
   }
 }
 
-/** Open the deck in a new browser window of the given size. */
+/** Slidev mounts every slide this long after the deck opens. */
+const PRELOAD_ALL_AFTER_MS = 3000
+
+/** How long Vite may take to compile every slide of a large deck on a cold cache. */
+const WARM_UP_TIMEOUT_MS = 180_000
+
+/**
+ * Let the deck load every slide before the first one is measured. Vite compiles
+ * them all now, and a dependency it finds late reloads the page here instead of
+ * under a slide being measured.
+ */
+async function warmUp(page) {
+  await page.waitForTimeout(PRELOAD_ALL_AFTER_MS + 500)
+  await waitForNoRequests(page, { quietMs: 1000, deadline: Date.now() + WARM_UP_TIMEOUT_MS })
+}
+
+/** Open the deck in a new browser window of the given size and let it load. */
 async function openDeck(browser, url, viewport) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', baseURL: url })
   const page = await context.newPage()
-  await page.goto('/1', { waitUntil: 'networkidle' }).catch((err) => {
+  trackRequests(page)
+  await page.goto('/1').catch((err) => {
     if (!RELOADED.test(err.message)) throw err
   })
-  await retryAfterReload(page, () => waitForSlidev(page))
-  await page.waitForTimeout(500)
+  await retryAfterReload(page, async () => {
+    await waitForSlidev(page)
+    await warmUp(page)
+  })
   return page
 }
 
 const windowName = ({ width, height }) => `${width}x${height}`
 
-/** Navigate to slide `n`, fully reveal it (all clicks), settle fonts, transitions and layout. */
+/** Navigate to slide `n`, fully reveal it (all clicks) and wait until it has settled. */
 async function gotoSlideRevealed(page, n) {
   await page.evaluate((n) => window.__slidev__.nav.go(n), n)
   await page.waitForFunction((n) => window.__slidev__.nav.currentPage === n, n)
   await page.waitForFunction(() => !document.querySelector('[class*="leave-active"]'), null, { timeout: 3000 }).catch(() => {})
   const clicks = await page.evaluate(() => window.__slidev__.nav.clicksTotal)
   if (clicks > 0) await page.evaluate(({ n, c }) => window.__slidev__.nav.go(n, c), { n, c: clicks })
-  await page.evaluate(() => {
-    window.__slidevValidatorStill = null
-    return document.fonts?.ready
-  })
-  await waitForStillSlide(page, n)
+  await waitForSettledSlide(page, n)
 }
 
 /**
