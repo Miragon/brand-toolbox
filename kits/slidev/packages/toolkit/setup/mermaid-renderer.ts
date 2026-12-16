@@ -1,6 +1,7 @@
 import { defineMermaidRendererSetup } from '@slidev/types'
 import mermaid from 'mermaid/dist/mermaid.esm.mjs'
 import mermaidConfig from '@slidev/client/setup/mermaid.ts'
+import { revealSequenceSteps, sequenceClickSteps } from '../utils/mermaidSteps.ts'
 
 /**
  * Renders every ```mermaid fence like Slidev does, then points the palette
@@ -9,6 +10,9 @@ import mermaidConfig from '@slidev/client/setup/mermaid.ts'
  * so the theme stays hex; only the finished stylesheet reads tokens. The
  * tokens are unset in light mode, so the literal colour still applies there,
  * and the same SVG turns dark when the deck switches to dark mode.
+ *
+ * A sequence diagram with `%% @click` markers also gets its messages and notes
+ * marked by click step (utils/mermaidSteps.ts); <MermaidSteps> drives them.
  */
 const DIAGRAM_TOKEN_BY_HEX: Record<string, string> = {
   '1d1d1d': 'text',
@@ -39,5 +43,7 @@ export default defineMermaidRendererSetup(() => async (code, options) => {
   mermaid.initialize({ startOnLoad: false, ...(await mermaidConfig()), ...setOptions })
   const container = document.getElementById('mermaid-rendering-container') ?? undefined
   const { svg } = await mermaid.render(`mg-mermaid-${renderCount++}`, code, container)
-  return readColoursFromTokens(svg)
+  const themed = readColoursFromTokens(svg)
+  const steps = sequenceClickSteps(code)
+  return steps ? revealSequenceSteps(themed, steps.entrySteps) : themed
 })
