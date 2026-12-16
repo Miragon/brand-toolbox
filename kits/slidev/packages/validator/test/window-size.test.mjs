@@ -4,13 +4,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { join, dirname } from 'node:path'
+import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { windowSizeIndependent, describeChange } from '../src/rules/rendered/window-size-independent.mjs'
 import { runRenderedRules } from '../src/engine.mjs'
 import { loadConfig } from '../src/config.mjs'
-import { deckEntry, deckDir, inDeckDir } from '../src/helpers.mjs'
+import { deckEntry, deckDir, inDeckDir, repoRoot } from '../src/helpers.mjs'
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url))
 const CLI = join(TEST_DIR, '..', 'bin', 'index.mjs')
@@ -81,6 +81,22 @@ test('the deck entry defaults to deck/slides.md and follows SLIDEV_VALIDATOR_ENT
 
     process.env.SLIDEV_VALIDATOR_ENTRY = 'slides/talk.md'
     assert.equal(inDeckDir('deck/**/*.excalidraw.svg'), 'slides/**/*.excalidraw.svg')
+  } finally {
+    for (const [key, value] of [['SLIDEV_VALIDATOR_ROOT', previous.root], ['SLIDEV_VALIDATOR_ENTRY', previous.entry]]) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+})
+
+// Slidev runs in the root, so a relative root resolved again from there pointed outside the deck.
+test('a relative SLIDEV_VALIDATOR_ROOT resolves against the working directory', () => {
+  const previous = { root: process.env.SLIDEV_VALIDATOR_ROOT, entry: process.env.SLIDEV_VALIDATOR_ENTRY }
+  process.env.SLIDEV_VALIDATOR_ROOT = '..'
+  delete process.env.SLIDEV_VALIDATOR_ENTRY
+  try {
+    assert.equal(repoRoot(), resolve('..'))
+    assert.equal(deckEntry(), resolve('..', 'deck', 'slides.md'))
   } finally {
     for (const [key, value] of [['SLIDEV_VALIDATOR_ROOT', previous.root], ['SLIDEV_VALIDATOR_ENTRY', previous.entry]]) {
       if (value === undefined) delete process.env[key]

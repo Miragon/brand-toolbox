@@ -22,9 +22,13 @@ export function toRel(file) {
   return relative(repoRoot(), file).split('\\').join('/')
 }
 
-/** The deck root the validator operates on: the current working directory. */
+/**
+ * The deck root the validator operates on: the current working directory, or
+ * SLIDEV_VALIDATOR_ROOT. Absolute, because the Slidev server runs in it and a
+ * relative entry would be resolved a second time from there.
+ */
 export function repoRoot() {
-  return process.env.SLIDEV_VALIDATOR_ROOT || process.cwd()
+  return resolve(process.env.SLIDEV_VALIDATOR_ROOT || process.cwd())
 }
 
 /**
