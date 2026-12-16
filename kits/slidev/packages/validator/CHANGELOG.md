@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.2](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.10.1...slidev-validator-v0.10.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **slidev-validator:** measure a slide only once its content has loaded ([#398](https://github.com/Miragon/brand-toolbox/issues/398)) ([39897fb](https://github.com/Miragon/brand-toolbox/commit/39897fbf53dffbe9c50af732621dee3e074f6306)), refs [#397](https://github.com/Miragon/brand-toolbox/issues/397)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <3 to >=2.11.0
+
 ## [0.10.1](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.10.0...slidev-validator-v0.10.1) (2026-12-15)
 
 
