@@ -1,4 +1,6 @@
-import { defineTransformersSetup, defineMarkdownTransformer } from '@slidev/types'
+import { defineCodeblockTransformer, defineTransformersSetup, defineMarkdownTransformer } from '@slidev/types'
+import lz from 'lz-string'
+import { sequenceClickSteps } from '../utils/mermaidSteps.ts'
 
 /**
  * Make inline Markdown render inside a component body, whatever the author wrote.
@@ -64,4 +66,22 @@ const wrapComponentBody = defineMarkdownTransformer((ctx) => {
   if (changed) ctx.s.overwrite(0, src.length, lines.join('\n'))
 })
 
-export default defineTransformersSetup(() => ({ pre: [wrapComponentBody] }))
+/**
+ * Reveal a ```mermaid sequence diagram click by click (see utils/mermaidSteps.ts).
+ *
+ * A fence whose source holds `%% @click` markers becomes Slidev's own <Mermaid>,
+ * written as Slidev writes it, inside <MermaidSteps>, which registers the clicks
+ * on the slide. Every other fence falls through to Slidev untouched. Runs on the
+ * fence, so a `<<< @/….mermaid` import is covered as well as an inline fence.
+ */
+const MERMAID_INFO = /^mermaid\s*(\{[^\n]*\})?/
+
+const steppedMermaid = defineCodeblockTransformer(({ info, code }) => {
+  const options = info.match(MERMAID_INFO)
+  const steps = options && sequenceClickSteps(code)
+  if (!steps) return undefined
+  const bind = options[1] ? ` v-bind="${options[1]}"` : ''
+  return `<MermaidSteps :clicks="${steps.clicks}"><Mermaid${bind} code-lz="${lz.compressToBase64(code.trim())}" /></MermaidSteps>`
+})
+
+export default defineTransformersSetup(() => ({ pre: [wrapComponentBody], codeblocks: [steppedMermaid] }))

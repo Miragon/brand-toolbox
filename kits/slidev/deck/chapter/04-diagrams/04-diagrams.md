@@ -587,10 +587,13 @@ accent: blue
 <!--
   Same Mermaid, defined inline in the slide instead of a file: a sequence diagram
   of the same hiring flow. Use a file for reuse, inline for a one-off.
+  A `%% @click` line (a Mermaid comment) reveals the messages and notes after it
+  one click later, like v-click; hidden steps keep their space. Works in sequence
+  diagrams, inline or imported with <<<. In the PDF every step is visible.
   Transition: "Now: how do you write all this?"
 -->
 
-Or write the source inline on the slide, here as a sequence diagram.
+Inline on the slide: a sequence diagram that builds up by click.
 
 ```mermaid {scale: 0.68}
 sequenceDiagram
@@ -599,7 +602,9 @@ sequenceDiagram
   participant H as Hiring Manager
   C->>R: Submit application
   R->>H: Forward shortlist
+  %% @click
   H->>C: Invite to interview
   C->>H: Attend interview
+  %% @click
   H-->>C: Send offer
 ```

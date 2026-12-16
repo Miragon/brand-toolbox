@@ -262,6 +262,15 @@ An Excalidraw diagram sits directly on the grey `content` layout by default (the
 
 Slidev renders a ` ```mermaid ` fence natively, no addon, brand-styled globally by `packages/toolkit/setup/mermaid.ts` (`defineMermaidSetup` with the Miragon `themeVariables` mirrored from `tokens.json`, the one place that hex lives, never in the slide), so it comes out in Miragon blue and Geist, not the default purple. The source can be **inline** in the slide or **imported from a file** with `<<< @/chapter/<chapter>/resources/<name>.mermaid` (the transclusion renders as a diagram, not a code block); use a file when the diagram is reused or long, inline for a one-off. Shrink a tall diagram with the scale option (`` ```mermaid {scale: 0.8} ``), never by editing the theme. Demo: the two "Mermaid" slides in `deck/chapter/04-diagrams/04-diagrams.md`.
 
+**Reveal a sequence diagram by click.** Put a `%% @click` line (a plain Mermaid comment) before the messages and notes that should appear one click later; each marker adds one click to the slide, and everything before the first marker shows from the start. It works in a ` ```mermaid ` sequence diagram, inline or imported with `<<<`, and behaves like `v-click` (arrow keys, presenter, `v-click="n"` in sync, every step visible in the PDF). Only messages and notes are revealed: participants, activations and `loop`/`alt` frames show from the start. Demo: the inline sequence diagram slide in `deck/chapter/04-diagrams/04-diagrams.md`.
+
+```mermaid
+sequenceDiagram
+  App->>DB: Save request 4711
+  %% @click
+  App-xDB: Commit fails
+```
+
 ---
 
 ## Editorial rules
