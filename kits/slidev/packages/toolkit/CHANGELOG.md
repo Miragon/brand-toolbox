@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.13.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.12.0...slidev-toolkit-v2.13.0) (2026-12-17)
+
+
+### Features
+
+* **slidev-toolkit:** choose a cover background and clean up the brand mesh ([#408](https://github.com/Miragon/brand-toolbox/issues/408)) ([e729372](https://github.com/Miragon/brand-toolbox/commit/e7293725a7f71da455b0298f31fbd018e21d7530))
+
 ## [2.12.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.11.0...slidev-toolkit-v2.12.0) (2026-12-17)
 
 
