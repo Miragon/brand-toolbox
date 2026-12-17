@@ -365,7 +365,27 @@ class: agenda-slide
 
 The animated WebGL2 mesh-gradient shader behind the `cover` and `closing` slides. **Takes no props and is never written in a slide**: those two layouts mount it themselves as their bottom layer (`z-index: 0`, `pointer-events: none`), which is the whole reason they are the only animated archetypes. Listed here for completeness, not as something to reach for.
 
-Its colour stops and the DISTORTION / SWIRL / SPEED / offsetX parameters are a **sacred brand invariant** (see "Sacred invariants" in [`SKILL.md`](../SKILL.md)): do not change them without brand sign-off. Without WebGL2 it falls back to the CI black `#1D1D1D`, so the cover never renders white.
+Its colours, flow and speed are a **sacred brand invariant** (see "Sacred invariants" in [`SKILL.md`](../SKILL.md)): do not change them without brand sign-off. Brand blue leads, deep blue shades it and green flows on the right, blended in OKLab so no murky mixes appear; the title always sits on calm blue, which is why all type on `cover` and `closing` is white. Without WebGL2 it falls back to a CSS gradient in the same colours.
+
+## BrandProcessBackground, BrandCodeBackground, BrandCommitsBackground
+
+The alternative animated stages for `cover` and `closing`, white line art on brand blue, tilted into space. **Never written in a slide**: pick one with `background` in the frontmatter of the two layouts, the same one on both so the deck opens and closes the same way.
+
+| `background` | Shows | For |
+|---|---|---|
+| `process` | a BPMN process with light pulses running along its flows | BPMN, Camunda and process talks |
+| `code` | source code, every token a bar, written line by line | programming talks and workshops |
+| `commits` | a commit graph whose branches leave the main line and merge back | Git, CI/CD and open-source talks |
+
+```md
+---
+layout: cover
+eyebrow: Camunda training
+background: process
+---
+```
+
+They are plain SVG, so they need no WebGL and print as a still; `prefers-reduced-motion` stops them. Any other value shows the mesh.
 
 ---
 

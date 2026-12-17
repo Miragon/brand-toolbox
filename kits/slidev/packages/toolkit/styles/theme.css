@@ -80,16 +80,6 @@
   --miragon-gradient-green: linear-gradient(135deg, var(--miragon-green) 0%, var(--miragon-green) 100%);
   --miragon-gradient-mixed: linear-gradient(120deg, var(--miragon-blue) 30%, var(--miragon-green));
 
-  /* --- Mesh-Hintergrund (cover / closing) ---------------------------- */
-  /* CSS-Fallback für den Shader (BrandMeshBackground.vue), falls WebGL fehlt.
-     tokens.json gradient.mesh-hero hat nur Palettenwerte: Blau, Schwarz, Grün. */
-  --miragon-mesh-fallback: linear-gradient(
-    125deg,
-    var(--miragon-blue) 0%,
-    var(--miragon-black) 45%,
-    var(--miragon-green) 100%
-  );
-
   /* --- Card accent ramp (Card title + icon) -------------------------- */
   /* Kartentitel sind TEXT AUF WEISS. Damit sind laut CI genau zwei Farben
      zulässig: das Marken-Blau und das abgeleitete Link-Blau. Grün fällt hier

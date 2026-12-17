@@ -158,8 +158,7 @@ colours), mirroring the `miragon-brand` plugin's `corporate-design/assets/tokens
 plus the deck's committed Excalidraw diagrams, and reads all three ways of writing a
 colour: a hex literal, an `rgb()`/`rgba()` value, and a CSS colour keyword in value
 position (`color: black`, `fill="tomato"`). Colours inside comments are ignored, so
-a file may document a forbidden value. The mesh-hero stops are allowlisted to the
-hero shader and the theme tokens; the logo vectors are excluded there and asserted by
+a file may document a forbidden value. The logo vectors are excluded there and asserted by
 `brand-logo-asset` (viewBox + the single fill each variant carries).
 
 `brand-token-defined` asserts that every literal `var(--miragon-*)` resolves to a

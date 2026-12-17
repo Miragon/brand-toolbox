@@ -5,10 +5,12 @@
  * Slots: default = Titel/Subtitle (aus Markdown). Frontmatter-Props:
  *   eyebrow  — kleine Überzeile (z. B. "Q2 Review")
  *   footer   — Footer-Text rechts (z. B. Name · Datum)
+ *   background — "mesh" (Default), "process", "code" oder "commits" (Linienbilder auf Blau)
  */
-defineProps<{
+const props = defineProps<{
   eyebrow?: string
   footer?: string
+  background?: Background
 }>()
 
 // Brand-Asset reist mit dem Theme: statischer Import, von Vite gebundlet und
@@ -20,7 +22,10 @@ defineProps<{
 // schreibt für dunklen/farbigen Grund und Fotos ohnehin Weiß vor.
 // Die Datei ist der unveränderte offizielle Vektor (miragon-logo-weiss.svg).
 import logoSrc from '../assets/logo-white.svg'
+import { computed } from 'vue'
+import { backgroundFor, type Background } from '../components/backgrounds'
 import ColorSchemeSwitch from '../global/ColorSchemeSwitch.vue'
+const stage = computed(() => backgroundFor(props.background))
 function onLogoError(e: Event) {
   (e.target as HTMLImageElement).style.display = 'none'
 }
@@ -28,7 +33,7 @@ function onLogoError(e: Event) {
 
 <template>
   <div class="cover-layout mg-fixed-stage">
-    <BrandMeshBackground />
+    <component :is="stage" />
     <ColorSchemeSwitch class="cover-scheme-switch"></ColorSchemeSwitch>
 
     <div class="cover-content">
@@ -52,10 +57,7 @@ function onLogoError(e: Event) {
   height: 100%;
   overflow: hidden;
   color: var(--miragon-on-colour);
-  /* Brand-Gradient als unterste Ebene: greift, falls BrandMeshBackground (WebGL) gar nicht
-     mountet (PDF/headless ohne GPU) — so nie Weiß, immer der Miragon-Verlauf.
-     BrandMeshBackground liegt mit position:absolute darüber und verdeckt ihn live. */
-  background: var(--miragon-mesh-fallback);
+  background: var(--miragon-blue);
 }
 
 .cover-content {
@@ -74,7 +76,8 @@ function onLogoError(e: Event) {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--miragon-green);
+  /* White, not green: small green type misses AA on the blue. */
+  color: var(--miragon-on-colour);
   margin-bottom: 1.25rem;
 }
 
@@ -90,21 +93,19 @@ function onLogoError(e: Event) {
   font-weight: 900;
   color: var(--miragon-on-colour);
   margin: 0;
-  text-shadow: 0 2px 24px color-mix(in srgb, var(--miragon-black) 35%, transparent);
 }
 
 .cover-body :deep(p) {
   font-size: 1.4rem;
   font-weight: 400;
-  color: color-mix(in srgb, var(--miragon-on-colour) 88%, transparent);
+  color: var(--miragon-on-colour);
   margin-top: 1.25rem;
   max-width: 42rem;
 }
 
 .cover-body :deep(a) {
-  /* Weiß, nicht grün: auf dem Mesh liegen grüne Farbstopps, und die CI erlaubt
-     pro Motiv nur ein, zwei grüne Akzente. Der eine Grün-Akzent ist der
-     Eyebrow. Die Unterstreichung trägt hier die Link-Affordanz. */
+  /* Weiß, nicht grün: kleine grüne Schrift verfehlt AA auf dem Blau. Die
+     Unterstreichung trägt hier die Link-Affordanz. */
   color: var(--miragon-on-colour);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -133,6 +134,6 @@ function onLogoError(e: Event) {
 
 .cover-footer-text {
   font-size: 0.85rem;
-  color: color-mix(in srgb, var(--miragon-on-colour) 70%, transparent);
+  color: var(--miragon-on-colour);
 }
 </style>

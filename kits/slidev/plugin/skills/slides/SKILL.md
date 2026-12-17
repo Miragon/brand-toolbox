@@ -33,7 +33,10 @@ packages/toolkit/          the design system (fixed, brand-controlled)
   layouts/*.vue            the 17 archetypes
   components/*.vue         Card, CardGrid, MediaCard, StepList, Step, Figure,
                            DiagramFrame, SplitView, CodeBlock, Chip, QuizTime,
-                           Agenda, BrandMeshBackground
+                           Agenda
+  components/backgrounds/  the stages behind cover and closing: BrandMeshBackground,
+                           BrandProcessBackground, BrandCodeBackground,
+                           BrandCommitsBackground
   assets/                  official logo vectors + Geist fonts, bundled with the theme
 deck/
   slides.md                entry: headmatter + cover + src imports + closing
@@ -119,7 +122,7 @@ Each chapter file **begins with a `section` archetype slide** (the chapter divid
 | Close the deck | `closing` (animated) |
 | One memorable number / stat | `hero` with the number as the bold word |
 
-`cover` and `closing` are the only **animated** layouts (the `BrandMeshBackground` shader). Everything else is the calm **static** world on light grey, whose single brand moment is the small gradient accent bar in the header.
+`cover` and `closing` are the only **animated** layouts (the `BrandMeshBackground` shader, or white line art with `background: process`, `code` or `commits`). Everything else is the calm **static** world on light grey, whose single brand moment is the small gradient accent bar in the header.
 
 Full per-layout prop signatures and limits: [`reference/archetypes.md`](reference/archetypes.md).
 
@@ -346,7 +349,7 @@ The deck renders light by default. Keep `colorSchema: light` in the headmatter: 
 - **Export stays light.** PDF and print exports always render light, whatever the mode.
 - **Diagrams follow the mode.** An `.svg` in a `Figure` or the `excalidraw` layout, a Mermaid fence, every mode of the `bpmn` and `dmn` layouts, and `<TeamTopologies>`, `<WardleyMap>` and `<EventStorming>` (with their `…Modeler`) turn dark with the deck: their palette colours map onto dark roles, so `DiagramFrame` and the visual tabs of `window` turn dark around them. Draw every diagram in the light palette as before; never ship a dark variant or invert one.
 - **Screenshots sit on paper.** A raster image cannot follow the mode, so in dark mode its `DiagramFrame` keeps a light surface, like paper on a dark table. Nothing to do in the slide.
-- **Cover and closing do not change.** The mesh is a fixed stage and looks the same in both modes.
+- **Cover and closing do not change.** Their background is a fixed stage and looks the same in both modes.
 - **Accents turn green in dark mode** (eyebrows, bold words, the first card accent) because blue on black fails AA; the second card accent turns white. The layouts handle it, the slide markdown stays the same.
 
 Colours in a layout or component come from the role tokens in `theme.css` (`--miragon-ground`, `--miragon-surface`, `--miragon-line`, `--miragon-text-*`, `--miragon-accent*`, `--miragon-on-colour`), never from a palette value that does not switch.
@@ -419,7 +422,7 @@ This is the loop for every slide change:
 
 ## Sacred invariants (do not change without brand sign-off)
 
-- **`BrandMeshBackground`** (`packages/toolkit/components/BrandMeshBackground.vue`): colour stops `#335DE5, #1D1D1D, #00E676, #335DE5, #1D1D1D, #00E676` (`gradient.mesh-hero` in `tokens.json`, palette values only); DISTORTION 1, SWIRL 0.5, SPEED 0.4, offsetX 0.08. Corporate identity. Used by `cover` and `closing` only.
+- **`BrandMeshBackground`** (`packages/toolkit/components/backgrounds/BrandMeshBackground.vue`): blue `#335DE5` leads, deep blue `#2B50D4` shades it and green `#00E676` flows on the right, blended in OKLab; the flow in `meshShader.ts` and SPEED 0.4. No black, and calm blue behind the title. Corporate identity. Used by `cover` and `closing` only.
 - **Brand colours** come from `tokens.json` in the (Miragon-internal) `miragon-brand` plugin's `corporate-design` skill; `packages/toolkit/styles/theme.css` only mirrors them. Primary blue `#335DE5`, sparing green `#00E676` (surfaces and graphics, never text on white), CI black `#1D1D1D`. No orange, no teal, no other primaries.
 - **The logo files** in `packages/toolkit/assets/` (`logo.svg` green, `logo-white.svg`, `logo-blue.svg`, `komet.svg`) are the unaltered official vectors. Never recolour, redraw, distort, or add effects, `opacity` included. Variant by ground: light → green or blue, dark/coloured or photo → white, monochrome → black. Clearspace is the height of the "M"; minimum size 96px wordmark, 24px komet. `cover` and `closing` use the white variant because they sit on the mesh.
 - **Icons are Lucide** (`i-lucide-*`), outline, on the 24px grid. One set for the whole deck, never mixed with another family.
