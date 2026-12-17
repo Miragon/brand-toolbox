@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.12.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.11.0...slidev-toolkit-v2.12.0) (2026-12-17)
+
+
+### Features
+
+* **slidev-toolkit:** combine any text with an image in a showcase item ([#404](https://github.com/Miragon/brand-toolbox/issues/404)) ([dd3ca57](https://github.com/Miragon/brand-toolbox/commit/dd3ca57fb4ab3fe7a218539f60d4fd779ea85761)), refs [#403](https://github.com/Miragon/brand-toolbox/issues/403)
+
 ## [2.11.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.10.1...slidev-toolkit-v2.11.0) (2026-12-16)
 
 
