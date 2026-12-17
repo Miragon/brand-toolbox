@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.0](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.10.2...slidev-validator-v0.11.0) (2026-12-17)
+
+
+### Features
+
+* **slidev-toolkit:** choose a cover background and clean up the brand mesh ([#408](https://github.com/Miragon/brand-toolbox/issues/408)) ([e729372](https://github.com/Miragon/brand-toolbox/commit/e7293725a7f71da455b0298f31fbd018e21d7530))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <3 to >=2.13.0
+
 ## [0.10.2](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.10.1...slidev-validator-v0.10.2) (2026-12-16)
 
 
