@@ -407,7 +407,7 @@ A numbered pill bar of tabs; one active at a time, cross-fading a detail panel. 
 |---|---|
 | `title`, `eyebrow` (str) | free text |
 | `accent` | blue / green / mixed (default mixed) |
-| `items` (array) | YAML array of `{ label, body, icon?, image?, imageAlt? }` |
+| `items` (array) | YAML array of `{ label, body?, icon?, image?, imageAlt? }`; `body` and `image` are independent, an item takes either one or both |
 | `gap` (str) | CSS length between the tabs and the detail panel; default `1rem` |
 | `cards` | top (default) / left: where the tab bar sits relative to the detail panel |
 | **`::caption::` slot** | optional caption below the detail panel, written in `*italics*` like the `window` and diagram layouts; one line, it belongs to the whole slide, not to a single tab |
@@ -416,9 +416,9 @@ A numbered pill bar of tabs; one active at a time, cross-fading a detail panel. 
 
 A **newline in a string `body`** starts a new line. Together with `**bold**` this gives a statement with its explanation underneath, without a second field: write the body double-quoted with `\n` (`"**Statement**\nExplanation"`). Inline Markdown keeps working on every line. Keep it to one break; a plain multi-line YAML scalar folds into spaces and renders as one paragraph, as before.
 
-`image` (optional, per item) is a served path (`/resources/<chapter>/<file>`, resolved against `BASE_URL`) to a screenshot or diagram that belongs to that item. With the default `cards: top` it sits to the right of the text, directly on the white panel, keeps its aspect ratio, and takes its height from the panel (at most half the panel width), so it never grows the panel. `imageAlt` is its alt text: describe what a content-carrying image shows; it defaults to `""` (decorative). `image` works with a string `body` only and is ignored next to a list `body`. The image has no caption of its own, no zoom and no lightbox, and the tab bar takes no images.
+`image` (optional, per item) is a served path (`/resources/<chapter>/<file>`, resolved against `BASE_URL`) to a screenshot or diagram that belongs to that item. It goes with either form of `body`, text or list. With the default `cards: top` it sits to the right of the `body`, directly on the white panel and equally far from its top, right and bottom edge, keeps its aspect ratio, and takes its height from the panel (at most half the panel width), so it never grows the panel. Without a `body` the image has the whole panel to itself. `imageAlt` is its alt text: describe what a content-carrying image shows; it defaults to `""` (decorative). The image has no caption of its own, no zoom and no lightbox, and the tab bar takes no images.
 
-**`cards: left`** turns the slide round: the tabs stack in a rail on the left, as wide as the longest label (between 9rem and 30% of the width) and as tall as the detail panel, the tabs sharing its height evenly. An item's `image` sits directly below its text at the full panel width, and the two are centred vertically in the panel as one group (a tall image shrinks to fit). Use it when the images carry the slide (a screenshot, a BPMN or Excalidraw diagram) and would be too small in the flat panel under the tab bar; stay with `cards: top` for text-only items.
+**`cards: left`** turns the slide round: the tabs stack in a rail on the left, as wide as the longest label (between 9rem and 30% of the width) and as tall as the detail panel, the tabs sharing its height evenly. An item's `image` sits directly below its `body` at the full panel width, and the two are centred vertically in the panel as one group (a tall image shrinks to fit). Use it when the images carry the slide (a screenshot, a BPMN or Excalidraw diagram) and would be too small in the flat panel under the tab bar; stay with `cards: top` for text-only items.
 
 `icon` (optional, per item) is a **Lucide Iconify UnoCSS class** (`i-lucide-*`). Lucide is the one sanctioned icon set (outline, 24px grid) and ships with the toolkit as `@iconify-json/lucide`; never mix in a second family such as Carbon or Phosphor, even though other collections happen to resolve. When set it **replaces** that tab's numbered `01/02/03` index, sits before the label (above it in the `cards: left` rail), and takes the accent colour like the index (the text colour on the filled active tab). Tabs without `icon` keep the number, so use all-or-none per slide. Write the class **literally** (e.g. `icon: i-lucide-cpu`) so UnoCSS generates it; no emoji.
 
@@ -438,9 +438,16 @@ items:
     body: "**Instance with incident**\nIt is stuck on its very first task"
     image: /resources/00-example-process/operate-incident.png
     imageAlt: The process in Camunda Operate with an incident on its first task
+  - label: Who does what
+    icon: i-lucide-list-checks
+    body:
+      - "**The engine:** retries three times, then raises an incident"
+      - "**You:** fix the cause, then press retry"
+    image: /resources/00-example-process/operate-retry.png
+    imageAlt: The retry button next to the incident in Camunda Operate
 ```
 
-**Limit:** 3–4 tabs. Keep `label` to one to three words (a longer one is cut off with an ellipsis); `body` is a single sentence or a short bullet list (3–4 items), with at most one line break in a string `body`. One `image` per item, string `body` only; keep the text beside (or, with `cards: left`, above) an image to a statement plus one short sentence. With `cards: left` a long label widens the rail, so keep them to one to three words.
+**Limit:** 3–4 tabs. Keep `label` to one to three words (a longer one is cut off with an ellipsis); `body` is a single sentence or a short bullet list (3–4 items), with at most one line break in a string `body`. One `image` per item. Beside it (or, with `cards: left`, above it) keep a string `body` to a statement plus one short sentence, and a list to four items of at most two lines each, or three when the slide has a `::caption::`, which takes height from the panel. With `cards: left` a long label widens the rail, so keep them to one to three words.
 
 ## closing: animated closing slide
 

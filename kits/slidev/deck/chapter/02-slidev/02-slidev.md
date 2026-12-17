@@ -246,9 +246,10 @@ items:
       at a time.
   - label: Code and diagrams
     icon: i-lucide-code
-    body: "**Rendered natively.**\nHighlighted snippets, Mermaid charts and BPMN
-      simulations. The full list lives in the [Slidev
-      docs](https://sli.dev/features/)."
+    body:
+      - "**Code:** highlighted snippets, line by line"
+      - "**Diagrams:** Mermaid charts and BPMN simulations"
+      - "**More:** the full list is in the [Slidev docs](https://sli.dev/features/)"
     image: /resources/02-slidev/build-flow.excalidraw.svg
     imageAlt: The build flow from one Markdown file to web deck and PDF
 ---
@@ -260,12 +261,12 @@ items:
 <!--
 showcase: a numbered tab bar, the detail panel cross-fades.
   item.body is a string (one paragraph) OR a YAML list of strings (bullet list,
-  as on card 01 here). Bodies support inline Markdown: `code`, [links](url),
+  as on cards 01 and 04). Bodies support inline Markdown: `code`, [links](url),
   **bold**, *italic* (see card 01's bold and card 04's link).
   A newline in a string body ("...\n...") starts a new line: statement, then
-  explanation (cards 02 and 04). One break per body.
-  OPTIONAL item.image + item.imageAlt: an image right of a string body, sized
-  from the panel height (card 04). Ignored with a list body.
+  explanation (card 02). One break per body.
+  OPTIONAL item.image + item.imageAlt: an image right of the body, text or list,
+  sized from the panel height (card 04). Without a body it fills the panel.
   OPTIONAL ::caption:: (one line below the panel, for the whole slide).
   Transition: "The same explorer, with room for the picture."
 -->

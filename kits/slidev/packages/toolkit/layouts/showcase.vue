@@ -11,14 +11,15 @@
  *   title    — slide title (h2-level)
  *   eyebrow  — uppercase kicker
  *   accent   — "blue" | "green" | "mixed" (default mixed)
- *   items    — array of `{ label, body, icon?, image?, imageAlt? }` objects
- *              (recommended: 3–4 tabs).
+ *   items    — array of `{ label, body?, icon?, image?, imageAlt? }` objects
+ *              (recommended: 3–4 tabs). `body` and `image` are independent: an
+ *              item takes either one or both.
  *              `body` is a string (one paragraph) or a string array (bullet list).
  *              A newline in a string `body` starts a new line.
- *              `image` is an optional served path (e.g.
- *              /resources/02-content/team.png) shown to the right of a string
- *              `body`, sized from the panel height. `imageAlt` is its alt text
- *              (default "").
+ *              `image` is a served path (e.g. /resources/02-content/team.png)
+ *              shown to the right of the `body`, sized from the panel height;
+ *              without a `body` it has the panel to itself. `imageAlt` is its
+ *              alt text (default "").
  *              `icon` is an optional Iconify class (e.g. "i-lucide-cpu") that
  *              replaces the tab's number; write it literally so UnoCSS
  *              picks it up. It takes the accent colour, like the index.
@@ -41,7 +42,7 @@ import SegmentedTabs from '../utils/SegmentedTabs.vue'
 
 interface Item {
   label: string
-  body: string | string[]
+  body?: string | string[]
   icon?: string
   image?: string
   imageAlt?: string
@@ -124,14 +125,13 @@ function inline(value: unknown): string {
 
         <div class="showcase-detail">
           <transition name="fade-detail" mode="out-in">
-            <ul v-if="Array.isArray(activeItem?.body)" :key="selected" class="detail-list">
-              <li v-for="(line, li) in activeItem.body" :key="li" v-html="inline(line)"></li>
-            </ul>
-            <div v-else-if="activeItem?.image" :key="selected" class="detail-media">
-              <p class="detail-body" v-html="inline(activeItem.body)"></p>
-              <img class="detail-image" :src="activeImageSrc" :alt="activeItem.imageAlt ?? ''" />
+            <div :key="selected" :class="{ 'detail-media': activeItem?.image }">
+              <ul v-if="Array.isArray(activeItem?.body)" class="detail-list">
+                <li v-for="(line, li) in activeItem.body" :key="li" v-html="inline(line)"></li>
+              </ul>
+              <p v-else-if="activeItem?.body" class="detail-body" v-html="inline(activeItem.body)"></p>
+              <img v-if="activeItem?.image" class="detail-image" :src="activeImageSrc" :alt="activeItem.imageAlt ?? ''" />
             </div>
-            <p v-else :key="selected" class="detail-body" v-html="inline(activeItem?.body ?? '')"></p>
           </transition>
         </div>
       </div>
@@ -237,17 +237,25 @@ function inline(value: unknown): string {
   width: 100%;
   min-height: 0;
 }
-.detail-media .detail-body {
+.detail-media > :not(.detail-image) {
   flex: 1 1 0;
   min-width: 0;
+  text-wrap: pretty;
 }
 .detail-image {
   flex: none;
   height: 100%;
   width: auto;
   max-width: 50%;
-  margin-right: 1rem;
   object-fit: contain;
+}
+.detail-image:only-child {
+  max-width: 100%;
+  margin-inline: auto;
+}
+/* The image keeps the same distance to the top, right and bottom edge. */
+.cards-top .showcase-detail:has(.detail-media) {
+  padding-right: 1.25rem;
 }
 
 .showcase-detail :deep(strong) {
@@ -324,7 +332,7 @@ function inline(value: unknown): string {
   justify-content: center;
   gap: 1.5rem;
 }
-.cards-left .detail-media .detail-body {
+.cards-left .detail-media > :not(.detail-image) {
   flex: none;
 }
 .cards-left .detail-image {
@@ -333,7 +341,6 @@ function inline(value: unknown): string {
   width: 100%;
   height: auto;
   max-width: none;
-  margin-right: 0;
 }
 /* Cross-fade for the detail panel content when the user picks another card. */
 .fade-detail-enter-active,
