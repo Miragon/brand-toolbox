@@ -182,7 +182,7 @@ test('palette: blanking keeps line and column positions intact', () => {
 // --- brand-palette: the mesh-hero stops -------------------------------------
 
 test('palette: the mesh-hero stops are palette values, the retired ones fail even in the shader', () => {
-  const shader = 'packages/toolkit/components/BrandMeshBackground.vue'
+  const shader = 'packages/toolkit/components/backgrounds/BrandMeshBackground.vue'
   const mesh = "const COLORS = ['#335DE5', '#1D1D1D', '#00E676', '#335DE5', '#1D1D1D', '#00E676']"
   assert.deepEqual(findOffPaletteColors(mesh, shader), [])
   const retired = "const COLORS = ['#335DE5', '#1a1a4e', '#00E676', '#335DE5', '#0d0d2b', '#00C853']"

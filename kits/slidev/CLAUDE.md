@@ -29,7 +29,7 @@ Do not duplicate rules across files (this one, the skill, project memory). Brand
 
 ## Sacred invariants (DO NOT change without brand sign-off)
 
-- **BrandMeshBackground animation** (`packages/toolkit/components/BrandMeshBackground.vue`): colour stops `#335DE5, #1D1D1D, #00E676, #335DE5, #1D1D1D, #00E676` (`gradient.mesh-hero` from `tokens.json`: palette values only, blue, black and green); DISTORTION 1, SWIRL 0.5, SPEED 0.4, offsetX 0.08. Corporate identity.
+- **BrandMeshBackground animation** (`packages/toolkit/components/backgrounds/BrandMeshBackground.vue`): blue `#335DE5` leads, deep blue `#2B50D4` shades it and green `#00E676` flows on the right, blended in OKLab; the flow in `meshShader.ts` and SPEED 0.4. No black, and calm blue behind the title. Corporate identity.
 - **Brand colours come from `tokens.json`** in the `miragon-brand` plugin's `corporate-design` skill (`skills/corporate-design/assets/tokens.json`, Miragon-internal). Its generated export sits unchanged in `packages/toolkit/styles/cd-tokens.generated.css`, listed in the repo's `.miragon/brand-assets.yaml`: refresh it with the plugin's `brand-assets.mjs`, never by hand (CI runs `sha256sum -c .miragon/brand-assets.sha256`). `packages/toolkit/styles/theme.css` maps those `--cd-*` tokens onto the `--miragon-*` names and never repeats a palette hex. The whole sanctioned palette:
   - `#335DE5` blue (primary, leads) · `#00E676` green (accent: surface and graphics only, **never text on white**, 1.67:1) · `#F9F7F7` grey · `#1D1D1D` black (CI black, **never** `#000000`) · `#FFFFFF` white
   - derived: `#2B50D4` link blue (6.56:1 on white, for accent text and links) · `#6B8AFF` light blue (on dark grounds)

@@ -25,7 +25,7 @@ theme: '@miragon/slidev-toolkit'
 That is all the wiring needed. You now get, automatically:
 
 - **Brand tokens and fonts** — the Miragon colours (primary blue `#335DE5`, sparing green) and the bundled Geist / Geist Mono variable fonts.
-- **The components**, auto-imported (use them by tag, no import): `Card`, `CardGrid`, `MediaCard`, `StepList` / `Step`, `Figure`, `SplitView`, `Chip`, `QuizTime`, `Agenda`, `BrandMeshBackground`.
+- **The components**, auto-imported (use them by tag, no import): `Card`, `CardGrid`, `MediaCard`, `StepList` / `Step`, `Figure`, `SplitView`, `Chip`, `QuizTime`, `Agenda`, `BrandMeshBackground`, `BrandProcessBackground`, `BrandCodeBackground`, `BrandCommitsBackground`.
 - **The global chrome** — a thin progress bar on top and a chapter/position footer at the bottom, on every content slide.
 
 ## Layouts
@@ -54,7 +54,7 @@ Set `layout:` per slide to one of the 17 archetypes:
 
 The built-in `default` layout is the one sanctioned non-archetype, for a full-bleed component slide such as the `Agenda`.
 
-`cover` and `closing` run the animated `BrandMeshBackground`; the rest are the calm static world on light grey.
+`cover` and `closing` run the animated `BrandMeshBackground`, or another background from `components/backgrounds/`, picked with `background:` in the frontmatter: `process` (a BPMN process), `code` (source code) or `commits` (a commit graph); the rest are the calm static world on light grey.
 
 ### BPMN and DMN need an addon
 
@@ -94,6 +94,7 @@ A slide is frontmatter, headings, bullets and component tags, never raw `<div>`,
 | `CodeBlock` | A code fence with a filename and a language badge |
 | `Agenda` | The chapter stepper with live slide previews (`layout: default`) |
 | `BrandMeshBackground` | The animated cover/closing shader (brand-locked) |
+| `BrandProcessBackground`, `BrandCodeBackground`, `BrandCommitsBackground` | The animated line art behind `cover`/`closing` with `background: process`, `code` or `commits` |
 
 Tables need no component: a plain Markdown table is styled on-brand automatically.
 

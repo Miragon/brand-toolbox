@@ -8,12 +8,13 @@ The theme ships **17 layouts**, each with one clear purpose. Selected per slide 
 
 ## cover: animated title slide
 
-`BrandMeshBackground` full-bleed, white italic h1.
+`BrandMeshBackground` full-bleed (or another one, see `background`), white h1.
 
 | Frontmatter | Description |
 |---|---|
 | `eyebrow` (str) | small uppercase kicker |
 | `footer` (str) | footer text on the right |
+| `background` | `mesh` (default): the animated brand mesh in blue and green / `process`: a BPMN process at work, for BPMN and process talks / `code`: source code being written, for programming talks / `commits`: a growing commit graph, for Git, CI and open-source talks. The last three are white line art on brand blue, tilted into space |
 | **slot** | h1 title + optional `<p>` subtitle |
 
 **Limit:** 1 statement, no bullets.
@@ -451,13 +452,14 @@ items:
 
 ## closing: animated closing slide
 
-Mirror of `cover`. `BrandMeshBackground` full-bleed, white italic h1.
+Mirror of `cover`. `BrandMeshBackground` full-bleed (or another one, see `background`), white h1.
 
 | Frontmatter | Description |
 |---|---|
 | `eyebrow` (str) | small uppercase kicker |
 | `contact` (str) | contact line on the right |
 | `footer` (str) | footer text on the left (alternative to `contact`) |
+| `background` | `mesh` (default) / `process` / `code` / `commits`, as on `cover`; use the same one on both |
 | **slot** | h1 CTA + optional `<p>` |
 
 **Limit:** 1 CTA.
