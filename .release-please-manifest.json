@@ -4,7 +4,7 @@
   "kits/slidev/packages/validator": "0.11.2",
   "kits/slidev/packages/speaker-profiles": "0.3.7",
   "kits/slidev/plugin": "2.14.0",
-  "kits/hub/packages/hub-template": "0.7.0",
+  "kits/hub/packages/hub-template": "0.8.0",
   "kits/hub/plugin": "1.0.0",
   "kits/docs/packages/docs-starter": "2.3.0"
 }
