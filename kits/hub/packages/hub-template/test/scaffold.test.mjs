@@ -81,7 +81,9 @@ test("the hub scaffold writes a complete, consistent hub", async (t) => {
 
     // The sign-in pages are rendered by the package too.
     execFileSync("node", ["scripts/build-login-pages.mjs"], { cwd: dir, stdio: "pipe" });
-    assert.match(await readFile(join(dir, "site/docs/public/login/index.html"), "utf8"), /Demo Training/);
+    const loginPage = await readFile(join(dir, "site/docs/public/login/index.html"), "utf8");
+    assert.match(loginPage, /Demo Training/);
+    assert.doesNotMatch(loginPage, /@font-face/, "without the site's packages the page keeps its fallback fonts");
 
     // Nothing is left that would copy or compare the code.
     const ci = await readFile(join(dir, ".github/workflows/hub.yml"), "utf8");
@@ -183,6 +185,7 @@ for (const locale of ["de", "en"]) {
         const dir = await mkdtemp(join(PACKAGE_DIR, "test/.build", `hub-site-${locale}-`));
         after(() => rm(dir, { recursive: true, force: true }));
         const { config } = await writeHub(dir, { slug: "x", title: "Demo Training", locale });
+        execFileSync(process.execPath, ["scripts/build-login-pages.mjs"], { cwd: dir, stdio: "pipe" });
         execFileSync(process.execPath, [join(REPO_ROOT, "node_modules/vitepress/bin/vitepress.js"), "build", "docs"], {
             cwd: join(dir, "site"),
             stdio: "pipe",
@@ -200,6 +203,8 @@ for (const locale of ["de", "en"]) {
         }
         assert.match(await page("slides.html"), /<iframe class="hub-slides" src="\/deck\/"/);
         assert.ok(existsSync(join(dist, "logo/miragon-komet-blau.svg")), "the favicon of the kit");
+        // Before sign-in the gate lets no font file through: Geist is inside the page.
+        assert.match(await page("login/index.html"), /@font-face \{ font-family: Geist; src: url\(data:font\/woff2;base64,[A-Za-z0-9+/]{1000,}={0,2}\) format\("woff2"\)/);
     });
 }
 

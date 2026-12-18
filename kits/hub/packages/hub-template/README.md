@@ -131,7 +131,11 @@ with a brand accent. `init` now writes a site on `@miragon/docs-starter`. To mov
    (root language) and `locales.<other>` (the other one).
 4. Delete what the kit now does: fonts, colours and logos in a theme of your own.
    Keep `site/docs/public/komet.svg`: the sign-in page uses it.
-5. Check: `npm run build` is green, and `npm run dev:site` shows the comet in the
+5. Copy `scripts/build-login-pages.mjs` from
+   `node_modules/@miragon/hub-template/templates/scripts/`: the new one puts Geist
+   from the site's packages into the sign-in pages, since the gate lets no font
+   file through before sign-in.
+6. Check: `npm run build` is green, and `npm run dev:site` shows the comet in the
    title, Geist, the legal row at the bottom and a language menu.
 
 ## Configuration
