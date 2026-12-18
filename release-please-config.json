@@ -19,7 +19,10 @@
     "kits/slidev/packages/create-deck": {
       "package-name": "@miragon/create-slidev-deck",
       "component": "create-slidev-deck",
-      "include-component-in-tag": true
+      "include-component-in-tag": true,
+      "exclude-paths": [
+        "kits/slidev/packages/create-deck/test"
+      ]
     },
     "kits/slidev/packages/validator": {
       "package-name": "@miragon/slidev-validator",
