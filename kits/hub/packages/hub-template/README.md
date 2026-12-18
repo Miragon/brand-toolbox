@@ -99,9 +99,15 @@ Hubs made with 0.6.0 or older carry a copy in `netlify/lib/hub/`. From 0.7.0
 
 6. In `NETLIFY.md`, section "Keeping the sign-in code current": the code is in the
    package, `npm install --save-dev --save-exact @miragon/hub-template@latest` takes a new version.
-7. Check the deploy preview of the pull request: a page without a session sends
+7. A hub that was set up by hand, or before the scaffold wrote `hub.yml` and
+   `NETLIFY.md`, keeps these pieces elsewhere. `grep -rn 'lib/hub\|hub:sync\|hub:check'
+   --exclude-dir=node_modules .` finds the rest: `hub:check` inside another npm
+   script, tests of its own that import `../lib/hub/`, a script that makes the
+   deploy copy, and mentions in `netlify.toml`, the README or `CLAUDE.md`.
+8. Check the deploy preview of the pull request: a page without a session sends
    you to `/login/`, signing in and out works, and more than 10 failed sign-ins
-   within a minute are answered with 429.
+   within a minute are answered with 429. Netlify's sliding window counts
+   roughly, so the first 429 can come a few attempts after the eleventh.
 
 ## Configuration
 
