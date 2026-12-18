@@ -17,6 +17,9 @@
  *     sidebar: [{ text: "Start", items: [{ text: "Getting started", link: "/getting-started" }] }],
  *   })
  *
+ * Ohne repo, etwa für ein privates Repo, fehlen Bearbeiten-Link, GitHub-Icon, Sterne und die Bitte.
+ * locales gibt der Doku eine zweite Sprache unter /<schlüssel>/, mit Sprachmenü im Header.
+ *
  * Fest im Kit: base aus DOCS_BASE, saubere URLs, Datum der letzten Änderung, Sitemap, je Seite
  * Canonical, Open Graph, Twitter-Card und WebSite-JSON-LD (seo.ts), Komet als Icon, zwei
  * theme-color, Geist vorgeladen, Shiki-Themes mit AA, Anker wie auf GitHub, Mermaid, Komet und
@@ -60,8 +63,11 @@ async function faviconInBuild(outDir: string) {
 
 /** Optionen von miragonDocs. Was hier nicht steht, legt das Kit fest. */
 export interface MiragonDocsOptions {
-  /** GitHub-Repo als "Miragon/<name>". Ergibt den Bearbeiten-Link und das GitHub-Icon. */
-  repo: string
+  /**
+   * GitHub-Repo als "Miragon/<name>". Ergibt den Bearbeiten-Link, das GitHub-Icon, die Sterne und
+   * die Bitte um einen Stern. Ohne, etwa bei einem privaten Repo, fehlen alle vier.
+   */
+  repo?: string
   /**
    * Öffentliche Adresse der Doku ohne Pfad, etwa "https://miragon.github.io". Den Pfad setzt
    * DOCS_BASE. Ergibt Sitemap, Canonical, og:url und die url im JSON-LD.
@@ -103,6 +109,12 @@ export interface MiragonDocsOptions {
   docsDir?: string
   /** Ein Satz in der Rechtsleiste vor dem Copyright, etwa "Released under the MIT License." */
   footerMessage?: string
+  /**
+   * Weitere Sprachen, je Schlüssel ein Ordner der Doku: { en: { lang: "en-US", nav, sidebar } }
+   * legt die Seiten unter en/ auf Englisch an. Die Doku selbst ist in lang, alle Sprachen stehen
+   * im Sprachmenü.
+   */
+  locales?: Record<string, MiragonDocsLocale>
 
   // Durchgereicht und zusammengeführt wie bei `extends` in VitePress: Listen hängen sich an,
   // Objekte mischen sich, ein einzelner Wert ersetzt den des Kits.
@@ -117,6 +129,15 @@ export interface MiragonDocsOptions {
   sitemap?: UserConfig["sitemap"]
   /** Weitere Mermaid-Einstellungen. Die Farben kommen aus theme/miragon.css, nicht von hier. */
   mermaid?: MermaidConfig
+}
+
+/** Eine weitere Sprache der Doku, unter /<schlüssel>/. */
+export interface MiragonDocsLocale {
+  lang: "en-US" | "de-DE"
+  /** Ein Satz für die Beschreibung in dieser Sprache. Standard: description der Doku. */
+  description?: string
+  nav?: DefaultTheme.NavItem[]
+  sidebar?: DefaultTheme.Sidebar
 }
 
 export interface MiragonThemeConfig extends DefaultTheme.Config {
@@ -153,6 +174,7 @@ const SPRACHEN = ["en-US", "de-DE"] as const
 // Englisch sind die Texte von VitePress, dazu die aus Miragon/mcp-toolkit. Deutsch wie die Doku der CI.
 const TEXTE = {
   "en-US": {
+    label: "English",
     editLink: "Edit this page on GitHub",
     starPrompt: (name: string) => ({
       title: "Did this page help?",
@@ -168,10 +190,42 @@ const TEXTE = {
       linkLabel: "Go to the docs home",
       linkText: "Go to the docs home",
     },
-    themeConfig: {},
-    search: {},
+    // Die Standardtexte von VitePress, ausgeschrieben: Unter einer deutschen Doku erbt eine englische
+    // Sprache sonst die deutschen.
+    themeConfig: {
+      outline: { label: "On this page" },
+      docFooter: { prev: "Previous page", next: "Next page" },
+      returnToTopLabel: "Return to top",
+      sidebarMenuLabel: "Menu",
+      darkModeSwitchLabel: "Appearance",
+      lightModeSwitchTitle: "Switch to light theme",
+      darkModeSwitchTitle: "Switch to dark theme",
+      langMenuLabel: "Change language",
+      skipToContentLabel: "Skip to content",
+    },
+    search: {
+      translations: {
+        button: { buttonText: "Search", buttonAriaLabel: "Search" },
+        modal: {
+          displayDetails: "Display detailed list",
+          resetButtonTitle: "Reset search",
+          backButtonTitle: "Close search",
+          noResultsText: "No results for",
+          footer: {
+            selectText: "to select",
+            selectKeyAriaLabel: "enter",
+            navigateText: "to navigate",
+            navigateUpKeyAriaLabel: "up arrow",
+            navigateDownKeyAriaLabel: "down arrow",
+            closeText: "to close",
+            closeKeyAriaLabel: "escape",
+          },
+        },
+      },
+    },
   },
   "de-DE": {
+    label: "Deutsch",
     editLink: "Diese Seite auf GitHub bearbeiten",
     starPrompt: (name: string) => ({
       title: "Hat dir die Seite geholfen?",
@@ -187,12 +241,14 @@ const TEXTE = {
       linkText: "Zur Startseite der Doku",
     },
     themeConfig: {
+      outline: { label: "Auf dieser Seite" },
       docFooter: { prev: "Vorherige Seite", next: "Nächste Seite" },
       returnToTopLabel: "Nach oben",
       sidebarMenuLabel: "Menü",
       darkModeSwitchLabel: "Erscheinungsbild",
       lightModeSwitchTitle: "Zu hellem Design wechseln",
       darkModeSwitchTitle: "Zu dunklem Design wechseln",
+      langMenuLabel: "Sprache wechseln",
       skipToContentLabel: "Zum Inhalt springen",
     },
     search: {
@@ -228,24 +284,86 @@ function basis(wert: string | undefined): string {
   return pfad ? `/${pfad}/`.replace(/\/{2,}/g, "/") : "/"
 }
 
-export async function miragonDocs(options: MiragonDocsOptions): Promise<UserConfig<MiragonThemeConfig>> {
-  const lang = options.lang ?? "en-US"
-  if (!SPRACHEN.includes(lang)) {
-    throw new Error(`miragonDocs: lang ist "${lang}", erlaubt sind ${SPRACHEN.join(" und ")}.`)
+type Sprache = (typeof SPRACHEN)[number]
+
+function pruefeSprache(lang: string, option: string): Sprache {
+  if (!SPRACHEN.includes(lang as Sprache)) {
+    throw new Error(`miragonDocs: ${option} ist "${lang}", erlaubt sind ${SPRACHEN.join(" und ")}.`)
   }
-  if (!/^[\w.-]+\/[\w.-]+$/.test(options.repo ?? "")) {
+  return lang as Sprache
+}
+
+/** Was in jeder Sprache anders ist: Navigation, feste Texte, Rechtsleiste und die Bitte um einen Stern. */
+function sprachThemeConfig(
+  lang: Sprache,
+  inhalt: { nav?: DefaultTheme.NavItem[]; sidebar?: DefaultTheme.Sidebar },
+  options: MiragonDocsOptions,
+  repo: { url: string; stars?: number } | undefined,
+): DefaultTheme.Config & Pick<MiragonThemeConfig, "miragon"> {
+  const texte = TEXTE[lang]
+  const nav = [...(inhalt.nav ?? [])]
+  if (options.productPage) nav.push({ text: "miragon.ai", link: options.productPage })
+  const mitSternen = repo && options.githubStars !== false
+  const mitBitte = repo && options.starPrompt !== false
+  return {
+    nav,
+    sidebar: inhalt.sidebar ?? [],
+    ...(repo
+      ? { editLink: { pattern: `${repo.url}/edit/${options.branch ?? "main"}/${options.docsDir ?? "docs"}/:path`, text: texte.editLink } }
+      : {}),
+    // Ein Datum in der Sprache der Seite („Oct 11, 2026“, „11.10.2026“), keine Uhrzeit.
+    lastUpdated: { text: texte.lastUpdated, formatOptions: { dateStyle: "medium", forceLocale: true } },
+    notFound: texte.notFound,
+    ...texte.themeConfig,
+    outline: { level: [2, 3], ...texte.themeConfig.outline },
+    // Kein footer von VitePress: Er fehlt auf Seiten mit Seitenleiste. Die Rechtsleiste
+    // (theme/LegalRow.vue) steht auf jeder Seite.
+    // Texte und Links aus legal.ts.
+    miragon: {
+      legal: miragonLegal({ lang, message: options.footerMessage }),
+      github:
+        !mitSternen && !mitBitte
+          ? undefined
+          : {
+              link: repo.url,
+              showStars: Boolean(mitSternen),
+              stars: mitSternen ? repo.stars : undefined,
+              prompt: mitBitte
+                ? {
+                    ...texte.starPrompt(options.title.replace(/^Miragon\s+/, "")),
+                    ...(options.sponsor === false ? {} : { sponsor: { link: SPONSORS, button: texte.sponsorButton } }),
+                  }
+                : undefined,
+            },
+    },
+  }
+}
+
+export async function miragonDocs(options: MiragonDocsOptions): Promise<UserConfig<MiragonThemeConfig>> {
+  const lang = pruefeSprache(options.lang ?? "en-US", "lang")
+  if (options.repo !== undefined && !/^[\w.-]+\/[\w.-]+$/.test(options.repo)) {
     throw new Error(`miragonDocs: repo ist "${options.repo}", erwartet ist "Miragon/<name>".`)
   }
+  const weitereSprachen = Object.entries(options.locales ?? {}).map(([schluessel, sprache]) => {
+    if (!/^[a-z]{2}(-[a-z]{2})?$/.test(schluessel)) {
+      throw new Error(`miragonDocs: locales hat den Schlüssel "${schluessel}", erwartet ist ein Sprachkürzel wie "en".`)
+    }
+    return { schluessel, ...sprache, lang: pruefeSprache(sprache.lang, `locales.${schluessel}.lang`) }
+  })
   const siteUrl = pruefeSiteUrl(options.siteUrl)
   const ogImage = pruefeOgImage(options.ogImage)
-  const texte = TEXTE[lang]
   const base = basis(process.env.DOCS_BASE)
   // VitePress hängt die Pfade der Sitemap an hostname an, ohne base. Darum steht base hier mit drin.
   const startseite = `${siteUrl}${base}`
-  const repoUrl = `https://github.com/${options.repo}`
+  const repo = options.repo
+    ? {
+        url: `https://github.com/${options.repo}`,
+        stars: options.githubStars === false ? undefined : await sterne(options.repo),
+      }
+    : undefined
   const siteTitle = options.siteTitle ?? options.title.replace(/^Miragon\s+/, "")
-  const nav = [...(options.nav ?? [])]
-  if (options.productPage) nav.push({ text: "miragon.ai", link: options.productPage })
+  const spracheDerSeite = (relativePath: string): Sprache =>
+    weitereSprachen.find(({ schluessel }) => relativePath.startsWith(`${schluessel}/`))?.lang ?? lang
 
   const kit: UserConfig<MiragonThemeConfig> = {
     base,
@@ -273,7 +391,7 @@ export async function miragonDocs(options: MiragonDocsOptions): Promise<UserConf
       const geist = assets.find((file) => /geist-latin-wght-normal\.[\w-]+\.woff2$/.test(file))
       const vorladen: HeadConfig[] = geist ? [["link", { rel: "preload", href: geist, as: "font", type: "font/woff2", crossorigin: "" }]] : []
       const seite = { relativePath: pageData.relativePath, title, description, head }
-      return [...vorladen, ...seoHead({ startseite, name: options.title, lang, ogImage }, seite)]
+      return [...vorladen, ...seoHead({ startseite, name: options.title, lang: spracheDerSeite(pageData.relativePath), ogImage }, seite)]
     },
 
     markdown: {
@@ -315,41 +433,40 @@ export async function miragonDocs(options: MiragonDocsOptions): Promise<UserConf
 
     themeConfig: {
       siteTitle,
-      nav,
-      sidebar: options.sidebar ?? [],
-      socialLinks: [{ icon: "github", link: repoUrl }, ...(options.socialLinks ?? [])],
-      outline: { level: [2, 3], ...(lang === "de-DE" ? { label: "Auf dieser Seite" } : {}) },
-      search: { provider: "local", options: texte.search },
-      editLink: {
-        pattern: `${repoUrl}/edit/${options.branch ?? "main"}/${options.docsDir ?? "docs"}/:path`,
-        text: texte.editLink,
+      socialLinks: [...(repo ? [{ icon: "github" as const, link: repo.url }] : []), ...(options.socialLinks ?? [])],
+      search: {
+        provider: "local",
+        options: {
+          ...TEXTE[lang].search,
+          ...(weitereSprachen.length
+            ? { locales: Object.fromEntries(weitereSprachen.map((sprache) => [sprache.schluessel, TEXTE[sprache.lang].search])) }
+            : {}),
+        },
       },
-      // Ein Datum in der Sprache der Seite („Oct 11, 2026“, „11.10.2026“), keine Uhrzeit.
-      lastUpdated: { text: texte.lastUpdated, formatOptions: { dateStyle: "medium", forceLocale: true } },
-      notFound: texte.notFound,
-      ...texte.themeConfig,
-      // Kein footer von VitePress: Er fehlt auf Seiten mit Seitenleiste. Die Rechtsleiste
-      // (theme/LegalRow.vue) steht auf jeder Seite.
-      // Texte und Links aus legal.ts.
-      miragon: {
-        legal: miragonLegal({ lang, message: options.footerMessage }),
-        github:
-          options.githubStars === false && options.starPrompt === false
-            ? undefined
-            : {
-                link: repoUrl,
-                showStars: options.githubStars !== false,
-                stars: options.githubStars === false ? undefined : await sterne(options.repo),
-                prompt:
-                  options.starPrompt === false
-                    ? undefined
-                    : {
-                        ...texte.starPrompt(options.title.replace(/^Miragon\s+/, "")),
-                        ...(options.sponsor === false ? {} : { sponsor: { link: SPONSORS, button: texte.sponsorButton } }),
-                      },
-              },
-      },
+      ...sprachThemeConfig(lang, options, options, repo),
     },
+
+    // Jede weitere Sprache bringt ihre Navigation und Texte mit. VitePress ersetzt damit die Werte
+    // der Doku für Seiten unter /<schlüssel>/, darum steht dort jeder Text, auch der englische.
+    ...(weitereSprachen.length
+      ? {
+          locales: {
+            root: { label: TEXTE[lang].label, lang },
+            ...Object.fromEntries(
+              weitereSprachen.map((sprache) => [
+                sprache.schluessel,
+                {
+                  label: TEXTE[sprache.lang].label,
+                  lang: sprache.lang,
+                  link: `/${sprache.schluessel}/`,
+                  ...(sprache.description ? { description: sprache.description } : {}),
+                  themeConfig: sprachThemeConfig(sprache.lang, sprache, options, repo),
+                },
+              ]),
+            ),
+          },
+        }
+      : {}),
   }
 
   const durchgereicht = Object.fromEntries(

@@ -47,7 +47,7 @@ test('miragonDocs: fixed values, English by default, base from DOCS_BASE', async
   assert.equal(t.siteTitle, 'bpmn-cli')
   assert.deepEqual(t.nav.at(-1), { text: 'miragon.ai', link: 'https://miragon.ai/tools/bpmn-cli/' })
   assert.deepEqual(t.socialLinks, [{ icon: 'github', link: 'https://github.com/Miragon/bpmn-cli' }])
-  assert.deepEqual(t.outline, { level: [2, 3] })
+  assert.deepEqual(t.outline, { level: [2, 3], label: 'On this page' })
   assert.equal(t.search.provider, 'local')
   assert.equal(t.editLink.pattern, 'https://github.com/Miragon/bpmn-cli/edit/main/docs/:path')
   assert.equal(t.editLink.text, 'Edit this page on GitHub')
@@ -130,4 +130,58 @@ test('miragonDocs: de-DE switches the fixed texts to German, wrong options abort
 
   await assert.rejects(loadConfig(site, miragonDocsCall({ repo: 'bpmn-cli', title: 'X', description: 'Y.' })), /repo ist "bpmn-cli"/)
   await assert.rejects(loadConfig(site, miragonDocsCall({ repo: 'Miragon/x', siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.', lang: 'fr-FR' })), /lang ist "fr-FR"/)
+})
+
+test('miragonDocs: without repo there is no edit link, no GitHub icon, no stars and no prompt', async () => {
+  const site = newSite('config-private')
+  const c = await loadConfig(site, miragonDocsCall({ siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.', socialLinks: [{ icon: 'npm', link: 'https://npmjs.com/x' }] }))
+  const t = c.themeConfig
+  assert.equal(t.editLink, undefined)
+  assert.deepEqual(t.socialLinks, [{ icon: 'npm', link: 'https://npmjs.com/x' }])
+  assert.equal(t.miragon.github, undefined)
+  assert.equal(t.miragon.legal.label, 'Legal', 'the legal row stays')
+})
+
+test('miragonDocs: locales add a language under /<key>/ with its own navigation and every text in it', async () => {
+  const site = newSite('config-locales')
+  const c = await loadConfig(
+    site,
+    miragonDocsCall({
+      repo: 'Miragon/training', siteUrl: 'https://miragon.github.io', title: 'Miragon Training', description: 'Ein Satz.', lang: 'de-DE',
+      githubStars: false,
+      nav: [{ text: 'Agenda', link: '/agenda' }],
+      locales: { en: { lang: 'en-US', description: 'One sentence.', nav: [{ text: 'Agenda', link: '/en/agenda' }] } },
+    }),
+  )
+  assert.deepEqual(c.locales.root, { label: 'Deutsch', lang: 'de-DE' })
+  const en = c.locales.en
+  assert.equal(en.label, 'English')
+  assert.equal(en.lang, 'en-US')
+  assert.equal(en.link, '/en/')
+  assert.equal(en.description, 'One sentence.')
+  assert.deepEqual(en.themeConfig.nav, [{ text: 'Agenda', link: '/en/agenda' }])
+  assert.deepEqual(c.themeConfig.nav, [{ text: 'Agenda', link: '/agenda' }])
+  assert.equal(c.themeConfig.langMenuLabel, 'Sprache wechseln')
+
+  // VitePress replaces the root's values key by key: every German text has an English one.
+  for (const key of Object.keys(c.themeConfig).filter((key) => !['siteTitle', 'socialLinks', 'search'].includes(key))) {
+    assert.ok(key in en.themeConfig, `en sets ${key}`)
+  }
+  assert.equal(en.themeConfig.docFooter.prev, 'Previous page')
+  assert.equal(en.themeConfig.outline.label, 'On this page')
+  assert.equal(en.themeConfig.editLink.text, 'Edit this page on GitHub')
+  assert.equal(en.themeConfig.miragon.legal.label, 'Legal')
+  assert.equal(en.themeConfig.miragon.github.prompt.text, 'A star on GitHub helps other teams find Training.')
+  assert.equal(c.themeConfig.search.options.translations.button.buttonText, 'Suchen')
+  assert.equal(c.themeConfig.search.options.locales.en.translations.button.buttonText, 'Search')
+
+  const head = c.transformHead({ assets: [], pageData: { relativePath: 'en/agenda.md' }, title: 'Agenda', description: 'One sentence.', head: [] })
+  assert.equal(head.find(([, a]) => a.property === 'og:locale')[1].content, 'en_US')
+  const rootHead = c.transformHead({ assets: [], pageData: { relativePath: 'agenda.md' }, title: 'Agenda', description: 'Ein Satz.', head: [] })
+  assert.equal(rootHead.find(([, a]) => a.property === 'og:locale')[1].content, 'de_DE')
+
+  const single = await loadConfig(site, miragonDocsCall({ repo: 'Miragon/x', siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.' }))
+  assert.equal(single.locales, undefined, 'one language: no language menu')
+  await assert.rejects(loadConfig(site, miragonDocsCall({ siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.', locales: { English: { lang: 'en-US' } } })), /Schlüssel "English"/)
+  await assert.rejects(loadConfig(site, miragonDocsCall({ siteUrl: 'https://miragon.github.io', title: 'X', description: 'Y.', locales: { fr: { lang: 'fr-FR' } } })), /locales\.fr\.lang ist "fr-FR"/)
 })

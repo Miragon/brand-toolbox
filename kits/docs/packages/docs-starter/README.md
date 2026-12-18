@@ -38,6 +38,27 @@ export { default } from "@miragon/docs-starter/theme"
 
 Build with `DOCS_BASE=/<repo>/ npx vitepress build` for GitHub Pages; the kit sets VitePress' `base` from it. Templates for the landing page, the Pages workflow and `brand.json` are in [`kits/docs/templates/`](https://github.com/Miragon/brand-toolbox/tree/main/kits/docs/templates). Coming from a copy in `docs/.vitepress/miragon/`? See [MIGRATION.md](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/MIGRATION.md).
 
+## Private repos and a second language
+
+Without `repo` the site has no edit link, no GitHub icon, no stars and no request for a star: for a repo that readers cannot open, such as a training hub.
+
+`locales` adds a language under its own folder, with a language menu in the header. The docs themselves are in `lang`; each entry is one more language, keyed by its folder:
+
+```ts
+export default miragonDocs({
+  siteUrl: "https://my-training.netlify.app",
+  title: "Miragon Training",
+  description: "Setup, Agenda und Übungen des Trainings.",
+  lang: "de-DE",
+  nav: [{ text: "Agenda", link: "/agenda" }],
+  locales: {
+    en: { lang: "en-US", description: "Setup, agenda and exercises.", nav: [{ text: "Agenda", link: "/en/agenda" }] },
+  },
+})
+```
+
+The pages of `en` live in `docs/en/`. Every fixed text, the legal row, the search box and `og:locale` follow the language of the page.
+
 ## Search engines and link previews
 
 `siteUrl` is the public address of the docs without the path, for GitHub Pages `https://miragon.github.io`; the path comes from `DOCS_BASE`. It is required: without it a build stops with a message. From it the kit builds:
@@ -90,7 +111,7 @@ Cal lets only allowed origins frame a booking page: in `Miragon/ops`, `workloads
 
 ## Options
 
-All options of `miragonDocs()` are typed and documented in [`src/config.ts`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/packages/docs-starter/src/config.ts) (`MiragonDocsOptions`): `siteUrl` (required), `ogImage`, `lang` (`en-US` or `de-DE`), `siteTitle`, `githubStars`, `starPrompt`, `sponsor`, `socialLinks`, `branch`, `docsDir`, `footerMessage`, and pass-throughs for `head`, `markdown`, `vite`, `mermaid`, `srcExclude`, `rewrites`, `ignoreDeadLinks`, `sitemap`.
+All options of `miragonDocs()` are typed and documented in [`src/config.ts`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/packages/docs-starter/src/config.ts) (`MiragonDocsOptions`): `siteUrl` (required), `repo`, `ogImage`, `lang` (`en-US` or `de-DE`), `locales`, `siteTitle`, `githubStars`, `starPrompt`, `sponsor`, `socialLinks`, `branch`, `docsDir`, `footerMessage`, and pass-throughs for `head`, `markdown`, `vite`, `mermaid`, `srcExclude`, `rewrites`, `ignoreDeadLinks`, `sitemap`.
 
 ## License
 
