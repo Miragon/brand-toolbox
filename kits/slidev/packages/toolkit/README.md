@@ -27,6 +27,7 @@ That is all the wiring needed. You now get, automatically:
 - **Brand tokens and fonts** — the Miragon colours (primary blue `#335DE5`, sparing green) and the bundled Geist / Geist Mono variable fonts.
 - **The components**, auto-imported (use them by tag, no import): `Card`, `CardGrid`, `MediaCard`, `StepList` / `Step`, `Figure`, `SplitView`, `Chip`, `QuizTime`, `Agenda`, `BrandMeshBackground`, `BrandProcessBackground`, `BrandCodeBackground`, `BrandCommitsBackground`.
 - **The global chrome** — a thin progress bar on top and a chapter/position footer at the bottom, on every content slide.
+- **The Miragon komet as favicon** — set as a default, so the browser tab shows it without a file in your deck. A `favicon:` in your headmatter still wins.
 
 ## Layouts
 
