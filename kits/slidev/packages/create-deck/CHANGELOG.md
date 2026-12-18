@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.8.7](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.8.6...create-slidev-deck-v1.8.7) (2026-12-18)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @miragon/slidev-toolkit bumped from 2.13.0 to 2.14.0
+
 ## [1.8.6](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.8.5...create-slidev-deck-v1.8.6) (2026-12-18)
 
 

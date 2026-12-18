@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.14.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.13.0...slidev-toolkit-v2.14.0) (2026-12-18)
+
+
+### Features
+
+* **slidev-toolkit:** show the Miragon komet as the default favicon ([#435](https://github.com/Miragon/brand-toolbox/issues/435)) ([e60338e](https://github.com/Miragon/brand-toolbox/commit/e60338eacdea5b8cabaac2163ae1042d8f4eac15))
+
 ## [2.13.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.12.0...slidev-toolkit-v2.13.0) (2026-12-17)
 
 
