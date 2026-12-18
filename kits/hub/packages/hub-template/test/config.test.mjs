@@ -8,6 +8,7 @@ test("defaults and derived values", () => {
     const c = resolveConfig({ slug: "my-training", title: "My Training" });
     assert.equal(c.locale, "de");
     assert.equal(c.other, "en");
+    assert.deepEqual(c.locales, ["de", "en"]);
     assert.equal(c.siteUser, "training");
     assert.equal(c.cookieName, "my_training_session");
 });
@@ -17,6 +18,22 @@ test("a bad slug or locale is refused", () => {
         assert.throws(() => resolveConfig(bad), /slug/);
     }
     assert.throws(() => resolveConfig({ slug: "x", locale: "fr" }), /locale/);
+    for (const locales of [[], ["fr"], ["de", "de"], "de"]) {
+        assert.throws(() => resolveConfig({ slug: "x", locales }), /"locales?"/, JSON.stringify(locales));
+    }
+    assert.throws(() => resolveConfig({ slug: "x", locale: "en", locales: ["de"] }), /root language/);
+});
+
+test("a hub in one language has no other language", () => {
+    const de = resolveConfig({ slug: "x", locales: ["de"] });
+    assert.deepEqual(de.locales, ["de"]);
+    assert.equal(de.other, undefined);
+    assert.equal(loginPath(de, "en"), "/login/");
+    assert.equal(startPath(de, undefined), "/");
+    assert.equal(langOf(de, "en"), "de");
+    const en = resolveConfig({ slug: "x", locales: ["en"] });
+    assert.equal(en.locale, "en", "the only language is the root language");
+    assert.deepEqual(resolveConfig({ slug: "x", locale: "en", locales: ["de", "en"] }).locales, ["en", "de"]);
 });
 
 test("paths follow the root language", () => {
@@ -38,7 +55,15 @@ test("the sign-in page carries the title, the language and the twin link", () =>
     assert.match(html, /action="\/api\/login"/);
     assert.match(html, /href="\/login\/"/, "twin is the root-language page");
     assert.match(html, /name="lang" value="de"/);
-    assert.throws(() => renderLoginPage({ slug: "x" }, "fr"), /texts/);
+    assert.throws(() => renderLoginPage({ slug: "x" }, "fr"), /no language "fr"/);
+});
+
+test("a one-language sign-in page links to no other language", () => {
+    const html = renderLoginPage({ slug: "x", title: "X", locales: ["de"] }, "de");
+    assert.match(html, /<html lang="de">/);
+    assert.doesNotMatch(html, /lang-switch|English|\/en\//);
+    assert.throws(() => renderLoginPage({ slug: "x", locales: ["de"] }, "en"), /no language "en"/);
+    assert.throws(() => renderLoginPage({ slug: "x", locales: ["de"] }, undefined), /build-login-pages/);
 });
 
 test("the sign-in page uses the brand palette and loads no font from a third party", () => {

@@ -53,3 +53,11 @@ test("gate on without SESSION_SECRET answers 503 instead of a login nobody can c
     const res = await createGate(raw, env({ SITE_PASSWORD: "site-pw" }))(at("/exercises"));
     assert.equal(res.status, 503);
 });
+
+test("a one-language hub opens and sends everyone to /login/ only", async () => {
+    const single = createGate({ ...raw, locales: ["de"] }, env(on));
+    assert.equal(await single(at("/login/")), undefined);
+    for (const path of ["/en/login/", "/undefined/login/"]) assert.equal((await single(at(path))).status, 302, path);
+    const res = await single(at("/en/setup"));
+    assert.equal(res.headers.get("location"), `https://example.test/login/?to=${encodeURIComponent("/en/setup")}`);
+});

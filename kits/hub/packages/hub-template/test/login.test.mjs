@@ -67,6 +67,14 @@ test("the second language gets its own sign-in page and start page", async () =>
     assert.equal(evil.headers.get("location"), "https://example.test/en/");
 });
 
+test("a one-language hub sends every sign-in back to /login/ and /", async () => {
+    const single = createLogin({ ...raw, locales: ["de"] }, makeEnv());
+    const wrong = await post(single, { user: "x", password: "y", to: "/setup", lang: "en" });
+    assert.match(wrong.headers.get("location"), /^https:\/\/example\.test\/login\/\?error=1/);
+    const evil = await post(single, { user: "training", password: "site-pw", to: "//evil.example/", lang: "en" });
+    assert.equal(evil.headers.get("location"), "https://example.test/");
+});
+
 test("the redirect target cannot leave the site", async () => {
     for (const to of [
         "https://evil.example/",
