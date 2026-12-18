@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.5.0...hub-template-v0.6.0) (2026-12-18)
+
+
+### Features
+
+* **hub-template:** support a hub in one language ([#415](https://github.com/Miragon/brand-toolbox/issues/415)) ([f90fafa](https://github.com/Miragon/brand-toolbox/commit/f90fafa99f195ca4be6d0d2eb11f92aab676b6ce)), refs [#412](https://github.com/Miragon/brand-toolbox/issues/412)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 10 updates ([#379](https://github.com/Miragon/brand-toolbox/issues/379)) ([1d7d600](https://github.com/Miragon/brand-toolbox/commit/1d7d6002ee8ca1608adb1aca76a488cedd836a99))
+* **hub-template:** keep a long site title in its column and translate the theme labels ([#416](https://github.com/Miragon/brand-toolbox/issues/416)) ([5bf2066](https://github.com/Miragon/brand-toolbox/commit/5bf2066072d06d973159b1f047bbc8fc79b1f8e3)), refs [#413](https://github.com/Miragon/brand-toolbox/issues/413)
+* **hub-template:** run sync and check through the npm bin link ([#414](https://github.com/Miragon/brand-toolbox/issues/414)) ([0115bf4](https://github.com/Miragon/brand-toolbox/commit/0115bf49c05bcdab71b4bb17d200cf6192ac8314))
+
 ## [0.5.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.4.0...hub-template-v0.5.0) (2026-12-09)
 
 
