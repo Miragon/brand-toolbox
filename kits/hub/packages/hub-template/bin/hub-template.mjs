@@ -85,24 +85,26 @@ function realPath(path) {
     }
 }
 
-if (process.argv[2] === "init" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
+// Compares real paths, so every command also runs through the
+// node_modules/.bin link (npx, npm run), which is a symlink to this file.
+const startedAsScript = Boolean(process.argv[1]) && realPath(process.argv[1]) === SELF_FILE;
+const [command] = process.argv.slice(2);
+
+if (startedAsScript && command === "init") {
     // Not awaited: scaffold.mjs imports sync() from this module, which has to
     // finish evaluating first.
     runInit(process.argv.slice(3));
-} else if (process.argv[2] === "new" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
-    // Compares real paths, so `new`, `bauen` and `nachpruefen` also run through the
-    // node_modules/.bin link (npx, npm run). Loaded only here: sync and check never
-    // import them.
+} else if (startedAsScript && command === "new") {
+    // Loaded only here: sync and check never import them.
     const { runNew } = await import("../kundenseite.mjs");
     process.exitCode = await runNew(process.argv.slice(3));
-} else if (process.argv[2] === "bauen" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
+} else if (startedAsScript && command === "bauen") {
     const { runBauen } = await import("../auslieferung/bauen.mjs");
     process.exitCode = await runBauen(process.argv.slice(3));
-} else if (process.argv[2] === "nachpruefen" && process.argv[1] && realPath(process.argv[1]) === SELF_FILE) {
+} else if (startedAsScript && command === "nachpruefen") {
     const { runNachpruefen } = await import("../auslieferung/nachpruefen.mjs");
     process.exitCode = await runNachpruefen(process.argv.slice(3));
-} else if (process.argv[1] && resolve(process.argv[1]) === SELF_FILE) {
-    const [command] = process.argv.slice(2);
+} else if (startedAsScript) {
     if (command === "sync") {
         console.log(`Synced netlify/lib/hub from @miragon/hub-template ${await sync()}`);
     } else if (command === "check") {
