@@ -115,6 +115,13 @@ test("the staged deploy copy carries everything the functions import", async () 
     assert.ok(existsSync(join(stage, "site/docs/.vitepress/dist")));
 });
 
+test("a long site title breaks onto two lines instead of running into the search", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "hub-scaffold-title-"));
+    await writeHub(dir, { slug: "x", title: "Camunda 8 Developer Training" });
+    const css = await readFile(join(dir, "site/docs/.vitepress/theme/custom.css"), "utf8");
+    assert.match(css, /\.VPNavBarTitle\.has-sidebar \.title span \{[^}]*-webkit-line-clamp: 2;[^}]*white-space: normal;/);
+});
+
 test("an English root puts German under /de/", async () => {
     const dir = await mkdtemp(join(tmpdir(), "hub-scaffold-en-"));
     await writeHub(dir, { slug: "x", title: "X", locale: "en" });
@@ -124,6 +131,22 @@ test("an English root puts German under /de/", async () => {
 });
 
 for (const locale of ["de", "en"]) {
+    test(`with a ${locale} root, each language shows the theme's labels in its own language`, async () => {
+        const dir = await mkdtemp(join(tmpdir(), `hub-scaffold-labels-${locale}-`));
+        const { config } = await writeHub(dir, { slug: "x", title: "X", locale });
+        const site = await readFile(join(dir, "site/docs/.vitepress/config.mts"), "utf8");
+        const [searchPart, localesPart] = site.split("    locales: {\n        root:");
+        const [rootLocale, otherLocale] = localesPart.split(`\n        ${config.other}: {`);
+        const [rootSearch, otherSearch] = searchPart.split(`"${config.other}": {`);
+        const german = { theme: /"label": "Auf dieser Seite"[\s\S]*"prev": "Vorherige Seite"/, search: /"buttonText": "Suchen"/ };
+        const english = { theme: /"label": "On this page"[\s\S]*"prev": "Previous page"/, search: /"buttonText": "Search"/ };
+        const [rootLabels, otherLabels] = locale === "de" ? [german, english] : [english, german];
+        assert.match(rootLocale, rootLabels.theme);
+        assert.match(otherLocale, otherLabels.theme);
+        assert.match(rootSearch, rootLabels.search);
+        assert.match(otherSearch, otherLabels.search);
+    });
+
     test(`with a ${locale} root, every link on both start pages leads to a page`, async () => {
         const dir = await mkdtemp(join(tmpdir(), `hub-scaffold-links-${locale}-`));
         const { config } = await writeHub(dir, { slug: "x", title: "X", locale });
