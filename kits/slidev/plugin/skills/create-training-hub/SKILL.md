@@ -23,7 +23,7 @@ Training anlegen: <Name>
 Phase 1  Vorbereiten
   [ ] 1.1  Fragen klären: Hub oder nur Deck, Name, Titel, Sprache      Claude fragt
   [ ] 1.2  Repo erzeugen (npm create @miragon/slidev-deck)             Claude
-  [ ] 1.3  Lokal prüfen: install, hub:check, build                     Claude
+  [ ] 1.3  Lokal prüfen: install, build                                Claude
 
 Phase 2  GitHub
   [ ] 2.1  Privates Repo anlegen und pushen                            Claude, nach Rückfrage
@@ -52,10 +52,10 @@ Phase 5  Danach
 
 ## Step 0: is this the right skill?
 
-- The repo already has `hub.config.mjs` and `netlify/lib/hub/`: it is an existing hub. Do not scaffold again. For a new sign-in version run `npm update @miragon/hub-template && npm run hub:sync`; for Netlify questions go to phase 3 and 4. If `deploy-hub` has no Netlify token since `NETLIFY_AUTH_TOKEN` was limited to selected repositories, the repo is missing from it: 2.3.
+- The repo already has `hub.config.mjs`: it is an existing hub. Do not scaffold again. For a new sign-in version run `npm install --save-dev --save-exact @miragon/hub-template@latest` (the version is pinned exactly, `npm update` does not move it). If it still has `netlify/lib/hub/`, move it off the copy first ("Moving a hub off netlify/lib/hub" in the README of `@miragon/hub-template`). For Netlify questions go to phase 3 and 4. If `deploy-hub` has no Netlify token since `NETLIFY_AUTH_TOKEN` was limited to selected repositories, the repo is missing from it: 2.3.
 - **Retrofit an existing hub** that still deploys every push to `main` (no `.github/workflows/release-please.yml`), the way `Miragon/cibseven-developer-training` did it:
   1. Scaffold a throwaway hub (`npm create @miragon/slidev-deck@latest <scratch>/hub -- --hub`) and copy `release-please.yml`, `pr-title.yml`, `release-please-config.json`, `.release-please-manifest.json` and the `[context.production] ignore` block of `netlify.toml` from it.
-  2. Adapt them to the repo: `package-name` and the manifest version from its `package.json` (add a `version` if it has none), the Node version of its build, and the deploy copy in `deploy-hub` (the build output, `netlify/`, `netlify.toml` and every file the functions import from outside `netlify/`).
+  2. Adapt them to the repo: `package-name` and the manifest version from its `package.json` (add a `version` if it has none), the Node version of its build, and the deploy copy in `deploy-hub` (the build output, `netlify/`, `netlify.toml`, `node_modules/@miragon/hub-template` and every other file the functions import from outside `netlify/`).
   3. The repo has history, so set `"bootstrap-sha"` in `release-please-config.json` to the current `main`, or the first Release PR lists every earlier commit. Open an issue to remove it again once the first release exists.
   4. Then 2.2, 2.3 and 3.5. Check the Netlify project with `netlify api getSite`: production branch `main`, no extra branch deploys, `prevent_non_git_prod_deploys: false`. Then 3.6 and phase 4.
 - A deck only, no site: `--no-hub`, then phases 1 and 2, and 5.1.
@@ -83,7 +83,6 @@ The command prints the Netlify to-do list; the same list is in the new repo's `N
 
 ```bash
 cd <dir> && npm install
-npm run hub:check        # the managed sign-in code is unedited
 npm run build            # deck into /deck/, sign-in pages, site
 ```
 
@@ -135,7 +134,7 @@ If a check fails, report what the response was and go back to phase 3; do not we
 - **5.1** Fill `deck/` (use the `slides` skill) and `site/docs/` (plain Markdown, German and English). Commit and push. A push to `main` only updates the Release PR; production changes when the person merges it.
 - During the training: share the user name and password out of band (calendar entry, start of the training), not in the repo.
 - **5.2** After the training: set a new `SITE_PASSWORD` in Netlify and deploy again: re-run the job `deploy-hub` of the latest release run ("Trigger deploy" in Netlify does not build production). A new password ends every open session; so does a new `SESSION_SECRET`. A deploy always ends all sessions, so do not deploy in the middle of an exercise.
-- Keeping the sign-in code current: `npm update @miragon/hub-template && npm run hub:sync`. CI (`hub:check`) fails when `netlify/lib/hub/` was edited by hand or is stale.
+- Keeping the sign-in code current: `npm install --save-dev --save-exact @miragon/hub-template@latest`. The code lives in the package, so the update changes `package.json` and the lockfile only.
 
 ## Definition of done
 
@@ -143,7 +142,7 @@ Show the final checklist. The hub is ready when 1.1 to 4.5 are `[x]`: the site a
 
 ## Things that are easy to get wrong
 
-- Editing anything in `netlify/lib/hub/`: it is managed and overwritten by `hub:sync`. Change `hub.config.mjs` or the wrappers in `netlify/functions/` instead.
+- Copying the sign-in code into the hub: the wrappers import it from `@miragon/hub-template`. Change `hub.config.mjs` or the wrappers in `netlify/` instead, and anything else in the package.
 - Opening `/.netlify/functions/login` as a way around the rate limit: the gate keeps it closed, do not add it to the open paths.
 - Putting the deck at `/slides/`: the hub page `slides` lives there. The deck is served at `/deck/`.
 - Roles (a trainer who releases solutions) are not part of the template. The BPM training has them; a plain hub has one credential pair.
