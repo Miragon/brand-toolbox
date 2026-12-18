@@ -227,8 +227,6 @@ test('--hub adds the sign-in hub next to the deck', () => {
       'netlify/functions/login.mjs',
       'netlify/functions/logout.mjs',
       'netlify/edge-functions/auth.js',
-      'netlify/lib/hub/session.mjs',
-      'netlify/lib/hub/VERSION',
       'scripts/build-login-pages.mjs',
       'scripts/build-slides.mjs',
       'site/package.json',
@@ -252,7 +250,7 @@ test('--hub adds the sign-in hub next to the deck', () => {
     assert.equal(pkg.devDependencies['@miragon/hub-template'], HUB_TEMPLATE_VERSION)
     assert.equal(pkg.scripts.build, 'npm run build:site')
     assert.equal(pkg.scripts['build:deck'], 'slidev build deck/slides.md --out ../dist')
-    assert.ok(pkg.scripts['hub:check'])
+    assert.ok(!existsSync(join(t.dir, 'netlify/lib')), 'the sign-in code is imported from the package, never copied')
 
     const hub = readFileSync(join(t.dir, 'hub.config.mjs'), 'utf8')
     assert.match(hub, /"slug": "demo-training"/)

@@ -59,8 +59,8 @@ jobs:
           # The scaffolded deck ships stamped; prove the guard is wired and green.
           npm run check:ids
 
-      # The same, with the training hub: scaffold with --hub, prove the managed
-      # sign-in code is unedited, then build deck + site end to end.
+      # The same, with the training hub: scaffold with --hub, then build deck +
+      # site end to end, the sign-in pages from the packed hub-template.
       - name: Scaffold a hub and verify it builds
         run: |
           pack() { npm pack -w "$1" --pack-destination "$RUNNER_TEMP" --json \
@@ -74,7 +74,6 @@ jobs:
             node kits/slidev/packages/create-deck/bin/index.mjs "$RUNNER_TEMP/smoke-hub" --hub --title "Smoke Hub"
           cd "$RUNNER_TEMP/smoke-hub"
           npm install --no-save "$RUNNER_TEMP/$toolkit_tgz" "$RUNNER_TEMP/$validator_tgz" "$RUNNER_TEMP/$profiles_tgz" "$RUNNER_TEMP/$hub_tgz"
-          npm run hub:check
           npm run build
           test -f site/docs/.vitepress/dist/login/index.html
           test -f site/docs/.vitepress/dist/en/login/index.html

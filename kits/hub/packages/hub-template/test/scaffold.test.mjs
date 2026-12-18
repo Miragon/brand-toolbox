@@ -1,16 +1,24 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { check } from "../bin/hub-template.mjs";
 import { HUB_INITIAL_VERSION, nextStepsText, writeHub } from "../scaffold.mjs";
 
-test("the hub scaffold writes a complete, consistent hub", async () => {
+const PACKAGE_DIR = join(import.meta.dirname, "..");
+
+/** Install this package into `dir` the way npm does, as node_modules/@miragon/hub-template. */
+async function installPackage(dir) {
+    await mkdir(join(dir, "node_modules", "@miragon"), { recursive: true });
+    await symlink(PACKAGE_DIR, join(dir, "node_modules", "@miragon", "hub-template"));
+}
+
+test("the hub scaffold writes a complete, consistent hub", async (t) => {
     const dir = await mkdtemp(join(tmpdir(), "hub-scaffold-"));
+    await installPackage(dir);
     const { config, written } = await writeHub(dir, { slug: "demo-training", title: "Demo Training", locale: "de" });
     assert.equal(config.cookieName, "demo_training_session");
 
@@ -21,7 +29,6 @@ test("the hub scaffold writes a complete, consistent hub", async () => {
         "netlify/functions/login.mjs",
         "netlify/functions/logout.mjs",
         "netlify/edge-functions/auth.js",
-        "netlify/lib/hub/session.mjs",
         "scripts/build-login-pages.mjs",
         "scripts/build-slides.mjs",
         "site/package.json",
@@ -40,7 +47,7 @@ test("the hub scaffold writes a complete, consistent hub", async () => {
         assert.ok(existsSync(join(dir, rel)), rel);
     }
     assert.ok(written.includes("hub.config.mjs"));
-    assert.deepEqual(await check(join(dir, "netlify/lib/hub")), { ok: true });
+    assert.ok(!existsSync(join(dir, "netlify/lib")), "the sign-in code is imported from the package, never copied");
 
     // The login wrapper carries the static config Netlify reads, incl. the rate limit.
     const login = await readFile(join(dir, "netlify/functions/login.mjs"), "utf8");
@@ -50,8 +57,15 @@ test("the hub scaffold writes a complete, consistent hub", async () => {
     // The generated hub.config.mjs and the wrappers load and agree.
     const hub = (await import(join(dir, "hub.config.mjs"))).default;
     assert.equal(hub.slug, "demo-training");
-    const { createLogin } = await import(join(dir, "netlify/lib/hub/login.mjs"));
-    const res = await createLogin(hub, (k) => ({ SITE_PASSWORD: "p", SESSION_SECRET: "s" })[k])(
+    // The wrapper reads its environment like Netlify's runtime does, from process.env.
+    process.env.SITE_PASSWORD = "p";
+    process.env.SESSION_SECRET = "s";
+    t.after(() => {
+        delete process.env.SITE_PASSWORD;
+        delete process.env.SESSION_SECRET;
+    });
+    const { default: loginHandler } = await import(join(dir, "netlify/functions/login.mjs"));
+    const res = await loginHandler(
         new Request("https://x.test/api/login", {
             method: "POST",
             headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -60,6 +74,14 @@ test("the hub scaffold writes a complete, consistent hub", async () => {
     );
     assert.equal(res.status, 303);
     assert.match(res.headers.get("set-cookie"), /^demo_training_session=/);
+
+    // The sign-in pages are rendered by the package too.
+    execFileSync("node", ["scripts/build-login-pages.mjs"], { cwd: dir, stdio: "pipe" });
+    assert.match(await readFile(join(dir, "site/docs/public/login/index.html"), "utf8"), /Demo Training/);
+
+    // Nothing is left that would copy or compare the code.
+    const ci = await readFile(join(dir, ".github/workflows/hub.yml"), "utf8");
+    assert.doesNotMatch(ci, /hub:check/);
 
     // The checklist names what the user must do in Netlify.
     assert.match(nextStepsText(config), /SESSION_SECRET/);
@@ -96,6 +118,7 @@ test("production only changes on a release", async () => {
 
 test("the staged deploy copy carries everything the functions import", async () => {
     const dir = await mkdtemp(join(tmpdir(), "hub-stage-"));
+    await installPackage(dir);
     await writeHub(dir, { slug: "demo-training", title: "Demo Training", locale: "de" });
     const workflow = await readFile(join(dir, ".github/workflows/release-please.yml"), "utf8");
     const stageScript = workflow
@@ -107,12 +130,33 @@ test("the staged deploy copy carries everything the functions import", async () 
     await mkdir(join(dir, "site/docs/.vitepress/dist"), { recursive: true });
     execFileSync("bash", ["-euc", stageScript], { cwd: dir, env: { ...process.env, HUB_STAGE: stage } });
 
+    // Outside the repo nothing above the stage has node_modules: the package must be in it.
+    assert.ok(existsSync(join(stage, "node_modules/@miragon/hub-template/package.json")));
     const { default: login } = await import(join(stage, "netlify/functions/login.mjs"));
     const { default: gate } = await import(join(stage, "netlify/edge-functions/auth.js"));
     assert.equal(typeof login, "function");
     assert.equal(typeof gate, "function");
     assert.ok(existsSync(join(stage, "netlify.toml")));
     assert.ok(existsSync(join(stage, "site/docs/.vitepress/dist")));
+});
+
+test("the deploy copy takes the package alone, so the package has no runtime dependencies", async () => {
+    const manifest = JSON.parse(await readFile(join(PACKAGE_DIR, "package.json"), "utf8"));
+    assert.equal(manifest.dependencies, undefined, "a dependency would be missing from the staged deploy");
+});
+
+test("the README's migration copies the package into the deploy copy the way the workflow does", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "hub-stage-readme-"));
+    await writeHub(dir, { slug: "demo-training", title: "Demo Training", locale: "de" });
+    const workflow = await readFile(join(dir, ".github/workflows/release-please.yml"), "utf8");
+    const readme = await readFile(join(PACKAGE_DIR, "README.md"), "utf8");
+    const migration = readme.slice(readme.indexOf("### Moving a hub off netlify/lib/hub"));
+    const readmeStageLines = migration
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => /^(mkdir|cp) .*\$HUB_STAGE/.test(line));
+    assert.equal(readmeStageLines.length, 3);
+    for (const line of readmeStageLines) assert.ok(workflow.includes(line), line);
 });
 
 test("a long site title breaks onto two lines instead of running into the search", async () => {
@@ -182,7 +226,7 @@ test("init adds the hub to the deck in the current directory", async () => {
 
     const hub = (await import(join(dir, "hub.config.mjs"))).default;
     assert.deepEqual([hub.slug, hub.title, hub.locale], ["demo-training", "Demo Training", "en"]);
-    assert.deepEqual(await check(join(dir, "netlify/lib/hub")), { ok: true });
+    assert.ok(!existsSync(join(dir, "netlify/lib")));
 
     const pkg = JSON.parse(await readFile(join(dir, "package.json"), "utf8"));
     assert.deepEqual(Object.keys(pkg).slice(0, 2), ["name", "version"]);
@@ -193,6 +237,8 @@ test("init adds the hub to the deck in the current directory", async () => {
     assert.equal(pkg.scripts.build, "npm run build:site");
     assert.equal(pkg.scripts["build:deck"], "slidev build deck/slides.md --out ../dist");
     assert.equal(pkg.scripts.verify, "slidev-validator");
+    assert.equal(pkg.scripts["hub:sync"], undefined);
+    assert.equal(pkg.scripts["hub:check"], undefined);
 
     const ignore = await readFile(join(dir, ".gitignore"), "utf8");
     assert.match(ignore, /^node_modules\/$/m);
