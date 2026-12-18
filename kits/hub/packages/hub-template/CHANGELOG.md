@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.7.0...hub-template-v0.8.0) (2026-12-18)
+
+
+### Features
+
+* **hub-template:** build the hub site on @miragon/docs-starter ([#430](https://github.com/Miragon/brand-toolbox/issues/430)) ([82cdde4](https://github.com/Miragon/brand-toolbox/commit/82cdde4b123f17a32b15323b69b26af7a07fbad5))
+
 ## [0.7.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.6.0...hub-template-v0.7.0) (2026-12-18)
 
 
