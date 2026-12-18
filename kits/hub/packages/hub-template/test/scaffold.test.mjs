@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
 
-import { HUB_INITIAL_VERSION, nextStepsText, writeHub } from "../scaffold.mjs";
+import { HUB_INITIAL_VERSION, HUB_OVERRIDES, nextStepsText, writeHub } from "../scaffold.mjs";
 
 const PACKAGE_DIR = join(import.meta.dirname, "..");
+const REPO_ROOT = join(PACKAGE_DIR, "../../../..");
+const DOCS_STARTER = JSON.parse(await readFile(join(REPO_ROOT, "kits/docs/packages/docs-starter/package.json"), "utf8"));
+// No npm lookup in tests: the hub pins the docs-starter of this repo.
+process.env.HUB_TEMPLATE_DOCS_STARTER_VERSION = DOCS_STARTER.version;
 
 /** Install this package into `dir` the way npm does, as node_modules/@miragon/hub-template. */
 async function installPackage(dir) {
@@ -159,12 +163,45 @@ test("the README's migration copies the package into the deploy copy the way the
     for (const line of readmeStageLines) assert.ok(workflow.includes(line), line);
 });
 
-test("a long site title breaks onto two lines instead of running into the search", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "hub-scaffold-title-"));
-    await writeHub(dir, { slug: "x", title: "Camunda 8 Developer Training" });
-    const css = await readFile(join(dir, "site/docs/.vitepress/theme/custom.css"), "utf8");
-    assert.match(css, /\.VPNavBarTitle\.has-sidebar \.title span \{[^}]*-webkit-line-clamp: 2;[^}]*white-space: normal;/);
+test("the site is @miragon/docs-starter: pinned, with the docs kit's pins and no repo", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "hub-scaffold-site-"));
+    await writeHub(dir, { slug: "x", title: "X" }, { docsStarterVersion: "9.9.9" });
+    const site = JSON.parse(await readFile(join(dir, "site/package.json"), "utf8"));
+    const docsExample = JSON.parse(await readFile(join(REPO_ROOT, "kits/docs/example/package.json"), "utf8"));
+    assert.deepEqual(site.devDependencies, { "@miragon/docs-starter": "9.9.9", ...docsExample.devDependencies });
+    const config = await readFile(join(dir, "site/docs/.vitepress/config.mts"), "utf8");
+    assert.match(config, /import \{ miragonDocs \} from "@miragon\/docs-starter"/);
+    assert.doesNotMatch(config, /^\s+repo:/m, "the hub's repo is private: no edit link, no GitHub icon");
+    assert.match(await readFile(join(dir, "site/docs/.vitepress/theme/index.ts"), "utf8"), /from "@miragon\/docs-starter\/theme"/);
+    assert.doesNotMatch(await readFile(join(dir, "site/docs/.vitepress/theme/custom.css"), "utf8"), /--vp-c-brand|#[0-9a-f]{3,6}\b/i, "no colours of its own");
 });
+
+for (const locale of ["de", "en"]) {
+    test(`with a ${locale} root, the site builds in both languages in the Miragon look`, async () => {
+        // Inside the repo, so the config finds the workspace's docs-starter and VitePress.
+        await mkdir(join(PACKAGE_DIR, "test/.build"), { recursive: true });
+        const dir = await mkdtemp(join(PACKAGE_DIR, "test/.build", `hub-site-${locale}-`));
+        after(() => rm(dir, { recursive: true, force: true }));
+        const { config } = await writeHub(dir, { slug: "x", title: "Demo Training", locale });
+        execFileSync(process.execPath, [join(REPO_ROOT, "node_modules/vitepress/bin/vitepress.js"), "build", "docs"], {
+            cwd: join(dir, "site"),
+            stdio: "pipe",
+            env: { ...process.env, URL: "https://x.netlify.app" },
+        });
+        const dist = join(dir, "site/docs/.vitepress/dist");
+        const page = (rel) => readFile(join(dist, rel), "utf8");
+        const langs = { de: "de-DE", en: "en-US" };
+        for (const [rel, lang] of [["index.html", langs[locale]], [`${config.other}/index.html`, langs[config.other]], [`${config.other}/agenda.html`, langs[config.other]]]) {
+            const html = await page(rel);
+            assert.match(html, new RegExp(`<html lang="${lang}"`), rel);
+            assert.match(html, /class="miragon-legal/, `${rel}: the legal row`);
+            assert.match(html, /class="miragon-komet"/, `${rel}: the comet in the title`);
+            assert.doesNotMatch(html, /github\.com/, `${rel}: no link to the private repo`);
+        }
+        assert.match(await page("slides.html"), /<iframe class="hub-slides" src="\/deck\/"/);
+        assert.ok(existsSync(join(dist, "logo/miragon-komet-blau.svg")), "the favicon of the kit");
+    });
+}
 
 test("an English root puts German under /de/", async () => {
     const dir = await mkdtemp(join(tmpdir(), "hub-scaffold-en-"));
@@ -175,22 +212,6 @@ test("an English root puts German under /de/", async () => {
 });
 
 for (const locale of ["de", "en"]) {
-    test(`with a ${locale} root, each language shows the theme's labels in its own language`, async () => {
-        const dir = await mkdtemp(join(tmpdir(), `hub-scaffold-labels-${locale}-`));
-        const { config } = await writeHub(dir, { slug: "x", title: "X", locale });
-        const site = await readFile(join(dir, "site/docs/.vitepress/config.mts"), "utf8");
-        const [searchPart, localesPart] = site.split("    locales: {\n        root:");
-        const [rootLocale, otherLocale] = localesPart.split(`\n        ${config.other}: {`);
-        const [rootSearch, otherSearch] = searchPart.split(`"${config.other}": {`);
-        const german = { theme: /"label": "Auf dieser Seite"[\s\S]*"prev": "Vorherige Seite"/, search: /"buttonText": "Suchen"/ };
-        const english = { theme: /"label": "On this page"[\s\S]*"prev": "Previous page"/, search: /"buttonText": "Search"/ };
-        const [rootLabels, otherLabels] = locale === "de" ? [german, english] : [english, german];
-        assert.match(rootLocale, rootLabels.theme);
-        assert.match(otherLocale, otherLabels.theme);
-        assert.match(rootSearch, rootLabels.search);
-        assert.match(otherSearch, otherLabels.search);
-    });
-
     test(`with a ${locale} root, every link on both start pages leads to a page`, async () => {
         const dir = await mkdtemp(join(tmpdir(), `hub-scaffold-links-${locale}-`));
         const { config } = await writeHub(dir, { slug: "x", title: "X", locale });
@@ -232,6 +253,7 @@ test("init adds the hub to the deck in the current directory", async () => {
     assert.deepEqual(Object.keys(pkg).slice(0, 2), ["name", "version"]);
     assert.equal(pkg.version, HUB_INITIAL_VERSION, "release-please starts from the version in package.json");
     assert.deepEqual(pkg.workspaces, ["site"]);
+    assert.deepEqual(pkg.overrides, HUB_OVERRIDES, "scoped to VitePress, so Slidev keeps its own vite");
     assert.equal(pkg.devDependencies["@miragon/hub-template"], SELF.version, "the hub pins the hub-template that wrote it");
     assert.equal(pkg.devDependencies.portless, "1.0.0");
     assert.equal(pkg.scripts.build, "npm run build:site");
