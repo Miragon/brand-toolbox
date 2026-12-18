@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.6.0...hub-template-v0.7.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **hub-template:** `hub-template sync` and `hub-template check` are gone; both fail and point to "Moving a hub off netlify/lib/hub" in the README.
+
+### Features
+
+* **hub-template:** import the sign-in code from the package instead of copying it into each hub ([#420](https://github.com/Miragon/brand-toolbox/issues/420)) ([566569b](https://github.com/Miragon/brand-toolbox/commit/566569b29c0916e45998c9876c6e739cfd03b55d)), refs [#418](https://github.com/Miragon/brand-toolbox/issues/418)
+
 ## [0.6.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.5.0...hub-template-v0.6.0) (2026-12-18)
 
 
