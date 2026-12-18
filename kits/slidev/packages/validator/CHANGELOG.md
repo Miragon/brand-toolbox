@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.2](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.11.1...slidev-validator-v0.11.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **slidev-validator:** don't count shapes an SVG clips as overflowing content ([#427](https://github.com/Miragon/brand-toolbox/issues/427)) ([b7269e9](https://github.com/Miragon/brand-toolbox/commit/b7269e95bdd8547b724ff9d184a366eaf3c98a33)), refs [#410](https://github.com/Miragon/brand-toolbox/issues/410)
+
 ## [0.11.1](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.11.0...slidev-validator-v0.11.1) (2026-12-18)
 
 
