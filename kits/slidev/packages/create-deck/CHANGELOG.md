@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.8.5...create-slidev-deck-v2.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **hub-template:** `hub-template sync` and `hub-template check` are gone; both fail and point to "Moving a hub off netlify/lib/hub" in the README.
+
+### Features
+
+* **hub-template:** import the sign-in code from the package instead of copying it into each hub ([#420](https://github.com/Miragon/brand-toolbox/issues/420)) ([566569b](https://github.com/Miragon/brand-toolbox/commit/566569b29c0916e45998c9876c6e739cfd03b55d)), refs [#418](https://github.com/Miragon/brand-toolbox/issues/418)
+
 ## [1.8.5](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.8.4...create-slidev-deck-v1.8.5) (2026-12-18)
 
 
