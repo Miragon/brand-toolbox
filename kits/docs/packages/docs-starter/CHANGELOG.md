@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.2.1...docs-starter-v2.3.0) (2026-12-18)
+
+
+### Features
+
+* **docs-starter:** add locales for a second language and make repo optional for private repos ([#429](https://github.com/Miragon/brand-toolbox/issues/429)) ([daf258b](https://github.com/Miragon/brand-toolbox/commit/daf258bf156447eb1a02182a705ffc80372dc33c)), refs [#226](https://github.com/Miragon/brand-toolbox/issues/226)
+
 ## [2.2.1](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.2.0...docs-starter-v2.2.1) (2026-12-15)
 
 
