@@ -28,14 +28,13 @@ pins this package as a devDependency.
 | Path | What it is |
 |---|---|
 | `hub.config.mjs` | slug, title, root language (`de` or `en`), the languages the hub has, default user name |
-| `netlify/functions/login.mjs`, `logout.mjs` | thin wrappers; the login carries the route and the rate limit (10 attempts per minute and IP) |
-| `netlify/edge-functions/auth.js` | the gate for every path |
-| `netlify/lib/hub/` | the managed sign-in code (session, login, logout, gate, login pages). **Do not edit** |
+| `netlify/functions/login.mjs`, `logout.mjs` | thin wrappers around `@miragon/hub-template/login` and `/logout`; the login carries the route and the rate limit (10 attempts per minute and IP) |
+| `netlify/edge-functions/auth.js` | the gate for every path, a wrapper around `@miragon/hub-template/gate` |
 | `scripts/build-login-pages.mjs` | writes one sign-in page per language from the config at build time |
 | `scripts/build-slides.mjs` | builds `deck/` into `site/docs/public/deck/` |
 | `site/` | VitePress hub, German and English |
 | `NETLIFY.md` | the steps that cannot be scaffolded: variables, release setup, tests |
-| `.github/workflows/hub.yml` | `hub:check` plus the full build |
+| `.github/workflows/hub.yml` | the full build |
 | `.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | production only on release: merging the Release PR deploys the release commit with the Netlify CLI (`deploy-hub`); `netlify.toml` skips Netlify's own production builds |
 | `.github/workflows/pr-title.yml` | PR titles must be conventional commits, since they become the squashed commit release-please reads |
 
@@ -46,16 +45,63 @@ pins this package as a devDependency.
 - The redirect target after sign-in is parsed and compared by origin (`/\evil.com`, `/\t/evil.com` and the like fall back to the start page).
 - `/.netlify/functions/login` is not open in the gate, so the rate limit on `/api/login` cannot be walked around.
 
-## Why the code is copied into the repo
+## Where the sign-in code lives
 
-The edge function runs on Deno and the functions on Node, and Netlify bundles them
-separately, so importing from `node_modules` is not reliable for both. The shared
-code is vendored into `netlify/lib/hub/` instead, and two commands keep it honest:
+In this package, never in the hub. The wrappers import it by name, and Netlify
+bundles it from `node_modules` for both runtimes: the edge function (Deno, with
+Netlify's support for npm packages) and the functions (Node, esbuild). The
+package exports `gate`, `login`, `logout`, `config` and `login-page`. A bare
+import was enough for both, so the edge function needs no `npm:` specifier and
+no import map.
 
 ```bash
-npm update @miragon/hub-template && npm run hub:sync   # take a new version
-npm run hub:check                                      # CI: fails when the copy differs
+npm install --save-dev --save-exact @miragon/hub-template@latest   # a new version: package.json and the lockfile change, nothing else
 ```
+
+The hub pins the package exactly, so `npm update` does not move it.
+
+The wrappers stay in the hub because Netlify reads `config` (route, rate limit)
+from the function file itself. The release workflow deploys from a copy outside
+the repo, so it copies `node_modules/@miragon/hub-template` into that copy too:
+without it the edge function does not bundle, and the functions bundle without
+the code and fail on their first request.
+
+### Moving a hub off netlify/lib/hub
+
+Hubs made with 0.6.0 or older carry a copy in `netlify/lib/hub/`. From 0.7.0
+`hub-template sync` and `hub-template check` only fail and point here. To move:
+
+1. `npm install --save-dev --save-exact @miragon/hub-template@latest`.
+2. Copy the wrappers and the sign-in page script from the package, unless yours
+   carry changes of their own (then change only their imports, as below):
+
+   ```bash
+   T=node_modules/@miragon/hub-template/templates
+   cp $T/netlify/edge-auth.js         netlify/edge-functions/auth.js
+   cp $T/netlify/functions-login.mjs  netlify/functions/login.mjs
+   cp $T/netlify/functions-logout.mjs netlify/functions/logout.mjs
+   cp $T/scripts/build-login-pages.mjs scripts/build-login-pages.mjs
+   ```
+
+   The imports become `@miragon/hub-template/gate`, `/login`, `/logout`,
+   `/config` and `/login-page` instead of `../lib/hub/<name>.mjs`.
+3. `git rm -r netlify/lib/hub`.
+4. In `package.json`, delete the scripts `hub:sync` and `hub:check`; in
+   `.github/workflows/hub.yml`, delete the step that runs `npm run hub:check`.
+5. In `.github/workflows/release-please.yml`, job `deploy-hub`, have the deploy
+   copy take the package along:
+
+   ```bash
+   mkdir -p "$HUB_STAGE/site/docs/.vitepress" "$HUB_STAGE/node_modules/@miragon"
+   cp -R netlify netlify.toml hub.config.mjs "$HUB_STAGE/"
+   cp -R node_modules/@miragon/hub-template "$HUB_STAGE/node_modules/@miragon/"
+   ```
+
+6. In `NETLIFY.md`, section "Keeping the sign-in code current": the code is in the
+   package, `npm install --save-dev --save-exact @miragon/hub-template@latest` takes a new version.
+7. Check the deploy preview of the pull request: a page without a session sends
+   you to `/login/`, signing in and out works, and more than 10 failed sign-ins
+   within a minute are answered with 429.
 
 ## Configuration
 
@@ -73,8 +119,8 @@ export default {
 A hub in one language (`locales` with the root language alone) gets one sign-in
 page at `/login/` without a language link, and the gate sends every visitor
 there. Its `scripts/build-login-pages.mjs` must come from 0.6.0 or newer: copy it
-from `node_modules/@miragon/hub-template/templates/scripts/`, since `hub:sync`
-only updates `netlify/lib/hub/`. An older copy stops the build and says so.
+from `node_modules/@miragon/hub-template/templates/scripts/`. An older copy stops
+the build and says so.
 
 ## Customer pages (profile `kunde`)
 

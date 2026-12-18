@@ -4,15 +4,14 @@
 // `npm create @miragon/slidev-deck -- --hub` runs; exported so it can be tested
 // and reused.
 //
-// The managed sign-in code (netlify/lib/hub/) is copied in by sync(), not
-// written here, so scaffolding and `hub-template sync` can never disagree.
+// The sign-in code itself is not written: the wrappers import it from this
+// package, which the hub pins as a devDependency.
 
 import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { sync } from "./bin/hub-template.mjs";
 import { resolveConfig } from "./lib/hub/config.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -26,8 +25,6 @@ export const HUB_SCRIPTS = {
     "build:login": "node scripts/build-login-pages.mjs",
     "build:site": "npm run build:slides && npm run build --workspace site",
     "dev:site": "npm run build:login && npm run dev:app --workspace site",
-    "hub:sync": "hub-template sync",
-    "hub:check": "hub-template check",
 };
 
 // The deck is built into public/deck/ (scripts/build-slides.mjs); the Slides page
@@ -391,10 +388,11 @@ window:
 
 ## 5. Keeping the sign-in code current
 
-The shared sign-in code lives in \`netlify/lib/hub/\` and is managed by
-\`@miragon/hub-template\`. Do not edit it by hand: \`npm run hub:sync\` updates it
-(after \`npm update @miragon/hub-template\`), and CI fails when it differs
-(\`npm run hub:check\`).
+The sign-in code (session, gate, login, logout, sign-in pages) is not in this
+repository: the wrappers in \`netlify/\` and \`scripts/build-login-pages.mjs\` import
+it from \`@miragon/hub-template\`. To take a new version, update the package
+(\`npm install --save-dev --save-exact @miragon/hub-template@latest\`; the version is pinned exactly, so \`npm update\` does not
+move it) and commit \`package.json\` and the lockfile.
 
 ## 6. After the training
 
@@ -471,7 +469,8 @@ jobs:
       - run: npm run build
       # Inside the repo the CLI sees the npm workspace site/ and deploys from
       # there instead of the root, so the built hub, the functions, the config
-      # they import and netlify.toml are deployed from a copy outside of it.
+      # and the sign-in package they import and netlify.toml are deployed from
+      # a copy outside of it.
       - name: Deploy \${{ needs.release-please.outputs.tag_name }} to production
         env:
           TAG_NAME: \${{ needs.release-please.outputs.tag_name }}
@@ -479,8 +478,9 @@ jobs:
           NETLIFY_AUTH_TOKEN: \${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: \${{ vars.NETLIFY_SITE_ID }}
         run: |
-          mkdir -p "$HUB_STAGE/site/docs/.vitepress"
+          mkdir -p "$HUB_STAGE/site/docs/.vitepress" "$HUB_STAGE/node_modules/@miragon"
           cp -R netlify netlify.toml hub.config.mjs "$HUB_STAGE/"
+          cp -R node_modules/@miragon/hub-template "$HUB_STAGE/node_modules/@miragon/"
           cp -R site/docs/.vitepress/dist "$HUB_STAGE/site/docs/.vitepress/"
           cd "$HUB_STAGE"
           npx --yes netlify-cli@${NETLIFY_CLI_VERSION} deploy --no-build --prod --message "$TAG_NAME"
@@ -536,7 +536,7 @@ function releasePleaseConfig(config) {
 
 const HUB_CI = `name: hub
 
-# The hub's own checks: the managed sign-in code is unmodified, and the hub builds.
+# The hub's own check: the hub builds.
 on:
   pull_request:
   push:
@@ -555,8 +555,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: The managed sign-in code is up to date and unedited
-        run: npm run hub:check
       - name: Build the hub (deck + site)
         run: npm run build
 `;
@@ -588,8 +586,6 @@ export default ${JSON.stringify({ slug: config.slug, title: config.title, locale
     await copy("netlify/functions-login.mjs", "netlify/functions/login.mjs");
     await copy("netlify/functions-logout.mjs", "netlify/functions/logout.mjs");
     await copy("netlify/edge-auth.js", "netlify/edge-functions/auth.js");
-    await sync(join(target, "netlify", "lib", "hub"));
-    written.push("netlify/lib/hub/");
 
     await copy("scripts/build-login-pages.mjs", "scripts/build-login-pages.mjs");
     await copy("scripts/build-slides.mjs", "scripts/build-slides.mjs");
@@ -703,5 +699,5 @@ Training hub: still to do in Netlify (details in NETLIFY.md)
      owner add the repo to the org secret NETLIFY_AUTH_TOKEN (selected repositories)
   4. Merge the first Release PR, then test the sign-in in a private window (checklist in NETLIFY.md).
      User name: ${config.siteUser} (unless you set SITE_USER)
-  5. Keep the sign-in code current: npm update @miragon/hub-template && npm run hub:sync`;
+  5. Keep the sign-in code current: npm install --save-dev --save-exact @miragon/hub-template@latest, commit package.json and the lockfile`;
 }

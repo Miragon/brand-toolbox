@@ -2,7 +2,7 @@
 // built with @miragon/docs-starter, with the results of the work with Miragon, the
 // contacts at Miragon and the customer's appointments. Run by
 // `hub-template new <slug> --name "<customer>"`. The training profile (scaffold.mjs,
-// lib/hub, sync and check) uses none of this.
+// lib/hub) uses none of this.
 //
 // The repo's files are copied from templates/kundenseite/. Four are written here:
 // - .gitignore and .npmrc, because npm pack leaves both out of this package;

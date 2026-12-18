@@ -2,7 +2,7 @@
   "name": "@miragon/hub-template",
   "version": "0.6.0",
   "type": "module",
-  "description": "Two Netlify profiles for Miragon: the sign-in gate of training hubs (scaffolded by `npm create @miragon/slidev-deck -- --hub`, kept current by `hub-template sync`) and customer pages built with @miragon/docs-starter (`hub-template new <slug> --name <customer>`).",
+  "description": "Two Netlify profiles for Miragon: the sign-in gate of training hubs (scaffolded by `npm create @miragon/slidev-deck -- --hub`, its sign-in code imported from this package) and customer pages built with @miragon/docs-starter (`hub-template new <slug> --name <customer>`).",
   "keywords": [
     "miragon",
     "netlify",
@@ -45,6 +45,10 @@
   "exports": {
     "./scaffold": "./scaffold.mjs",
     "./config": "./lib/hub/config.mjs",
+    "./gate": "./lib/hub/gate.mjs",
+    "./login": "./lib/hub/login.mjs",
+    "./login-page": "./lib/hub/login-page.mjs",
+    "./logout": "./lib/hub/logout.mjs",
     "./package.json": "./package.json"
   },
   "devDependencies": {
