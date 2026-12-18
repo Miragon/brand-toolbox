@@ -87,7 +87,7 @@ function realPath(path) {
 
 // Compares real paths, so every command also runs through the
 // node_modules/.bin link (npx, npm run), which is a symlink to this file.
-const startedAsScript = Boolean(process.argv[1]) && realPath(process.argv[1]) === SELF_FILE;
+const startedAsScript = realPath(process.argv[1]) === SELF_FILE;
 const [command] = process.argv.slice(2);
 
 if (startedAsScript && command === "init") {
@@ -95,7 +95,7 @@ if (startedAsScript && command === "init") {
     // finish evaluating first.
     runInit(process.argv.slice(3));
 } else if (startedAsScript && command === "new") {
-    // Loaded only here: sync and check never import them.
+    // The customer page modules load only here: sync and check never import them.
     const { runNew } = await import("../kundenseite.mjs");
     process.exitCode = await runNew(process.argv.slice(3));
 } else if (startedAsScript && command === "bauen") {
