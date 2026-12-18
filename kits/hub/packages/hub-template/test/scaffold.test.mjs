@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after } from "node:test";
 
-import { HUB_INITIAL_VERSION, HUB_OVERRIDES, nextStepsText, writeHub } from "../scaffold.mjs";
+import { checkDocsStarterVersion, HUB_INITIAL_VERSION, HUB_OVERRIDES, nextStepsText, writeHub } from "../scaffold.mjs";
 
 const PACKAGE_DIR = join(import.meta.dirname, "..");
 const REPO_ROOT = join(PACKAGE_DIR, "../../../..");
@@ -202,6 +202,11 @@ for (const locale of ["de", "en"]) {
         assert.ok(existsSync(join(dist, "logo/miragon-komet-blau.svg")), "the favicon of the kit");
     });
 }
+
+test("init refuses a docs-starter on npm without locales", () => {
+    for (const version of ["2.2.1", "1.9.0", "2.2.99"]) assert.throws(() => checkDocsStarterVersion(version), /needs 2\.3\.0 or newer/, version);
+    for (const version of ["2.3.0", "2.10.0", "3.0.0"]) assert.equal(checkDocsStarterVersion(version), version);
+});
 
 test("an English root puts German under /de/", async () => {
     const dir = await mkdtemp(join(tmpdir(), "hub-scaffold-en-"));

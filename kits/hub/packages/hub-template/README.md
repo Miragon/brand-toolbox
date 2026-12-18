@@ -22,7 +22,7 @@ The slug defaults to the `name` in `package.json`. `init` also sets the deck's
 `version` to `0.0.0` (the first release is `0.1.0`), adds the `site` workspace and
 the hub's scripts (`build` becomes the whole hub, `build:deck` the deck alone), and
 pins this package as a devDependency. The site pins the latest `@miragon/docs-starter`
-(looked up with `npm view` when `init` runs; `HUB_TEMPLATE_DOCS_STARTER_VERSION`
+(looked up with `npm view` when `init` runs, at least 2.3.0, the first with `locales`; `HUB_TEMPLATE_DOCS_STARTER_VERSION`
 sets it instead), and the deck's `package.json` gets the overrides the docs kit
 needs, scoped to VitePress so Slidev keeps its own vite.
 
