@@ -227,7 +227,7 @@ accent: blue
   HOW TO USE: set `stage="accent"` for a picture without a background of its
   own (a cover, a cut-out product shot); a page screenshot covers the wash, so
   leave it off there. Keep a row consistent: all `accent` or none.
-  Transition: "And when the content is a table?"
+  Transition: "The cover itself can match the topic of the talk."
 -->
 
 <CardGrid cols="2">
@@ -245,6 +245,57 @@ With `stage="accent"`: a soft wash from blue to green behind the cover.
 </MediaCard>
 
 </CardGrid>
+
+---
+id: s-abf588de
+layout: cover
+eyebrow: 03 - The Miragon theme
+background: process
+---
+
+<!--
+  A cover background that fits the talk: a BPMN process at work, white line art on brand blue.
+  HOW TO USE: set `background: process` on `cover`, and the same on `closing`.
+  Transition: "For a programming talk, the code writes itself."
+-->
+
+# A cover for **process** talks
+
+`background: process`
+
+---
+id: s-32a191dd
+layout: cover
+eyebrow: 03 - The Miragon theme
+background: code
+---
+
+<!--
+  The `code` background: source code being written, for programming talks.
+  HOW TO USE: set `background: code` on `cover`, and the same on `closing`.
+  Transition: "And for Git, CI and open source, a growing commit graph."
+-->
+
+# A cover for **programming** talks
+
+`background: code`
+
+---
+id: s-5704e79e
+layout: cover
+eyebrow: 03 - The Miragon theme
+background: commits
+---
+
+<!--
+  The `commits` background: a growing commit graph, for Git, CI and open-source talks. The default stays `mesh`.
+  HOW TO USE: set `background: commits` on `cover`, and the same on `closing`.
+  Transition: "And when the content is a table?"
+-->
+
+# A cover for **open-source** talks
+
+`background: commits`
 
 ---
 id: s-89805ad0

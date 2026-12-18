@@ -14,7 +14,10 @@ export function measureSlide(n) {
   const root = document.querySelector(`.slidev-page-${n}:not(.disable-view-transition)`)
   if (!root) return null
   const layout = root.querySelector('.slidev-layout') || root
-  const all = [...layout.querySelectorAll('*')]
+  // An SVG clips its shapes to its own box, which is measured itself: the line art
+  // behind `cover` runs past the slide on purpose and is never seen there.
+  const clippedBySvg = (el) => !!el.ownerSVGElement && getComputedStyle(el.ownerSVGElement).overflow !== 'visible'
+  const content = [...layout.querySelectorAll('*')].filter((el) => !clippedBySvg(el))
   const rgb = (s) => {
     const m = s.match(/rgba?\(([^)]+)\)/)
     if (!m) return null
@@ -30,7 +33,7 @@ export function measureSlide(n) {
   const scale = box.width / cw
   let right = cw
   let contentBottom = 0
-  all.forEach((el) => {
+  content.forEach((el) => {
     const cr = el.getBoundingClientRect()
     if (!cr.width && !cr.height) return
     if (getComputedStyle(el).position === 'fixed') return
