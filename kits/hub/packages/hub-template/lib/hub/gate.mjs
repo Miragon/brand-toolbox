@@ -24,11 +24,11 @@ import { credentialsFrom, hasSession, sessionKeyMissing } from "./session.mjs";
 /** The edge handler for `config` (the raw hub.config.mjs export). */
 export function createGate(rawConfig, getEnv = (key) => Deno.env.get(key)) {
     const config = resolveConfig(rawConfig);
+    const otherLogin = config.other ? [`/${config.other}/login`, `/${config.other}/login/`] : [];
     const open = new Set([
         "/login",
         "/login/",
-        `/${config.other}/login`,
-        `/${config.other}/login/`,
+        ...otherLogin,
         "/api/login",
         "/api/logout",
         "/.netlify/functions/logout",
@@ -70,7 +70,8 @@ export function createGate(rawConfig, getEnv = (key) => Deno.env.get(key)) {
 
         // Everything else goes to the sign-in page, which brings the visitor
         // back to the page they actually asked for.
-        const lang = path === `/${config.other}` || path.startsWith(`/${config.other}/`) ? config.other : config.locale;
+        const inOther = config.other && (path === `/${config.other}` || path.startsWith(`/${config.other}/`));
+        const lang = inOther ? config.other : config.locale;
         const to = encodeURIComponent(path + url.search);
         return Response.redirect(new URL(`${loginPath(config, lang)}?to=${to}`, url), 302);
     };

@@ -27,11 +27,11 @@ pins this package as a devDependency.
 
 | Path | What it is |
 |---|---|
-| `hub.config.mjs` | slug, title, root language (`de` or `en`), default user name |
+| `hub.config.mjs` | slug, title, root language (`de` or `en`), the languages the hub has, default user name |
 | `netlify/functions/login.mjs`, `logout.mjs` | thin wrappers; the login carries the route and the rate limit (10 attempts per minute and IP) |
 | `netlify/edge-functions/auth.js` | the gate for every path |
 | `netlify/lib/hub/` | the managed sign-in code (session, login, logout, gate, login pages). **Do not edit** |
-| `scripts/build-login-pages.mjs` | writes the two sign-in pages from the config at build time |
+| `scripts/build-login-pages.mjs` | writes one sign-in page per language from the config at build time |
 | `scripts/build-slides.mjs` | builds `deck/` into `site/docs/public/deck/` |
 | `site/` | VitePress hub, German and English |
 | `NETLIFY.md` | the steps that cannot be scaffolded: variables, release setup, tests |
@@ -65,9 +65,16 @@ export default {
     slug: "my-training",   // names the cookie: my_training_session
     title: "My Training",  // sign-in page and site title
     locale: "de",          // root language; the other lives under /<other>/
+    locales: ["de"],       // optional: the languages the hub has, default ["de", "en"]
     siteUser: "training",  // default user name, SITE_USER overrides it
 };
 ```
+
+A hub in one language (`locales` with the root language alone) gets one sign-in
+page at `/login/` without a language link, and the gate sends every visitor
+there. Its `scripts/build-login-pages.mjs` must come from 0.6.0 or newer: copy it
+from `node_modules/@miragon/hub-template/templates/scripts/`, since `hub:sync`
+only updates `netlify/lib/hub/`. An older copy stops the build and says so.
 
 ## Customer pages (profile `kunde`)
 
