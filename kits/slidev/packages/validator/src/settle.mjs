@@ -2,9 +2,12 @@
  * When a slide is ready to measure. A slide that has stopped moving can still be
  * waiting for content: an inline SVG or a diagram it fetches, an image, a font.
  * The layout stays still while the request is out, so stillness alone measures a
- * slide half-loaded on a slow runner. A slide is settled once the
- * page has no request in flight, its fonts and images have loaded and its layout
- * has not moved for STILL_FRAMES animation frames.
+ * slide half-loaded on a slow runner. A fade moves no box either (a `showcase`
+ * swaps its detail panel by opacity alone under reduced motion), so stillness
+ * alone measures a slide halfway through it. A slide is settled once the page has
+ * no request in flight, its fonts and images have loaded, no enter or leave
+ * transition runs on it and its layout has not moved for STILL_FRAMES animation
+ * frames.
  */
 
 /** Animation frames in a row without layout movement before a slide counts as settled. */
@@ -48,11 +51,11 @@ export async function waitForNoRequests(page, { quietMs = 0, deadline }) {
 }
 
 /**
- * Resolve once slide `n` has loaded its fonts and images and its own box and every
- * element box in it have not moved for STILL_FRAMES frames, or at the deadline. A
- * slide transition (`slide-up`) or a click animation shifts content after its
- * classes are gone, and a slow machine stretches that tail, so a fixed wait would
- * measure a slide still on its way in.
+ * Resolve once slide `n` has loaded its fonts and images, runs no enter or leave
+ * transition and its own box and every element box in it have not moved for
+ * STILL_FRAMES frames, or at the deadline. A slide transition (`slide-up`) or a
+ * click animation shifts content after its classes are gone, and a slow machine
+ * stretches that tail, so a fixed wait would measure a slide still on its way in.
  */
 async function waitForStillSlide(page, n, deadline) {
   await page
@@ -61,6 +64,8 @@ async function waitForStillSlide(page, n, deadline) {
         const root = document.querySelector(`.slidev-page-${n}:not(.disable-view-transition)`)
         if (!root) return false
         const loading = document.fonts?.status === 'loading' || [...root.querySelectorAll('img')].some((img) => !img.complete)
+        const transitionActive = '[class*="enter-active"], [class*="leave-active"]'
+        const transitioning = root.matches(transitionActive) || !!root.querySelector(transitionActive)
         const layout = [root, ...root.querySelectorAll('*')]
           .map((el) => {
             const r = el.getBoundingClientRect()
@@ -68,7 +73,7 @@ async function waitForStillSlide(page, n, deadline) {
           })
           .join('|')
         const previous = window.__slidevValidatorStill
-        const frames = !loading && previous?.slide === n && previous.layout === layout ? previous.frames + 1 : 0
+        const frames = !loading && !transitioning && previous?.slide === n && previous.layout === layout ? previous.frames + 1 : 0
         window.__slidevValidatorStill = { slide: n, layout, frames }
         return frames >= stillFrames
       },
@@ -79,9 +84,8 @@ async function waitForStillSlide(page, n, deadline) {
 }
 
 /**
- * Resolve once slide `n` is settled: no request in flight, fonts and images
- * loaded, layout still. Gives up after SETTLE_TIMEOUT_MS and lets the slide be
- * measured as it is.
+ * Resolve once slide `n` is settled (see the top of this file). Gives up after
+ * SETTLE_TIMEOUT_MS and lets the slide be measured as it is.
  */
 export async function waitForSettledSlide(page, n) {
   const deadline = Date.now() + SETTLE_TIMEOUT_MS
