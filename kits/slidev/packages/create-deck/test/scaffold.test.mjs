@@ -20,10 +20,12 @@ const SELF = JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8'))
 // --hub runs this hub-template, not the one on npm.
 const HUB_TEMPLATE = join(REPO_ROOT, 'kits', 'hub', 'packages', 'hub-template')
 const HUB_TEMPLATE_VERSION = JSON.parse(readFileSync(join(HUB_TEMPLATE, 'package.json'), 'utf8')).version
+// ...and pins this repo's docs-starter in the hub site, without asking npm.
+const DOCS_STARTER_VERSION = JSON.parse(readFileSync(join(REPO_ROOT, 'kits', 'docs', 'packages', 'docs-starter', 'package.json'), 'utf8')).version
 
 const run = (args) =>
   execFileSync('node', [CLI, ...args], {
-    env: { ...process.env, CREATE_DECK_SKELETON: REPO_ROOT, CREATE_DECK_HUB_TEMPLATE: HUB_TEMPLATE },
+    env: { ...process.env, CREATE_DECK_SKELETON: REPO_ROOT, CREATE_DECK_HUB_TEMPLATE: HUB_TEMPLATE, HUB_TEMPLATE_DOCS_STARTER_VERSION: DOCS_STARTER_VERSION },
     encoding: 'utf8',
     stdio: 'pipe',
   })
