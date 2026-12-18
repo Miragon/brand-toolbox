@@ -1,5 +1,6 @@
 // Writes the training hub into a repo: the Netlify wrappers, hub.config.mjs, the
-// build scripts, a placeholder VitePress site and the checklist of what is still
+// build scripts, a placeholder site in the Miragon look of @miragon/docs-starter
+// and the checklist of what is still
 // to do in Netlify. `hub-template init` adds it to a deck, which is what
 // `npm create @miragon/slidev-deck -- --hub` runs; exported so it can be tested
 // and reused.
@@ -7,6 +8,7 @@
 // The sign-in code itself is not written: the wrappers import it from this
 // package, which the hub pins as a devDependency.
 
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -17,6 +19,44 @@ import { resolveConfig } from "./lib/hub/config.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = join(HERE, "templates");
 const SELF = JSON.parse(readFileSync(join(HERE, "package.json"), "utf8"));
+
+// The site's VitePress, Mermaid and their helpers: this package's own devDependencies,
+// which test/kundenseite.test.mjs holds to the pins of kits/docs/example.
+const SITE_PINS = SELF.devDependencies;
+
+// npm honours overrides only in the root manifest, the deck's. Scoped to VitePress
+// and its Mermaid plugin, so Slidev keeps its own vite, as in the brand-toolbox root.
+export const HUB_OVERRIDES = {
+    vitepress: { vite: "6.4.5" },
+    "vitepress-plugin-mermaid": { mermaid: SITE_PINS.mermaid },
+};
+
+/**
+ * The @miragon/docs-starter the new hub pins: the latest on npm. It belongs to the
+ * docs kit, so no pin here could follow its releases.
+ * HUB_TEMPLATE_DOCS_STARTER_VERSION sets it instead, for tests and offline runs.
+ */
+export function latestDocsStarterVersion() {
+    const fixed = process.env.HUB_TEMPLATE_DOCS_STARTER_VERSION;
+    if (fixed) return fixed;
+    return checkDocsStarterVersion(execFileSync("npm", ["view", "@miragon/docs-starter", "version"], { encoding: "utf8" }).trim());
+}
+
+// The first docs-starter with `locales` and an optional `repo`, which the site's config uses.
+export const DOCS_STARTER_MIN = "2.3.0";
+
+/** The version, if it is DOCS_STARTER_MIN or newer; otherwise init stops before writing anything. */
+export function checkDocsStarterVersion(version) {
+    const parts = (v) => v.split(/[.-]/).slice(0, 3).map(Number);
+    const [have, need] = [parts(version), parts(DOCS_STARTER_MIN)];
+    const newer = have.findIndex((n, i) => n !== need[i]);
+    if (newer !== -1 && have[newer] < need[newer]) {
+        throw new Error(
+            `@miragon/docs-starter ${version} is the latest on npm, the hub site needs ${DOCS_STARTER_MIN} or newer. Try again once it is released.`,
+        );
+    }
+    return version;
+}
 
 export const HUB_SCRIPTS = {
     build: "npm run build:site",
@@ -38,7 +78,7 @@ const PAGES = {
     de: {
         nav: ["Start", "Setup", "Agenda", "Übungen", "Folien", "Ressourcen"],
         lang: "de-DE",
-        label: "Deutsch",
+        description: "Setup, Agenda, Übungen, Folien und Ressourcen des Trainings.",
         index: (t, prefix) => `# ${t}\n\nWillkommen. Hier liegen Setup, Agenda, Übungen, Folien und Ressourcen für das Training.\n\n- [Setup](${prefix}/setup)\n- [Agenda](${prefix}/agenda)\n- [Übungen](${prefix}/exercises)\n- [Folien](${prefix}/slides)\n- [Ressourcen](${prefix}/resources)\n`,
         pages: {
             setup: ["Setup", "Was Teilnehmende vor dem Training installieren und einrichten müssen."],
@@ -47,47 +87,11 @@ const PAGES = {
             resources: ["Ressourcen", "Downloads und weiterführende Links."],
         },
         slides: slidesBody("Folien des Trainings", "Im Vollbild öffnen"),
-        // The default theme's own texts, which VitePress only has in English.
-        themeLabels: {
-            outline: { label: "Auf dieser Seite" },
-            docFooter: { prev: "Vorherige Seite", next: "Nächste Seite" },
-            darkModeSwitchLabel: "Erscheinungsbild",
-            lightModeSwitchTitle: "Zu hellem Design wechseln",
-            darkModeSwitchTitle: "Zu dunklem Design wechseln",
-            sidebarMenuLabel: "Menü",
-            returnToTopLabel: "Nach oben",
-            langMenuLabel: "Sprache wechseln",
-            skipToContentLabel: "Zum Inhalt springen",
-            notFound: {
-                title: "Diese Seite gibt es nicht",
-                quote: "Der Link ist vielleicht veraltet. Fang auf der Startseite an.",
-                linkLabel: "Zur Startseite",
-                linkText: "Zur Startseite",
-            },
-        },
-        searchTranslations: {
-            button: { buttonText: "Suchen", buttonAriaLabel: "Suchen" },
-            modal: {
-                displayDetails: "Detaillierte Liste anzeigen",
-                resetButtonTitle: "Suche zurücksetzen",
-                backButtonTitle: "Suche schließen",
-                noResultsText: "Keine Ergebnisse für",
-                footer: {
-                    selectText: "auswählen",
-                    selectKeyAriaLabel: "Enter",
-                    navigateText: "navigieren",
-                    navigateUpKeyAriaLabel: "Pfeil nach oben",
-                    navigateDownKeyAriaLabel: "Pfeil nach unten",
-                    closeText: "schließen",
-                    closeKeyAriaLabel: "Escape",
-                },
-            },
-        },
     },
     en: {
         nav: ["Start", "Setup", "Agenda", "Exercises", "Slides", "Resources"],
         lang: "en-US",
-        label: "English",
+        description: "Setup, agenda, exercises, slides and resources of the training.",
         index: (t, prefix) => `# ${t}\n\nWelcome. Setup, agenda, exercises, slides and resources for the training live here.\n\n- [Setup](${prefix}/setup)\n- [Agenda](${prefix}/agenda)\n- [Exercises](${prefix}/exercises)\n- [Slides](${prefix}/slides)\n- [Resources](${prefix}/resources)\n`,
         pages: {
             setup: ["Setup", "What participants have to install and set up before the training."],
@@ -96,137 +100,59 @@ const PAGES = {
             resources: ["Resources", "Downloads and further links."],
         },
         slides: slidesBody("Slides of the training", "Open fullscreen"),
-        // Set although they are VitePress's defaults: an English locale next to a
-        // German root must not depend on what the root locale leaves unset.
-        themeLabels: {
-            outline: { label: "On this page" },
-            docFooter: { prev: "Previous page", next: "Next page" },
-            darkModeSwitchLabel: "Appearance",
-            lightModeSwitchTitle: "Switch to light theme",
-            darkModeSwitchTitle: "Switch to dark theme",
-            sidebarMenuLabel: "Menu",
-            returnToTopLabel: "Return to top",
-            langMenuLabel: "Change language",
-            skipToContentLabel: "Skip to content",
-            notFound: {
-                title: "This page does not exist",
-                quote: "The link may be outdated. Start on the home page.",
-                linkLabel: "Go to the home page",
-                linkText: "Go to the home page",
-            },
-        },
-        searchTranslations: {
-            button: { buttonText: "Search", buttonAriaLabel: "Search" },
-            modal: {
-                displayDetails: "Display detailed list",
-                resetButtonTitle: "Reset search",
-                backButtonTitle: "Close search",
-                noResultsText: "No results for",
-                footer: {
-                    selectText: "to select",
-                    selectKeyAriaLabel: "enter",
-                    navigateText: "to navigate",
-                    navigateUpKeyAriaLabel: "up arrow",
-                    navigateDownKeyAriaLabel: "down arrow",
-                    closeText: "to close",
-                    closeKeyAriaLabel: "escape",
-                },
-            },
-        },
     },
 };
 
 const PAGE_ORDER = ["setup", "agenda", "exercises", "slides", "resources"];
 
+function navigation(code, prefix) {
+    const p = PAGES[code];
+    return [
+        { text: p.nav[0], link: `${prefix}/` },
+        ...PAGE_ORDER.map((page, i) => ({ text: p.nav[i + 1], link: `${prefix}/${page}` })),
+    ];
+}
+
+const indent = (value, spaces) => JSON.stringify(value, null, 4).replace(/\n/g, `\n${" ".repeat(spaces)}`);
+
 function vitepressConfig(config) {
-    const locales = { [config.locale]: PAGES[config.locale], [config.other]: PAGES[config.other] };
-    const entry = (code, isRoot) => {
-        const p = locales[code];
-        const prefix = isRoot ? "" : `/${code}`;
-        const items = [
-            { text: p.nav[0], link: `${prefix}/` },
-            ...PAGE_ORDER.map((page, i) => ({ text: p.nav[i + 1], link: `${prefix}/${page}` })),
-        ];
-        return {
-            label: p.label,
-            lang: p.lang,
-            ...(isRoot ? {} : { link: `/${code}/` }),
-            themeConfig: { nav: items, sidebar: items, ...p.themeLabels },
-        };
-    };
-    const searchLocales = {
-        root: { translations: PAGES[config.locale].searchTranslations },
-        [config.other]: { translations: PAGES[config.other].searchTranslations },
-    };
-    return `import { defineConfig } from "vitepress";
+    const root = PAGES[config.locale];
+    const other = PAGES[config.other];
+    const rootNav = navigation(config.locale, "");
+    const otherNav = navigation(config.other, `/${config.other}`);
+    return `import { miragonDocs } from "@miragon/docs-starter";
 import hub from "../../../hub.config.mjs";
 
-// The training hub. Titles and languages come from hub.config.mjs; the pages
-// are plain Markdown under site/docs/ (root language) and site/docs/${config.other}/.
-export default defineConfig({
-    base: "/",
-    lang: ${JSON.stringify(PAGES[config.locale].lang)},
+// The training hub in the Miragon look of @miragon/docs-starter. Titles come from
+// hub.config.mjs; the pages are plain Markdown under site/docs/ (root language)
+// and site/docs/${config.other}/. No repo: the hub's repo is private, so there is
+// no edit link and no GitHub icon.
+export default miragonDocs({
+    // Netlify sets URL to the site's primary address at build time.
+    siteUrl: process.env.URL ?? \`https://\${hub.slug}.netlify.app\`,
     title: hub.title,
-    head: [["link", { rel: "icon", type: "image/svg+xml", href: "/komet.svg" }]],
-    cleanUrls: true,
-    vite: { server: { allowedHosts: [".localhost"] } },
-    // /deck/ is the Slidev deck, built into public/ by scripts/build-slides.mjs.
-    ignoreDeadLinks: [/^\\/deck\\//, /^https?:\\/\\/localhost/],
-    themeConfig: {
-        logo: "/komet.svg",
-        siteTitle: hub.title,
-        search: {
-            provider: "local",
-            options: { locales: ${JSON.stringify(searchLocales, null, 4).replace(/\n/g, "\n            ")} },
+    siteTitle: hub.title,
+    description: ${JSON.stringify(root.description)},
+    lang: ${JSON.stringify(root.lang)},
+    nav: ${indent(rootNav, 4)},
+    sidebar: ${indent(rootNav, 4)},
+    locales: {
+        ${config.other}: {
+            lang: ${JSON.stringify(other.lang)},
+            description: ${JSON.stringify(other.description)},
+            nav: ${indent(otherNav, 12)},
+            sidebar: ${indent(otherNav, 12)},
         },
     },
-    locales: {
-        root: ${JSON.stringify(entry(config.locale, true), null, 8).replace(/\n/g, "\n    ")},
-        ${config.other}: ${JSON.stringify(entry(config.other, false), null, 8).replace(/\n/g, "\n    ")},
-    },
+    // /deck/ is the Slidev deck, built into public/ by scripts/build-slides.mjs.
+    ignoreDeadLinks: [/^\\/deck\\//, /^https?:\\/\\/localhost/],
+    vite: { server: { allowedHosts: [".localhost"] } },
 });
 `;
 }
 
-const CUSTOM_CSS = `/* Brand accent for the hub. Replace with the full Miragon look if you want it. */
-:root {
-  --vp-c-brand-1: #2b50d4;
-  --vp-c-brand-2: #335de5;
-  --vp-c-brand-3: #335de5;
-  --vp-c-brand-soft: rgba(51, 93, 229, 0.14);
-}
-
-/* A long title stays in its column next to the sidebar (and on narrow screens)
-   and breaks onto two lines instead of running into the search box. */
-.VPNavBarTitle .title .logo {
-  flex: none;
-  width: 36px;
-  height: auto;
-}
-.VPNavBarTitle.has-sidebar .title span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  min-width: 0;
-  overflow: hidden;
-  white-space: normal;
-  font-size: 15px;
-  line-height: 18px;
-}
-@media (max-width: 959px) {
-  .VPNavBarTitle .title span {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    max-width: calc(100vw - 200px);
-    overflow: hidden;
-    white-space: normal;
-    font-size: 15px;
-    line-height: 18px;
-  }
-}
-
-/* The Slides page shows the Slidev deck in place: use the full content width. */
+const CUSTOM_CSS = `/* The Slides page shows the Slidev deck in place: use the full content width.
+   Everything else is the Miragon look of @miragon/docs-starter. */
 .hub-slides-page .container,
 .hub-slides-page .content-container {
   max-width: 100% !important;
@@ -241,10 +167,10 @@ const CUSTOM_CSS = `/* Brand accent for the hub. Replace with the full Miragon l
 }
 `;
 
-const THEME_INDEX = `import DefaultTheme from "vitepress/theme";
+const THEME_INDEX = `import MiragonTheme from "@miragon/docs-starter/theme";
 import "./custom.css";
 
-export default DefaultTheme;
+export default MiragonTheme;
 `;
 
 function netlifyToml() {
@@ -563,9 +489,10 @@ jobs:
  * Write the hub into \`target\`.
  * @param {string} target repo root
  * @param {{slug: string, title: string, locale?: string}} raw hub config
+ * @param {{docsStarterVersion?: string}} [options] the docs-starter to pin, default the latest
  * @returns {Promise<{config: object, written: string[]}>}
  */
-export async function writeHub(target, raw) {
+export async function writeHub(target, raw, { docsStarterVersion = latestDocsStarterVersion() } = {}) {
     const config = resolveConfig(raw);
     const written = [];
     const put = async (rel, content) => {
@@ -610,7 +537,7 @@ export default ${JSON.stringify({ slug: config.slug, title: config.title, locale
                     build: "node ../scripts/build-login-pages.mjs && vitepress build docs",
                     preview: "vitepress preview docs",
                 },
-                devDependencies: { vitepress: "1.6.4", vue: "3.5.43" },
+                devDependencies: { "@miragon/docs-starter": docsStarterVersion, ...SITE_PINS },
             },
             null,
             2,
@@ -676,6 +603,7 @@ export async function addHubToDeck(target, raw) {
         scripts: { ...deck.scripts, ...HUB_SCRIPTS },
         devDependencies: { ...deck.devDependencies, "@miragon/hub-template": SELF.version },
         workspaces: ["site"],
+        overrides: { ...deck.overrides, ...HUB_OVERRIDES },
     };
     await writeFile(manifest, JSON.stringify(pkg, null, 2) + "\n");
 

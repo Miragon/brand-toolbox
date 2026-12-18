@@ -31,15 +31,15 @@ jobs:
       - run: npm test -w kits/slidev/packages/create-deck
       - run: npm test -w kits/slidev/packages/toolkit
       - run: npm test -w kits/slidev/packages/validator
+      # hub-template's tests build a scaffolded hub site, which imports docs-starter's dist/.
+      - run: npm run build -w kits/docs/packages/docs-starter
       - run: npm test -w kits/hub/packages/hub-template
       # The customer page example (kits/hub/example) builds with secrets in the
       # environment, and none of them reaches the site; `new` for a customer name
       # with &, quotes and braces builds too, and so does the example page of the
       # hub-ergebnis skill (kits/hub/plugin). All import docs-starter's dist/.
       - name: Build the customer page example and check it leaks nothing
-        run: |
-          npm run build -w kits/docs/packages/docs-starter
-          npm run test:beispiel -w kits/hub/packages/hub-template
+        run: npm run test:beispiel -w kits/hub/packages/hub-template
 
       # Scaffold a deck and prove it installs, builds and passes the source guardrails.
       - name: Scaffold a deck and verify it builds
@@ -69,11 +69,14 @@ jobs:
           validator_tgz="$(pack kits/slidev/packages/validator)"
           profiles_tgz="$(pack kits/slidev/packages/speaker-profiles)"
           hub_tgz="$(pack kits/hub/packages/hub-template)"
-          # --hub runs hub-template init: this checkout's, not the latest on npm.
+          docs_tgz="$(pack kits/docs/packages/docs-starter)"
+          # --hub runs hub-template init: this checkout's, not the latest on npm, and
+          # the site pins this checkout's docs-starter, installed from its tarball.
           CREATE_DECK_SKELETON="$PWD" CREATE_DECK_HUB_TEMPLATE="$PWD/kits/hub/packages/hub-template" \
+            HUB_TEMPLATE_DOCS_STARTER_VERSION="$(node -p 'require("./kits/docs/packages/docs-starter/package.json").version')" \
             node kits/slidev/packages/create-deck/bin/index.mjs "$RUNNER_TEMP/smoke-hub" --hub --title "Smoke Hub"
           cd "$RUNNER_TEMP/smoke-hub"
-          npm install --no-save "$RUNNER_TEMP/$toolkit_tgz" "$RUNNER_TEMP/$validator_tgz" "$RUNNER_TEMP/$profiles_tgz" "$RUNNER_TEMP/$hub_tgz"
+          npm install --no-save "$RUNNER_TEMP/$toolkit_tgz" "$RUNNER_TEMP/$validator_tgz" "$RUNNER_TEMP/$profiles_tgz" "$RUNNER_TEMP/$hub_tgz" "$RUNNER_TEMP/$docs_tgz"
           npm run build
           test -f site/docs/.vitepress/dist/login/index.html
           test -f site/docs/.vitepress/dist/en/login/index.html

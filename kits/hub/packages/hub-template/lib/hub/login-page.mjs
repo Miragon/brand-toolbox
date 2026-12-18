@@ -143,8 +143,16 @@ const STYLE = `<style>
 
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-/** The sign-in page HTML for `lang` (the root language or the other one). */
-export function renderLoginPage(rawConfig, lang, { logo = "/komet.svg" } = {}) {
+// Geist inside the page: before sign-in the gate lets no font file through.
+const geistFontFace = (woff2) =>
+    `\n<style>@font-face { font-family: Geist; src: url(data:font/woff2;base64,${Buffer.from(woff2).toString("base64")}) format("woff2"); font-weight: 100 900; font-display: swap; }</style>`;
+
+/**
+ * The sign-in page HTML for `lang` (the root language or the other one).
+ * `geist` is the Latin Geist variable font as woff2 bytes; without it the page
+ * falls back to the next font of its stack.
+ */
+export function renderLoginPage(rawConfig, lang, { logo = "/komet.svg", geist } = {}) {
     const config = resolveConfig(rawConfig);
     if (!config.locales.includes(lang)) {
         throw new Error(
@@ -165,7 +173,7 @@ export function renderLoginPage(rawConfig, lang, { logo = "/komet.svg" } = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${t.title} – ${title}</title>
+<title>${t.title} – ${title}</title>${geist ? geistFontFace(geist) : ""}
 ${STYLE}
 </head>
 <body>

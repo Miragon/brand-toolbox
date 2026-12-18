@@ -21,7 +21,10 @@ npx @miragon/hub-template@latest init --title "My Training" --locale de
 The slug defaults to the `name` in `package.json`. `init` also sets the deck's
 `version` to `0.0.0` (the first release is `0.1.0`), adds the `site` workspace and
 the hub's scripts (`build` becomes the whole hub, `build:deck` the deck alone), and
-pins this package as a devDependency.
+pins this package as a devDependency. The site pins the latest `@miragon/docs-starter`
+(looked up with `npm view` when `init` runs, at least 2.3.0, the first with `locales`; `HUB_TEMPLATE_DOCS_STARTER_VERSION`
+sets it instead), and the deck's `package.json` gets the overrides the docs kit
+needs, scoped to VitePress so Slidev keeps its own vite.
 
 ## What you get
 
@@ -32,7 +35,7 @@ pins this package as a devDependency.
 | `netlify/edge-functions/auth.js` | the gate for every path, a wrapper around `@miragon/hub-template/gate` |
 | `scripts/build-login-pages.mjs` | writes one sign-in page per language from the config at build time |
 | `scripts/build-slides.mjs` | builds `deck/` into `site/docs/public/deck/` |
-| `site/` | VitePress hub, German and English |
+| `site/` | VitePress hub, German and English, in the Miragon look of [`@miragon/docs-starter`](../../../docs/packages/docs-starter/README.md): Geist, the CI colours light and dark, the comet, the legal row; no edit link and no GitHub icon, since the repo is private |
 | `NETLIFY.md` | the steps that cannot be scaffolded: variables, release setup, tests |
 | `.github/workflows/hub.yml` | the full build |
 | `.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json` | production only on release: merging the Release PR deploys the release commit with the Netlify CLI (`deploy-hub`); `netlify.toml` skips Netlify's own production builds |
@@ -108,6 +111,32 @@ Hubs made with 0.6.0 or older carry a copy in `netlify/lib/hub/`. From 0.7.0
    you to `/login/`, signing in and out works, and more than 10 failed sign-ins
    within a minute are answered with 429. Netlify's sliding window counts
    roughly, so the first 429 can come a few attempts after the eleventh.
+
+### Moving a hub's site to @miragon/docs-starter
+
+A hub whose `site/docs/.vitepress/config.mts` does not import `@miragon/docs-starter`
+has a VitePress config of its own: Inter, the VitePress colours and a `custom.css`
+with a brand accent. `init` now writes a site on `@miragon/docs-starter`. To move:
+
+1. `npm install --save-dev --save-exact @miragon/docs-starter@latest --workspace site`,
+   and in `site/package.json` take the pins of
+   [`kits/docs/example/package.json`](../../../docs/example/package.json) (VitePress,
+   Mermaid and its helpers). Remove `vue`: VitePress brings it.
+2. In the root `package.json`, add the overrides:
+   `"overrides": { "vitepress": { "vite": "6.4.5" }, "vitepress-plugin-mermaid": { "mermaid": "<the mermaid pin>" } }`.
+3. Run `npx @miragon/hub-template@latest init` in a scratch copy of the deck with
+   the same `--slug`, `--title` and `--locale`, and copy its
+   `site/docs/.vitepress/config.mts`, `theme/index.ts` and `theme/custom.css`
+   over yours. Put your own nav and sidebar entries back into `nav` and `sidebar`
+   (root language) and `locales.<other>` (the other one).
+4. Delete what the kit now does: fonts, colours and logos in a theme of your own.
+   Keep `site/docs/public/komet.svg`: the sign-in page uses it.
+5. Copy `scripts/build-login-pages.mjs` from
+   `node_modules/@miragon/hub-template/templates/scripts/`: the new one puts Geist
+   from the site's packages into the sign-in pages, since the gate lets no font
+   file through before sign-in.
+6. Check: `npm run build` is green, and `npm run dev:site` shows the comet in the
+   title, Geist, the legal row at the bottom and a language menu.
 
 ## Configuration
 
