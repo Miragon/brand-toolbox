@@ -133,9 +133,6 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      # Trusted Publishing (OIDC) needs npm >= 11.5.1, newer than what Node 24
-      # ships. Upgrade the CLI before publishing.
-      - run: npm install -g npm@latest
       - run: npm ci
       - run: shared/scripts/publish-if-new.sh "${{ matrix.package }}"
 
@@ -159,7 +156,6 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: npm install -g npm@latest
       - run: npm ci
       - name: Refuse a version that is not a beta
         run: |
