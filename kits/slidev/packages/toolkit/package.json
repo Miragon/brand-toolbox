@@ -33,7 +33,8 @@
   },
   "dependencies": {
     "@iconify-json/lucide": "1.2.165",
-    "lz-string": "1.5.0"
+    "lz-string": "1.5.0",
+    "uqr": "0.1.3"
   },
   "devDependencies": {
     "@paper-design/shaders": "0.0.84",
