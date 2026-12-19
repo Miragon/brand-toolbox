@@ -286,7 +286,7 @@ test("the customer page pins what the docs kit pins, is private and ignores loca
     }
     const ignored = readFileSync(join(EXAMPLE, ".gitignore"), "utf8").split("\n");
     for (const entry of ["node_modules/", "docs/.vitepress/dist/", "docs/.vitepress/cache/", ".kundenseite/", ".netlify/", ".env", ".env.*"]) assert.ok(ignored.includes(entry), entry);
-    assert.equal(readFileSync(join(EXAMPLE, ".npmrc"), "utf8"), "save-exact=true\n");
+    assert.equal(readFileSync(join(EXAMPLE, ".npmrc"), "utf8"), "save-exact=true\n# Supply chain: install no package version younger than 7 days (matches the Dependabot cooldown).\nmin-release-age=7\n");
 });
 
 test("the customer's name never reaches Markdown that VitePress compiles", async () => {
