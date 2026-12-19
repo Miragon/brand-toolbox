@@ -25,7 +25,7 @@ theme: '@miragon/slidev-toolkit'
 That is all the wiring needed. You now get, automatically:
 
 - **Brand tokens and fonts** — the Miragon colours (primary blue `#335DE5`, sparing green) and the bundled Geist / Geist Mono variable fonts.
-- **The components**, auto-imported (use them by tag, no import): `Card`, `CardGrid`, `MediaCard`, `StepList` / `Step`, `Figure`, `SplitView`, `Chip`, `QuizTime`, `Agenda`, `BrandMeshBackground`, `BrandProcessBackground`, `BrandCodeBackground`, `BrandCommitsBackground`.
+- **The components**, auto-imported (use them by tag, no import): `Card`, `CardGrid`, `MediaCard`, `StepList` / `Step`, `Figure`, `SplitView`, `Chip`, `QuizTime`, `Agenda`, `FlowMap`, `BrandMeshBackground`, `BrandProcessBackground`, `BrandCodeBackground`, `BrandCommitsBackground`.
 - **The global chrome** — a thin progress bar on top and a chapter/position footer at the bottom, on every content slide.
 - **The Miragon komet as favicon** — set as a default, so the browser tab shows it without a file in your deck. A `favicon:` in your headmatter still wins.
 
@@ -94,6 +94,7 @@ A slide is frontmatter, headings, bullets and component tags, never raw `<div>`,
 | `SplitView` | Two columns: a visual and an explanation |
 | `CodeBlock` | A code fence with a filename and a language badge |
 | `Agenda` | The chapter stepper with live slide previews (`layout: default`) |
+| `FlowMap` | A clickable overview from left to right, read from a `*.flowmap.json`; its boxes jump to detail slides that show the same map zoomed in |
 | `BrandMeshBackground` | The animated cover/closing shader (brand-locked) |
 | `BrandProcessBackground`, `BrandCodeBackground`, `BrandCommitsBackground` | The animated line art behind `cover`/`closing` with `background: process`, `code` or `commits` |
 

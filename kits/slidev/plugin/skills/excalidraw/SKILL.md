@@ -17,7 +17,7 @@ step is the Node CLI `excalidraw-brute-export-cli` (Firefox via Playwright), who
 the scene.
 
 Use this whenever a deck slide needs a boxes-and-arrows figure, flow, or schematic: **every diagram
-in the deck is one of these** (there are no coded SVG-primitive components). The finished `.excalidraw.svg`
+in the deck is one of these** (there are no coded SVG-primitive components; the one coded exception is the `slides` skill's `<FlowMap>`, a clickable overview that navigates the deck). The finished `.excalidraw.svg`
 is embedded through the **`slides`** skill's `<Figure src>`. For a process with token playback reach for
 the `bpmn` archetype instead, for a decision table the `dmn` archetype, and for a standard text-generated
 flow brand-styled Mermaid. Never use Excalidraw for emoji, decoration, or a layout a `Card`/`SplitView`

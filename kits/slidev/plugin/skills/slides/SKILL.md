@@ -12,7 +12,7 @@ How to build the Miragon-branded Slidev deck in this repo: where things live, wh
 1. **Rendering truth (code), what actually ships:**
    - `packages/toolkit/styles/theme.css`: the brand colour tokens as CSS variables, mirrored from the brand's `tokens.json`.
    - `packages/toolkit/layouts/*.vue`: the layout archetypes (`layout:` in frontmatter).
-   - `packages/toolkit/components/*.vue`: the reusable building blocks (`<Card>`, `<CardGrid>`, `<MediaCard>`, `<StepList>`, `<Figure>`, `<DiagramFrame>`, `<SplitView>`, `<CodeBlock>`, `<Chip>`, `<QuizTime>`, `<Agenda>`, `<BrandMeshBackground>`).
+   - `packages/toolkit/components/*.vue`: the reusable building blocks (`<Card>`, `<CardGrid>`, `<MediaCard>`, `<StepList>`, `<Figure>`, `<DiagramFrame>`, `<SplitView>`, `<CodeBlock>`, `<Chip>`, `<QuizTime>`, `<Agenda>`, `<FlowMap>`, `<BrandMeshBackground>`).
 2. **System truth (this skill)**: how to compose the deck from that code and the editorial rules code can't enforce.
 
 **Colours are not owned here.** The source of truth is `tokens.json` in the `miragon-brand` plugin's `corporate-design` skill (`skills/corporate-design/assets/tokens.json`); `theme.css` only mirrors it. That plugin is Miragon-internal; where it is not installed, `theme.css` and the palette below are the reference. So if a value disagrees, **`tokens.json` wins for colours** and a differing `theme.css` is the bug; the layout/component `.vue` wins for its prop signature; and this skill wins for editorial/composition rules.
@@ -251,13 +251,25 @@ Every Markdown ` ```lang ` fence already renders as a white brand card (frame + 
 </CodeBlock>
 ````
 
+### `FlowMap`: a clickable overview that zooms into its parts
+
+An overview read from left to right (fields of action, channels, services, a goal; in the demo: how people hear of us, how they reach us, the application, the outcome) whose boxes jump to their detail slides, where the same map shows again, zoomed onto one area, with a button back. The map is one `*.flowmap.json` in the chapter's `resources/` (columns, nodes on a grid, groups, edges), so overview and detail slides share it; the component places the boxes and routes the arrows. Moving between map slides, the map glides from the last view to the new one inside its frame; give the map slides `transition: view-transition` so the rest of the slide fades instead of sliding.
+
+```md
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" alt="Hiring map from attention to a hire or a rejection"></FlowMap>
+
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="attention" back="hiring-map"></FlowMap>
+```
+
+Reach for it when the picture is the talk's table of contents; a static diagram stays an Excalidraw file. File format and props: [`reference/components.md`](reference/components.md), "FlowMap".
+
 ### Tables: plain Markdown, no component
 
 Need to show tabular data? Write a **native Markdown table**. There is no table component and you don't need one: the theme (`styles/table.css`) styles every `<table>` on-brand automatically (white card, soft shadow, light-blue header band with black labels over a blue accent rule, zebra rows, Geist Mono). It stays clean markdown, so it passes the no-raw-html check. Set alignment with the divider row (`---:` right-aligns numbers); keep to **<= 6 body rows** with short cells so it fits the canvas. Full guidance: [`reference/components.md`](reference/components.md), "Tables". Demo: the "Tabular data, on-brand" slide in `deck/chapter/03-theme/03-theme.md`.
 
 ### Diagrams: Excalidraw by default, Mermaid for text-generated flows
 
-There are no coded SVG-primitive components. **The default diagram is a `.excalidraw.svg`** generated in the Miragon style and embedded via `<Figure src="resources/<chapter>/<name>.excalidraw.svg">`. See the **`excalidraw`** skill for how to author and export one. (BPMN process diagrams use the `bpmn` archetype instead.)
+There are no coded SVG-primitive components. **The default diagram is a `.excalidraw.svg`** generated in the Miragon style and embedded via `<Figure src="resources/<chapter>/<name>.excalidraw.svg">`. See the **`excalidraw`** skill for how to author and export one. The one exception is `<FlowMap>` (above), for an overview whose boxes navigate the deck. (BPMN process diagrams use the `bpmn` archetype instead.)
 
 An Excalidraw diagram sits directly on the grey `content` layout by default (the SVG is transparent). When it should be the framed focal point of a whole slide, use the **`excalidraw` archetype** (header + white card + caption). When you want that white card around just **part** of a slide (e.g. a `SplitView` column), wrap the visual in **`<DiagramFrame>`**: the same surface, as a nestable component (see [`reference/components.md`](reference/components.md)).
 

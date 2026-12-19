@@ -590,7 +590,7 @@ accent: blue
   A `%% @click` line (a Mermaid comment) reveals the messages and notes after it
   one click later, like v-click; hidden steps keep their space. Works in sequence
   diagrams, inline or imported with <<<. In the PDF every step is visible.
-  Transition: "Now: how do you write all this?"
+  Transition: "And when the picture should take you somewhere?"
 -->
 
 Inline on the slide: a sequence diagram that builds up by click.
@@ -608,3 +608,357 @@ sequenceDiagram
   %% @click
   H-->>C: Send offer
 ```
+
+---
+id: s-3c6cab9d
+layout: content
+title: Or a map you can click through
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-map
+transition: view-transition
+---
+
+<!--
+  KEY POINT: <FlowMap> draws an overview from left to right whose boxes jump to
+  their detail slides. Here: how people hear of us, how they reach us, the
+  application from top to bottom, and how it ends. The map lives in one JSON
+  file in the chapter's resources/: columns, nodes on a grid (col, row, rowSpan;
+  a half row like 0.5 sits between two rows), groups (a dashed frame or a tinted
+  one) and edges between nodes or whole groups. The component places the boxes
+  and routes the arrows itself.
+  Every box here has a `to` (a routeAlias) and jumps to a slide of its own.
+  The goal node (`goal: true`) is the map's one green surface.
+  REQUIRED: src (the .flowmap.json).  OPTIONAL: alt, focus, back, backLabel, zoom, maxHeight.
+  HOW TO USE: give the overview a routeAlias and every map slide
+  `transition: view-transition`: the map glides from one view to the next
+  inside its frame while the rest of the slide fades.
+  Transition: "Click any box and the map zooms onto it."
+-->
+
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" alt="Hiring map: talks, job boards and referrals lead to LinkedIn, the career page and email; from there an application runs through interview and offer to a hire or a rejection" style="max-width: 44rem; margin: 0.4rem auto 0"></FlowMap>
+
+---
+id: s-78c13f07
+layout: content
+title: Talks make us visible
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-talks
+transition: view-transition
+---
+
+<!--
+  A detail slide shows the same map file with `focus`: a node id, a group id or
+  an `area` named in the file. What it names stays lit with the arrows touching
+  it, the rest dims, and the view zooms onto it. The zoom has the same size on
+  every detail slide of a map, so clicking from box to box keeps one scale and
+  only slides sideways (`zoom="false"` keeps the whole map). `back` names the
+  overview's routeAlias and adds the button that leads back; `backLabel` puts
+  it in the deck's language.
+  Transition: "Job boards reach the people already looking."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="talks" back="hiring-map" alt="The hiring map, zoomed onto talks"></FlowMap>
+</template>
+
+<Card title="Talks" accent="blue">
+
+- Conferences and meetups show how we work
+- Listeners look us up on LinkedIn
+
+</Card>
+
+</SplitView>
+
+---
+id: s-a0312400
+layout: content
+title: Job boards reach active seekers
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-job-boards
+transition: view-transition
+---
+
+<!--
+  Each box has a slide of its own, with its own routeAlias as the box's `to`.
+  Transition: "Referrals arrive with trust."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="job-boards" back="hiring-map" alt="The hiring map, zoomed onto job boards"></FlowMap>
+</template>
+
+<Card title="Job boards" accent="blue">
+
+- Listings and ads name the open roles
+- They link to the career page
+
+</Card>
+
+</SplitView>
+
+---
+id: s-0bdc397f
+layout: content
+title: Referrals bring trust along
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-referrals
+transition: view-transition
+---
+
+<!--
+  The arrows touching the focused box stay lit, so its neighbours show where it leads.
+  Transition: "Where do people reach us? First, LinkedIn."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="referrals" back="hiring-map" alt="The hiring map, zoomed onto referrals"></FlowMap>
+</template>
+
+<Card title="Referrals" accent="blue">
+
+- The team recommends people it knows
+- A referral writes to us directly
+
+</Card>
+
+</SplitView>
+
+---
+id: s-85ea3912
+layout: content
+title: LinkedIn keeps people close
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-linkedin
+transition: view-transition
+---
+
+<!--
+  A box inside a group lights the group's frame too, so the column stays readable.
+  Transition: "The career page answers the first questions."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="linkedin" back="hiring-map" alt="The hiring map, zoomed onto LinkedIn"></FlowMap>
+</template>
+
+<Card title="LinkedIn" accent="blue">
+
+- Posts show the team and its work
+- A message is the easiest first contact
+
+</Card>
+
+</SplitView>
+
+---
+id: s-566a43a6
+layout: content
+title: The career page answers first
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-career-page
+transition: view-transition
+---
+
+<!--
+  Same scale as the slide before: the window only moves.
+  Transition: "And email is the direct line."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="career-page" back="hiring-map" alt="The hiring map, zoomed onto career page"></FlowMap>
+</template>
+
+<Card title="Career page" accent="blue">
+
+- Open roles, the team and how we hire
+- Questions answered before anyone applies
+
+</Card>
+
+</SplitView>
+
+---
+id: s-07e0c9b4
+layout: content
+title: Email is the direct line
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-email
+transition: view-transition
+---
+
+<!--
+  An edge can start at a whole group: one arrow from every contact channel into the application.
+  Transition: "Every channel ends in the same application."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="email" back="hiring-map" alt="The hiring map, zoomed onto email"></FlowMap>
+</template>
+
+<Card title="Email" accent="blue">
+
+- For referrals and quick questions
+- It reaches a person, not a form
+
+</Card>
+
+</SplitView>
+
+---
+id: s-d7779577
+layout: content
+title: The application opens it
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-application
+transition: view-transition
+---
+
+<!--
+  The stages sit in one column, one per row, so the process reads from top to bottom.
+  Transition: "Next comes the interview."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="application" back="hiring-map" alt="The hiring map, zoomed onto application"></FlowMap>
+</template>
+
+<Card title="Application" accent="blue">
+
+- Every channel ends in the same application
+- We read every one
+
+</Card>
+
+</SplitView>
+
+---
+id: s-aa197cec
+layout: content
+title: The interview decides both ways
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-interview
+transition: view-transition
+---
+
+<!--
+  Click the next box down to walk the process.
+  Transition: "And then the offer."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="interview" back="hiring-map" alt="The hiring map, zoomed onto interview"></FlowMap>
+</template>
+
+<Card title="Interview" accent="blue">
+
+- Candidates meet the team
+- Both sides decide whether it fits
+
+</Card>
+
+</SplitView>
+
+---
+id: s-00348103
+layout: content
+title: The offer closes the process
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-offer
+transition: view-transition
+---
+
+<!--
+  Two arrows leave the whole process group: to a hire and to a rejection.
+  Transition: "Where it ends: a hire."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="offer" back="hiring-map" alt="The hiring map, zoomed onto offer"></FlowMap>
+</template>
+
+<Card title="Offer" accent="blue">
+
+- Role, salary and start date in writing
+- Accepted, it turns into a hire
+
+</Card>
+
+</SplitView>
+
+---
+id: s-459528b2
+layout: content
+title: A hire is the goal
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-hire
+transition: view-transition
+---
+
+<!--
+  The goal node (`goal: true`) is the map's one green surface.
+  Transition: "Or a rejection."
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="hire" back="hiring-map" alt="The hiring map, zoomed onto hire"></FlowMap>
+</template>
+
+<Card title="Hire" accent="blue">
+
+- The one green box on the map
+- Only the full run ends here
+
+</Card>
+
+</SplitView>
+
+---
+id: s-23028e4e
+layout: content
+title: A rejection still gets an answer
+eyebrow: 04 - Diagrams
+accent: blue
+routeAlias: hiring-rejection
+transition: view-transition
+---
+
+<!--
+  Build one detail slide per box like these and present by clicking through the map instead of paging.
+  Transition: "Now: how do you write all this?"
+-->
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="rejection" back="hiring-map" alt="The hiring map, zoomed onto rejection"></FlowMap>
+</template>
+
+<Card title="Rejection" accent="blue">
+
+- It can come at any stage
+- Every candidate hears back
+
+</Card>
+
+</SplitView>
