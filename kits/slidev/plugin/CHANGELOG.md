@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.14.0...miragon-slidev-plugin-v2.15.0) (2026-12-19)
+
+
+### Features
+
+* **slidev-toolkit:** redesign the person layout as speaker cards with links and an optional QR code ([#437](https://github.com/Miragon/brand-toolbox/issues/437)) ([0ed3757](https://github.com/Miragon/brand-toolbox/commit/0ed375795cfe55c7b7d96419d270b871a9d4e39f))
+
 ## [2.14.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.13.0...miragon-slidev-plugin-v2.14.0) (2026-12-17)
 
 
