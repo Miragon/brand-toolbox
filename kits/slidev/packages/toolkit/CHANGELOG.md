@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.16.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.15.0...slidev-toolkit-v2.16.0) (2026-12-19)
+
+
+### Features
+
+* **slidev-toolkit:** add FlowMap, a clickable overview that zooms into its parts ([#439](https://github.com/Miragon/brand-toolbox/issues/439)) ([e8ed779](https://github.com/Miragon/brand-toolbox/commit/e8ed779beb94d5695e0ea81918d144d22085a8a2))
+
 ## [2.15.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.14.0...slidev-toolkit-v2.15.0) (2026-12-19)
 
 
