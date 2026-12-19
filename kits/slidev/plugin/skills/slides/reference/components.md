@@ -361,6 +361,66 @@ class: agenda-slide
 <Agenda eyebrow="Chapter overview" title="Agenda" accent="mixed"></Agenda>
 ```
 
+## FlowMap
+
+A clickable overview read from left to right (fields of action, channels, services, a goal, or any columns you like) whose boxes jump to their detail slides. Each detail slide shows the **same** map zoomed onto one area, with the rest dimmed and a button back to the overview; moving from one map slide to the next, the map glides from the last view to the new one inside its frame (a pan between detail slides, a zoom from and to the overview) while the highlight fades over, so clicking from box to box reads as one picture moving. Give the map slides `transition: view-transition` and the frame itself moves between the overview and the detail column while the rest of the slide fades. It is the one diagram that is code rather than an Excalidraw file, because an SVG cannot navigate the deck: reach for it when the picture is the deck's table of contents, not for a static diagram.
+
+The map lives in **one JSON file** in the chapter's `resources/`, named `*.flowmap.json` (the toolkit reads these files for their icon classes, so the name and place matter), and every slide that shows it points at that file:
+
+| Prop | Values | Default | Notes |
+|---|---|---|---|
+| `src` (str) | `/resources/<chapter>/<name>.flowmap.json` | required | the map file |
+| `alt` (str) | free text | `''` | what the map shows, for screen readers |
+| `focus` (str) | a node id, a group id or an `area` from the file | none | lights that part and the arrows touching it, dims the rest |
+| `zoom` (bool) | `true` · `false` | `true` | with a `focus`, zoom onto the lit part: the full height and about half the width, the same size for every focus of a map, so clicking from box to box keeps one scale; `false` keeps the whole map |
+| `back` (str/num) | a `routeAlias` or a slide number | none | adds the button back to the overview |
+| `backLabel` (str) | free text | `Overview` | the button's label, in the deck's language |
+| `maxHeight` (str) | CSS length | `19rem` | the zoomed map's height cap; it narrows instead of stretching |
+
+The file holds `columns`, `nodes`, and optionally `groups`, `edges` and `rows` (otherwise taken from the nodes):
+
+| Key | Shape | Notes |
+|---|---|---|
+| `columns` | `["Label", …]` or `[{ "label", "width" }]` | header per column; `width` is a weight (default 1), so `0.5` is half as wide |
+| `nodes` | `{ "id", "label", "col", "row" }` plus `icon`, `sub`, `rowSpan`, `to`, `area`, `goal` | `col`/`row` count from 0; a half row (`0.5`) sets a box between two rows. `icon` is a Lucide class (`i-lucide-mic`), `sub` a short second line. `to` (a `routeAlias` or slide number) makes the box a button. `area` (a name or a list) is what a `focus` can name. `goal: true` makes it the map's one green surface |
+| `groups` | `{ "id", "nodes": [ids], "dashed" }` | a frame around nodes: tinted, or a dashed outline with `dashed: true` |
+| `edges` | `{ "from", "to" }` | ids of nodes or groups: an arrow from a group stands for every box in it (all contact channels lead into the application). Side by side, the arrow runs straight where the boxes overlap and curves where they do not; in one column it runs up or down |
+
+Give every box a `to` and a detail slide of its own when the talk walks the map box by box. The component places the boxes on the grid and routes every arrow itself, so moving a box is one number in the file. Keep to four columns and three or four rows; past that the labels get too small to read from the back of the room. Colours come from the theme roles, so the map follows the dark mode.
+
+```md
+---
+layout: content
+title: Or a map you can click through
+routeAlias: hiring-map
+transition: view-transition
+---
+
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" alt="Hiring map from attention through contact and application to a hire or a rejection" style="max-width: 44rem; margin: 0.4rem auto 0"></FlowMap>
+```
+
+The detail slide sets `focus` and `back`, usually in the `#visual` column of a `SplitView`, and gets its own `routeAlias` for the `to` of its nodes:
+
+```md
+---
+layout: content
+title: Where people hear of us
+routeAlias: hiring-attention
+transition: view-transition
+---
+
+<SplitView ratio="1.1/1">
+<template #visual>
+<FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="attention" back="hiring-map"></FlowMap>
+</template>
+
+<Card title="Attention" accent="blue">A talk makes people follow us on LinkedIn.</Card>
+
+</SplitView>
+```
+
+Demo: the overview and one detail slide per box at the end of `deck/chapter/04-diagrams/04-diagrams.md`, with `resources/hiring.flowmap.json`.
+
 ## BrandMeshBackground
 
 The animated WebGL2 mesh-gradient shader behind the `cover` and `closing` slides. **Takes no props and is never written in a slide**: those two layouts mount it themselves as their bottom layer (`z-index: 0`, `pointer-events: none`), which is the whole reason they are the only animated archetypes. Listed here for completeness, not as something to reach for.
@@ -432,7 +492,7 @@ Keep it to **spacing and layout nudges**: the gap above/below a component, its w
 
 ## Diagrams
 
-There are no coded SVG-primitive components. **The default diagram is a `.excalidraw.svg`** authored in the Miragon style and embedded via `<Figure src="resources/<chapter>/<name>.excalidraw.svg">` with an `alt` that describes it. The full authoring + export workflow (palette, scene format, Node export with embedded scene) lives in the **`excalidraw`** skill. BPMN process diagrams use the `bpmn` archetype instead.
+There are no coded SVG-primitive components. **The default diagram is a `.excalidraw.svg`** authored in the Miragon style and embedded via `<Figure src="resources/<chapter>/<name>.excalidraw.svg">` with an `alt` that describes it. The one exception is [`FlowMap`](#flowmap), for an overview whose boxes jump to detail slides, which a picture cannot do. The full authoring + export workflow (palette, scene format, Node export with embedded scene) lives in the **`excalidraw`** skill. BPMN process diagrams use the `bpmn` archetype instead.
 
 For a standard graph type that reads as text and wants auto-layout (a flow, a sequence, a state machine), a native Slidev ` ```mermaid ` fence is the alternative, brand-styled globally by `packages/toolkit/setup/mermaid.ts`. The source can be inline or imported from a `.mermaid` file with `<<< @/chapter/<chapter>/resources/<name>.mermaid`. Excalidraw stays the default when placement carries meaning. Full when-to-use-which: the "Diagrams" section in [`SKILL.md`](../SKILL.md).
 

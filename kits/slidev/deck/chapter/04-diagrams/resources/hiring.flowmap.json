@@ -1,0 +1,35 @@
+{
+  "columns": [
+    { "label": "Attention", "width": 1 },
+    { "label": "Contact", "width": 0.85 },
+    { "label": "Application", "width": 0.85 },
+    { "label": "Outcome", "width": 0.65 }
+  ],
+  "nodes": [
+    { "id": "talks", "label": "Talks", "icon": "i-lucide-mic", "sub": "Conferences and meetups", "col": 0, "row": 0, "to": "hiring-talks", "area": "attention" },
+    { "id": "job-boards", "label": "Job boards", "icon": "i-lucide-newspaper", "sub": "Listings and ads", "col": 0, "row": 1, "to": "hiring-job-boards", "area": "attention" },
+    { "id": "referrals", "label": "Referrals", "icon": "i-lucide-handshake", "sub": "Team and network", "col": 0, "row": 2, "to": "hiring-referrals", "area": "attention" },
+    { "id": "linkedin", "label": "LinkedIn", "icon": "i-lucide-linkedin", "sub": "Posts and messages", "col": 1, "row": 0, "to": "hiring-linkedin", "area": "contact" },
+    { "id": "career-page", "label": "Career page", "icon": "i-lucide-globe", "sub": "Jobs and the team", "col": 1, "row": 1, "to": "hiring-career-page", "area": "contact" },
+    { "id": "email", "label": "Email", "icon": "i-lucide-mail", "sub": "A direct line", "col": 1, "row": 2, "to": "hiring-email", "area": "contact" },
+    { "id": "application", "label": "Application", "icon": "i-lucide-file-text", "col": 2, "row": 0, "to": "hiring-application", "area": "process" },
+    { "id": "interview", "label": "Interview", "icon": "i-lucide-messages-square", "col": 2, "row": 1, "to": "hiring-interview", "area": "process" },
+    { "id": "offer", "label": "Offer", "icon": "i-lucide-file-signature", "col": 2, "row": 2, "to": "hiring-offer", "area": "process" },
+    { "id": "hire", "label": "Hire", "icon": "i-lucide-user-check", "col": 3, "row": 0.5, "to": "hiring-hire", "area": "outcome", "goal": true },
+    { "id": "rejection", "label": "Rejection", "icon": "i-lucide-user-x", "col": 3, "row": 1.5, "to": "hiring-rejection", "area": "outcome" }
+  ],
+  "groups": [
+    { "id": "contact", "nodes": ["linkedin", "career-page", "email"], "dashed": true },
+    { "id": "process", "nodes": ["application", "interview", "offer"] }
+  ],
+  "edges": [
+    { "from": "talks", "to": "linkedin" },
+    { "from": "job-boards", "to": "career-page" },
+    { "from": "referrals", "to": "email" },
+    { "from": "contact", "to": "application" },
+    { "from": "application", "to": "interview" },
+    { "from": "interview", "to": "offer" },
+    { "from": "process", "to": "hire" },
+    { "from": "process", "to": "rejection" }
+  ]
+}

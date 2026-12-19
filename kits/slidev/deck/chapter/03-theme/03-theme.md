@@ -59,7 +59,7 @@ accent: blue
 ---
 id: s-474aa93d
 layout: content
-title: Thirteen components keep markdown clean
+title: Fourteen components keep markdown clean
 eyebrow: 03 - The Miragon theme
 accent: blue
 ---
@@ -76,7 +76,7 @@ accent: blue
 - **Figure / DiagramFrame**: a captioned visual, and the white card around it
 - **SplitView / CodeBlock / Chip**: a visual beside its text, a labelled code window, an answer pill
 - **QuizTime**: a live-quiz slide with a card stack and a start link
-- **Agenda / BrandMeshBackground**: the chapter stepper, the brand shader
+- **Agenda / FlowMap / BrandMeshBackground**: the chapter stepper, a map you click through, the brand shader
 
 </v-clicks>
 
