@@ -38,7 +38,7 @@ Set `layout:` per slide to one of the 17 archetypes:
 | `cover` | Animated title slide | 1 statement |
 | `hero` | One big statement, ideally a question the next slides answer | 1 idea, no bullets |
 | `interactive` | Hands the room to the audience: a plenum question or an exercise, with optional answer chips | 1 question, ≤ 8 chips |
-| `person` | Introduce one or two speakers (solo / duo) | bio ≤ 3 lines |
+| `person` | Introduce one to three speakers (`speakers:` list, one card each) | bio ≤ 2 sentences |
 | `section` | Chapter divider with ghost index or icon; opens a chapter in the Agenda | terse subtitle |
 | `subsection` | Divides a chapter internally; skipped by the Agenda rail | terse subtitle |
 | `content` | Workhorse: bullets, prose, or a card grid | ≤ 5 bullets, 1 level |

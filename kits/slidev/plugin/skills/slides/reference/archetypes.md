@@ -66,20 +66,39 @@ Work in pairs, one start and one end event.
 
 **Limit:** one question or task, a one-line subline, up to eight short chips (two rows) or one compact component.
 
-## person: introduce one or two people (static)
+## person: introduce one to three speakers (static)
 
-Solo: `name` + `role` + `photo` + bio slot. Duo: add `name2` / `role2` / `photo2` and it auto-switches.
+Head like `content` (bar, eyebrow, title with one `**bold**` word, the body as one sentence below it), then one card per speaker: round portrait with a gradient ring, name, role, a short bio and link chips. One speaker gets a wide card aligned with the title; two or three sit side by side with the portrait on top.
+
+```yaml
+layout: person
+title: Meet your **trainers**
+eyebrow: 01 - Welcome
+speakers:
+  - name: Jane Doe
+    role: Solution Architecture Lead
+    photo: /resources/01-intro/jane.jpg
+    bio: Your guide for BPMN, process modelling and software architecture.
+    links:
+      - type: linkedin
+        label: in/janedoe
+        href: https://www.linkedin.com/in/janedoe
+```
 
 | Frontmatter | Values |
 |---|---|
-| `name`, `role`, `photo` (str) | required for solo |
-| `name2`, `role2`, `photo2` | activates duo mode |
+| `title` (str) | heading, one word in `**…**` turns blue |
 | `eyebrow` (str) | uppercase kicker |
-| `accent` | blue / green / mixed |
-| `side` | left (default) / right (solo only) |
-| **slot** | bio text (max 3 lines) |
+| `accent` | blue / green / mixed (the bar) |
+| `speakers` | list of one to three: `name` (required), `role`, `photo`, `bio`, `links`, `qr` |
+| `qr` | one speaker only: `true` draws a QR code for the first link with an `href`, or give the URL to encode. It sits as a column on the right of the card, on a light tile in both modes |
+| `qrLabel` | the line under the QR code, default `Let's connect`; set it in the deck's language |
+| `links` | list of `label` (required), `href`, `type` (linkedin / github / web / mail / social, picks the icon) or `icon` (an `i-lucide-*` class) |
+| **slot** | one sentence under the title |
 
-Photos: this chapter's `resources/` folder; `photo:` path is `/resources/<chapter>/<file>`. No `photo` → initials frame. The layout renders the name as the photo's alt text, so a person photo needs no extra prop.
+Keep the bio to two short sentences, the same length for every speaker on a slide. Photos: this chapter's `resources/` folder; `photo:` path is `/resources/<chapter>/<file>`. No `photo` → initials. The layout renders the name as the photo's alt text, so a person photo needs no extra prop.
+
+Older slides with `name` / `role` / `photo` (and `name2` / `role2` / `photo2`) still render: with one person the slot becomes the bio in the card. New slides use `speakers`; `side` has no effect any more.
 
 ## section: chapter divider (static)
 

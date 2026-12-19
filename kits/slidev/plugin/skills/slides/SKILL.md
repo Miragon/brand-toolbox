@@ -101,7 +101,7 @@ Each chapter file **begins with a `section` archetype slide** (the chapter divid
 | Open the deck | `cover` (animated) |
 | Pose a key thesis / transition | `hero` (`# **bold** question?`) |
 | Hand the room to the audience (plenum question, exercise) | `interactive` (timer in the `kicker`, answers as `<Chip>`s) |
-| Introduce a speaker or duo | `person` |
+| Introduce one to three speakers or trainers | `person` (`speakers:` list) |
 | Mark a new chapter | `section` (with `index: "01"`) |
 | Divide a chapter internally (not a new chapter) | `subsection` (skipped by the Agenda rail) |
 | Workhorse bullets / text / card grid / diagram | `content` |

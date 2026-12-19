@@ -14,21 +14,69 @@ What this repository is.
 ---
 id: s-34cb6ce5
 layout: person
-name: Jane Doe
-role: Presenter
-name2: John Roe
-role2: Co-Presenter
+title: Meet your **speakers**
 eyebrow: 01 - Welcome
 accent: blue
+speakers:
+  - name: Jane Doe
+    role: Presenter
+    photo: /resources/01-intro/speaker-jane-doe.png
+    bio: Builds the deck toolkit and keeps the brand in the code, so nobody has to fix it by hand.
+    links:
+      - type: web
+        label: miragon.io
+        href: https://miragon.io
+  - name: John Roe
+    role: Co-Presenter
+    photo: /resources/01-intro/speaker-john-roe.png
+    bio: Writes the layouts and their checks, and turns your feedback into the next release.
+    links:
+      - type: github
+        label: Miragon
+        href: https://github.com/Miragon
 ---
 
 <!--
-  person (duo): name/role + name2/role2 switches to two-up. Omit `photo` and the
-  frame shows the person's initials (as here). To use a portrait instead, drop an
-  image in this chapter's resources/ and set `photo: /resources/01-intro/<file>`.
+  person: one card per entry in `speakers` (one to three). Each entry takes name,
+  role, bio, photo and links (type linkedin, github, web, mail or social, a label
+  and an optional href). Put a portrait in this chapter's resources/ and set
+  `photo: /resources/01-intro/<file>` (square, about 480 px, face centred); omit
+  `photo` and the frame shows the initials. The demo portraits are illustrated
+  placeholders. The body is one sentence under the title.
+  Transition: "One speaker works the same way."
 -->
 
 We maintain this template so a Miragon deck takes minutes, not hours.
+
+---
+id: s-57548b41
+layout: person
+title: Meet your **trainer**
+eyebrow: 01 - Welcome
+accent: blue
+speakers:
+  - name: Jane Doe
+    role: Presenter
+    photo: /resources/01-intro/speaker-jane-doe.png
+    bio: Builds the deck toolkit and keeps the brand in the code, so nobody has to fix it by hand. Ask her anything about layouts and checks.
+    qr: true
+    links:
+      - type: web
+        label: miragon.io
+        href: https://miragon.io
+      - type: github
+        label: Miragon
+        href: https://github.com/Miragon
+---
+
+<!--
+  person with one speaker: the card spans the full width, aligned with the title.
+  `qr: true` adds a QR code for the first link with an href (or give a URL);
+  only on the one-speaker slide. `qrLabel` changes the line under it.
+  Transition: "So what is in the box?"
+-->
+
+Two days with the deck template, and one person to ask along the way.
 
 ---
 id: s-01b3ea2c
