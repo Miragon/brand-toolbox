@@ -1,0 +1,47 @@
+name: Validate Plugins
+
+# Validates the Claude Code marketplace and every plugin in the repo, found by its
+# .claude-plugin/plugin.json. No `paths` filter: a required check must report on
+# every PR. `claude plugin validate` needs no login and no API key.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-plugins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      # Pinned so that a new Claude Code release cannot fail an unrelated PR. Its install
+      # script links the native binary, and npm 12 runs install scripts only when allowed.
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.348 --allow-scripts=@anthropic-ai/claude-code
+
+      - name: Validate the marketplace
+        run: claude plugin validate --strict .claude-plugin/marketplace.json
+
+      - name: Validate every plugin
+        if: ${{ !cancelled() }}
+        run: |
+          failed_plugins=()
+          while read -r manifest; do
+            plugin="${manifest%/.claude-plugin/plugin.json}"
+            claude plugin validate --strict "$plugin" < /dev/null || failed_plugins+=("$plugin")
+          done < <(git ls-files '*/.claude-plugin/plugin.json')
+          if (( ${#failed_plugins[@]} > 0 )); then
+            echo "::error::Invalid plugins: ${failed_plugins[*]}"
+            exit 1
+          fi
