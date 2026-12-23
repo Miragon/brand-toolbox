@@ -1,7 +1,7 @@
 {
   "kits/slidev/packages/toolkit": "3.0.0",
-  "kits/slidev/packages/create-deck": "2.0.0",
-  "kits/slidev/packages/validator": "0.12.0",
+  "kits/slidev/packages/create-deck": "2.0.1",
+  "kits/slidev/packages/validator": "0.12.1",
   "kits/slidev/packages/speaker-profiles": "0.4.0",
   "kits/slidev/plugin": "2.17.0",
   "kits/hub/packages/hub-template": "0.8.0",
