@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.0.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.16.0...slidev-toolkit-v3.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* the packages and the projects they scaffold require Node 26 or newer. Customer pages must copy the updated netlify.toml.
+
+### Features
+
+* require Node 26 everywhere ([#451](https://github.com/Miragon/brand-toolbox/issues/451)) ([48f5558](https://github.com/Miragon/brand-toolbox/commit/48f55589b49bdecc9ba778aa584b43a9d25ab384))
+* **slidev-validator:** lint every BPMN and DMN model of a deck ([#448](https://github.com/Miragon/brand-toolbox/issues/448)) ([914d8fe](https://github.com/Miragon/brand-toolbox/commit/914d8febe27d960105adb219e8f9c35e77d8546e))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 8 updates ([#443](https://github.com/Miragon/brand-toolbox/issues/443)) ([f8339f9](https://github.com/Miragon/brand-toolbox/commit/f8339f9994302d753ae7569c4049c5ffe271e85a))
+
 ## [2.16.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.15.0...slidev-toolkit-v2.16.0) (2026-12-19)
 
 

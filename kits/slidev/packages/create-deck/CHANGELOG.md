@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.0.0](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.8.9...create-slidev-deck-v2.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* the packages and the projects they scaffold require Node 26 or newer. Customer pages must copy the updated netlify.toml.
+
+### Features
+
+* require Node 26 everywhere ([#451](https://github.com/Miragon/brand-toolbox/issues/451)) ([48f5558](https://github.com/Miragon/brand-toolbox/commit/48f55589b49bdecc9ba778aa584b43a9d25ab384))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 8 updates ([#443](https://github.com/Miragon/brand-toolbox/issues/443)) ([f8339f9](https://github.com/Miragon/brand-toolbox/commit/f8339f9994302d753ae7569c4049c5ffe271e85a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @miragon/slidev-speaker-profiles bumped from 0.3.7 to 0.4.0
+    * @miragon/slidev-toolkit bumped from 2.16.0 to 3.0.0
+    * @miragon/slidev-validator bumped from 0.11.2 to 0.12.0
+
 ## [1.8.9](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v1.8.8...create-slidev-deck-v1.8.9) (2026-12-19)
 
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.17.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.16.0...miragon-slidev-plugin-v2.17.0) (2026-12-23)
+
+
+### Features
+
+* **slidev-validator:** lint every BPMN and DMN model of a deck ([#448](https://github.com/Miragon/brand-toolbox/issues/448)) ([914d8fe](https://github.com/Miragon/brand-toolbox/commit/914d8febe27d960105adb219e8f9c35e77d8546e))
+* **validator:** limit window-tabs to the tabs: schema check ([#277](https://github.com/Miragon/brand-toolbox/issues/277)) ([e068833](https://github.com/Miragon/brand-toolbox/commit/e068833ed9ba79440291a7197d2a9a2b99cde791))
+
+
+### Bug Fixes
+
+* **slidev-validator:** allow slidev-toolkit 3 as peer ([#453](https://github.com/Miragon/brand-toolbox/issues/453)) ([87ae474](https://github.com/Miragon/brand-toolbox/commit/87ae474f5b250203e2706a23dd037783a2de370c))
+
 ## [2.16.0](https://github.com/Miragon/brand-toolbox/compare/miragon-slidev-plugin-v2.15.0...miragon-slidev-plugin-v2.16.0) (2026-12-19)
 
 

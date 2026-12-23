@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.12.0](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.11.2...slidev-validator-v0.12.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* the packages and the projects they scaffold require Node 26 or newer. Customer pages must copy the updated netlify.toml.
+
+### Features
+
+* require Node 26 everywhere ([#451](https://github.com/Miragon/brand-toolbox/issues/451)) ([48f5558](https://github.com/Miragon/brand-toolbox/commit/48f55589b49bdecc9ba778aa584b43a9d25ab384))
+* **slidev-validator:** lint every BPMN and DMN model of a deck ([#448](https://github.com/Miragon/brand-toolbox/issues/448)) ([914d8fe](https://github.com/Miragon/brand-toolbox/commit/914d8febe27d960105adb219e8f9c35e77d8546e))
+* **validator:** limit window-tabs to the tabs: schema check ([#277](https://github.com/Miragon/brand-toolbox/issues/277)) ([e068833](https://github.com/Miragon/brand-toolbox/commit/e068833ed9ba79440291a7197d2a9a2b99cde791))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 8 updates ([#443](https://github.com/Miragon/brand-toolbox/issues/443)) ([f8339f9](https://github.com/Miragon/brand-toolbox/commit/f8339f9994302d753ae7569c4049c5ffe271e85a))
+* **slidev-validator:** allow slidev-toolkit 3 as peer ([#453](https://github.com/Miragon/brand-toolbox/issues/453)) ([87ae474](https://github.com/Miragon/brand-toolbox/commit/87ae474f5b250203e2706a23dd037783a2de370c))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <4 to >=3.0.0
+
 ## [0.11.2](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.11.1...slidev-validator-v0.11.2) (2026-12-18)
 
 
