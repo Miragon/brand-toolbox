@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0](https://github.com/Miragon/brand-toolbox/compare/slidev-speaker-profiles-v0.3.7...slidev-speaker-profiles-v0.4.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* the packages and the projects they scaffold require Node 26 or newer. Customer pages must copy the updated netlify.toml.
+
+### Features
+
+* require Node 26 everywhere ([#451](https://github.com/Miragon/brand-toolbox/issues/451)) ([48f5558](https://github.com/Miragon/brand-toolbox/commit/48f55589b49bdecc9ba778aa584b43a9d25ab384))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 8 updates ([#443](https://github.com/Miragon/brand-toolbox/issues/443)) ([f8339f9](https://github.com/Miragon/brand-toolbox/commit/f8339f9994302d753ae7569c4049c5ffe271e85a))
+
 ## [0.3.7](https://github.com/Miragon/brand-toolbox/compare/slidev-speaker-profiles-v0.3.6...slidev-speaker-profiles-v0.3.7) (2026-12-15)
 
 
