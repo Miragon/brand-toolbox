@@ -46,7 +46,7 @@ docs/.vitepress/cache/
 
 // The same overrides as kits/docs/example (test/kundenseite.test.mjs). npm honours
 // overrides only in the root manifest, which the customer's package.json is.
-const OVERRIDES = { vite: "6.4.5", "vitepress-plugin-mermaid": { mermaid: "$mermaid" } };
+const OVERRIDES = { vite: "6.4.6", "vitepress-plugin-mermaid": { mermaid: "$mermaid" } };
 
 /** The customer, checked: throws a German message for the terminal. */
 export function checkKunde({ slug, name } = {}) {

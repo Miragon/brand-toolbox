@@ -27,7 +27,7 @@ const SITE_PINS = SELF.devDependencies;
 // npm honours overrides only in the root manifest, the deck's. Scoped to VitePress
 // and its Mermaid plugin, so Slidev keeps its own vite, as in the brand-toolbox root.
 export const HUB_OVERRIDES = {
-    vitepress: { vite: "6.4.5" },
+    vitepress: { vite: "6.4.6" },
     "vitepress-plugin-mermaid": { mermaid: SITE_PINS.mermaid },
 };
 
