@@ -66,7 +66,7 @@ The peers of the published packages (`kits/*/packages/*`) are ranges, because th
 
 ### Node version
 
-Dependabot does not bump Node: `setup-node` takes the newest patch of the major in `node-version` on every run, so security releases arrive on their own, but a new major does not. The repo requires Node 26 only. Raise the major by hand when the next one becomes LTS (October), everywhere at once: `node-version` in `.github/workflows/`, `kits/slidev/.github/workflows/ci.yml`, `kits/docs/templates/docs.yml`, the hub's `ci.yml` (template, example and `scaffold.mjs`), `NODE_VERSION` in every `netlify.toml` (and `scaffold.mjs`, `test/kundenseite.test.mjs`), `engines.node` in every `package.json` and `DECK_NODE_ENGINE` in `create-deck`. Every `.npmrc` sets `engine-strict=true`, so an older Node refuses to install.
+Dependabot does not bump Node. The repo's own workflows and its Netlify build read the exact version from `.nvmrc`; raise it by hand for every Node security release. The kit templates name only the major, and `setup-node` then takes a matching version from the runner's cache, which can be older than the newest patch. The repo requires Node 26 only. Raise the major by hand when the next one becomes LTS (October), everywhere at once: `.nvmrc`, `node-version` in `kits/slidev/.github/workflows/ci.yml`, `kits/docs/templates/docs.yml`, the hub's `ci.yml` (template, example and `scaffold.mjs`), `NODE_VERSION` in the hub's `netlify.toml` files (and `scaffold.mjs`, `test/kundenseite.test.mjs`), `engines.node` in every `package.json` and `DECK_NODE_ENGINE` in `create-deck`. Every `.npmrc` sets `engine-strict=true`, so an older Node refuses to install.
 
 ## Deployment
 

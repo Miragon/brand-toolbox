@@ -9,10 +9,6 @@
   command = "npm run build"
   publish = "kits/slidev/dist"
 
-# The repo requires Node 26 (engines + engine-strict in .npmrc).
-[build.environment]
-  NODE_VERSION = "26"
-
 # SPA fallback so deep links (e.g. /23) resolve on a hard refresh. Netlify
 # serves existing static assets first and only falls back to index.html.
 [[redirects]]
