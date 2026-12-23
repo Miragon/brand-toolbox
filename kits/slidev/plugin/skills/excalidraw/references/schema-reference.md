@@ -60,23 +60,25 @@ Both shapes must also list this arrow id in their own `boundElements`.
 }
 ```
 
-### Arrow with a bound label (Yes/No, message names)
+### Arrow with a caption (Yes/No, message names)
 
-Label `width` must fit the **text**, never the arrow: a full-width label masks the whole line.
+The caption is free text above the line, never bound to the arrow. Here the arrow runs horizontally at
+`y: 300`, so a 20px high caption sits at `y: 274`, centred on the arrow.
 
 ```json
 {
   "id": "arrow_valid_yes", "type": "arrow",
-  "x": 200, "y": 300, "width": 0, "height": 120,
-  "points": [[0, 0], [0, 120]], "seed": 100020,
+  "x": 200, "y": 300, "width": 120, "height": 0,
+  "points": [[0, 0], [120, 0]], "seed": 100020,
   "strokeColor": "#335DE5", "strokeWidth": 2, "roughness": 0, "opacity": 100,
-  "boundElements": [{ "id": "lbl_yes", "type": "text" }]
+  "boundElements": null
 },
 {
   "id": "lbl_yes", "type": "text", "text": "Yes",
-  "fontSize": 14, "width": 36, "fontFamily": 2,
+  "x": 242, "y": 274, "width": 36, "height": 20,
+  "fontSize": 14, "fontFamily": 2, "textAlign": "center",
   "strokeColor": "#1D1D1D", "seed": 100021,
-  "containerId": "arrow_valid_yes"
+  "containerId": null
 }
 ```
 
