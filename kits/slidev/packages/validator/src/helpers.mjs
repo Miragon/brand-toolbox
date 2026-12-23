@@ -100,12 +100,8 @@ export async function slideSourceFiles() {
 
 const NON_SOURCE_DIRS = new Set(['node_modules', '.git', 'dist', '.slidev', '.vite', 'coverage'])
 
-/**
- * Every committed Excalidraw diagram source in the deck. Recurses `deck/`, skipping build output and tool caches,
- * for `*.excalidraw.svg` (under any `resources/` folder, at any nesting depth), so
- * diagrams in a nested deck are found the same as in the flat reference deck.
- */
-export function excalidrawSvgFiles() {
+/** Every file below the deck folder whose name matches, skipping dependencies, build output and tool caches. */
+function deckFiles(pattern) {
   const out = []
   const walk = (d) => {
     if (!existsSync(d)) return
@@ -119,11 +115,30 @@ export function excalidrawSvgFiles() {
         continue
       }
       if (st.isDirectory()) walk(p)
-      else if (n.endsWith('.excalidraw.svg')) out.push(p)
+      else if (pattern.test(n)) out.push(p)
     }
   }
   walk(deckDir())
   return out
+}
+
+/**
+ * Every committed Excalidraw diagram source in the deck (`*.excalidraw.svg`, under any
+ * `resources/` folder, at any nesting depth), so diagrams in a nested deck are found
+ * the same as in the flat reference deck.
+ */
+export function excalidrawSvgFiles() {
+  return deckFiles(/\.excalidraw\.svg$/)
+}
+
+/** Every BPMN model in the deck, at any nesting depth. */
+export function bpmnFiles() {
+  return deckFiles(/\.bpmn$/i)
+}
+
+/** Every DMN model in the deck, at any nesting depth. */
+export function dmnFiles() {
+  return deckFiles(/\.dmn$/i)
 }
 
 /** The Slidev canvas is a fixed 16:9 box. Anything rendering past it overflows. */

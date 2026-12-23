@@ -54,8 +54,9 @@ export function classify(config, rule, outcome) {
 /**
  * Run the source rules that are active (or referenced by an exception) and classify
  * them. `context` carries the pre-resolved file lists (`sourceFiles`,
- * `excalidrawFiles`) so discovery — which is async, via Slidev's loader — happens
- * ONCE up front and each rule's sync `check()` just consumes the resolved set.
+ * `excalidrawFiles`) and the model lint results (`bpmnFindings`, `dmnFindings`), so
+ * the async work (Slidev's loader, bpmnlint, dmnlint) happens ONCE up front and each
+ * rule's sync `check()` just consumes the resolved set.
  */
 export function runSourceRules(rules, config, context = {}) {
   return rules.map((rule) => {

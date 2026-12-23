@@ -34,7 +34,11 @@
     "node": ">=22.22.0"
   },
   "dependencies": {
-    "markdown-it": "15.0.3"
+    "@miragon/bpmnlint-plugin-rules": "0.26.0",
+    "bpmnlint": "12.2.0",
+    "dmnlint": "0.2.0",
+    "markdown-it": "15.0.3",
+    "zeebe-bpmn-moddle": "2.1.0"
   },
   "devDependencies": {
     "@slidev/parser": "53.3.1",
@@ -47,6 +51,7 @@
   },
   "files": [
     "bin",
+    "config",
     "src"
   ],
   "publishConfig": {
