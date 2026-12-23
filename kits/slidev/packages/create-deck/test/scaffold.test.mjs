@@ -297,9 +297,16 @@ test('--hub refuses a bad locale', () => {
   }
 })
 
-test('declares the Node version the Slidev CLI of the deck needs', () => {
+test('declares Node 26, at least the Node version the Slidev CLI of the deck needs', () => {
+  const minimumOf = (range) => range.replace(/^>=/, '').split('.').map(Number).concat(0, 0).slice(0, 3)
+  const isAtLeast = (version, floor) => {
+    const unequalIndex = version.findIndex((part, index) => part !== floor[index])
+    return unequalIndex === -1 || version[unequalIndex] > floor[unequalIndex]
+  }
   const slidevCli = JSON.parse(readFileSync(join(REPO_ROOT, 'node_modules/@slidev/cli/package.json'), 'utf8'))
-  assert.equal(pkgOf(out).engines?.node, slidevCli.engines.node)
+  const deckEngine = pkgOf(out).engines?.node
+  assert.equal(deckEngine, '>=26')
+  assert.ok(isAtLeast(minimumOf(deckEngine), minimumOf(slidevCli.engines.node)), `${deckEngine} is below Slidev's ${slidevCli.engines.node}`)
 })
 
 test('the next steps name npm even when pnpm started the scaffold, since the deck relies on npm overrides', () => {

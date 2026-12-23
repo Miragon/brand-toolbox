@@ -24,7 +24,7 @@
   },
   "slidev": {},
   "engines": {
-    "node": ">=22.22.0",
+    "node": ">=26",
     "slidev": ">=0.48.0"
   },
   "devDependencies": {

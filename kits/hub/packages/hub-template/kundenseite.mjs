@@ -133,7 +133,7 @@ export async function writeKundenseite(target, raw) {
         await put(rel, content);
     }
     await put(".gitignore", GITIGNORE);
-    await put(".npmrc", "save-exact=true\n# Supply chain: install no package version younger than 7 days (matches the Dependabot cooldown).\nmin-release-age=7\n");
+    await put(".npmrc", "save-exact=true\n# Supply chain: install no package version younger than 7 days (matches the Dependabot cooldown).\nmin-release-age=7\n# Refuse to install on a Node older than the engines field allows (Node 26).\nengine-strict=true\n");
     await put("package.json", packageJson(kunde));
     await put("docs/.vitepress/kundenseite.ts", kundenseiteTs(kunde));
     return { kunde, written: written.sort() };

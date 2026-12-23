@@ -63,6 +63,10 @@ The plugin imports release-please internals (`Merge`, `BranchName`, `ManifestPlu
 
 The peers of the published packages (`kits/*/packages/*`) are ranges, because the decks and sites that install a package bring their own copy and Dependabot bumps it there. Every `package.json` of the repo pins exactly, and `.npmrc` has `save-exact=true`, so npm rewrites a dependency that a workspace declares only as a peer to the exact version when Dependabot updates it. Each such peer therefore also has a pinned devDependency of the same name, which takes the bump, and `versioning-strategy: widen` leaves a range alone while the new version fits into it. `npm run check:release` fails on an exact peer or a peer without a devDependency ([#245](https://github.com/Miragon/brand-toolbox/issues/245)).
 
+### Node version
+
+Dependabot does not bump Node: `setup-node` takes the newest patch of the major in `node-version` on every run, so security releases arrive on their own, but a new major does not. The repo requires Node 26 only. Raise the major by hand when the next one becomes LTS (October), everywhere at once: `node-version` in `.github/workflows/`, `kits/slidev/.github/workflows/ci.yml`, `kits/docs/templates/docs.yml`, the hub's `ci.yml` (template, example and `scaffold.mjs`), `NODE_VERSION` in every `netlify.toml` (and `scaffold.mjs`, `test/kundenseite.test.mjs`), `engines.node` in every `package.json` and `DECK_NODE_ENGINE` in `create-deck`. Every `.npmrc` sets `engine-strict=true`, so an older Node refuses to install.
+
 ## Deployment
 
 The repository has no site of its own and no GitHub Pages. Netlify hosts only the reference deck of the Slidev kit at [slidev-template.netlify.app](https://slidev-template.netlify.app): it builds `npm run build` from `netlify.toml` on its own builders (no Chromium: the PDF export is kept out of `build`), and the kit READMEs link to it.
