@@ -100,6 +100,12 @@ async function openDeck(browser, url, viewport) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', baseURL: url })
   const page = await context.newPage()
   trackRequests(page)
+  await loadDeck(page)
+  return page
+}
+
+/** Load the deck afresh in its window and wait until every slide has loaded. */
+async function loadDeck(page) {
   await page.goto('/1').catch((err) => {
     if (!RELOADED.test(err.message)) throw err
   })
@@ -107,7 +113,6 @@ async function openDeck(browser, url, viewport) {
     await waitForSlidev(page)
     await warmUp(page)
   })
-  return page
 }
 
 const windowName = ({ width, height }) => `${width}x${height}`
@@ -165,8 +170,11 @@ export async function measureDeck({ port, pages, compareWindows = true, log = ()
         })
       let [reference, presentation] = await Promise.all([measureReference(), measurePresentation()])
       // A slide still loading or animating in one window differs by timing, not by
-      // window size: measure both again before calling it a difference.
+      // window size. A window can also miss the styles UnoCSS generated after it
+      // opened (an icon without a width) and keeps missing them, so load the deck
+      // again in both and measure again before calling it a difference.
       if (presentation && reference.layout && describeChange(reference.layout, presentation)) {
+        await Promise.all([loadDeck(page), loadDeck(presentationPage)])
         ;[reference, presentation] = await Promise.all([measureReference(), measurePresentation()])
       }
       const windowLayouts = presentationPage && {
