@@ -23,7 +23,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: .nvmrc
 
       # Pinned so that a new Claude Code release cannot fail an unrelated PR. Its install
       # script links the native binary, and npm 12 runs install scripts only when allowed.
