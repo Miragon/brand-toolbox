@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.0.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.3.0...docs-starter-v3.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* the packages and the projects they scaffold require Node 26 or newer. Customer pages must copy the updated netlify.toml.
+
+### Features
+
+* require Node 26 everywhere ([#451](https://github.com/Miragon/brand-toolbox/issues/451)) ([48f5558](https://github.com/Miragon/brand-toolbox/commit/48f55589b49bdecc9ba778aa584b43a9d25ab384))
+
+
+### Bug Fixes
+
+* **deps:** bump vite override to 6.4.6 (GHSA-p4f5-76q4-ffq7) ([#449](https://github.com/Miragon/brand-toolbox/issues/449)) ([9ade234](https://github.com/Miragon/brand-toolbox/commit/9ade23470a4c2fa6c269a55c28757a3346bbe52a))
+
 ## [2.3.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.2.1...docs-starter-v2.3.0) (2026-12-18)
 
 
