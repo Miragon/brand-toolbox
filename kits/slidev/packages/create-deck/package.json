@@ -1,6 +1,6 @@
 {
   "name": "@miragon/create-slidev-deck",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "description": "Scaffold a lean Miragon Slidev deck: only the files a deck needs, with @miragon/slidev-toolkit pulled from npm. Run via `npm create @miragon/slidev-deck`.",
   "keywords": [
@@ -34,7 +34,7 @@
   "devDependencies": {
     "@miragon/slidev-speaker-profiles": "0.4.0",
     "@miragon/slidev-toolkit": "3.0.0",
-    "@miragon/slidev-validator": "0.12.0"
+    "@miragon/slidev-validator": "0.12.1"
   },
   "files": [
     "bin",

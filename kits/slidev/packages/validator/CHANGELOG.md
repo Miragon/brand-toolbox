@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.12.0...slidev-validator-v0.12.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **slidev-validator:** give both windows the same stylesheets before comparing them ([#458](https://github.com/Miragon/brand-toolbox/issues/458)) ([ebca180](https://github.com/Miragon/brand-toolbox/commit/ebca18036b150ad7a1f3d24ed703195ee9816ad3))
+
 ## [0.12.0](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.11.2...slidev-validator-v0.12.0) (2026-12-23)
 
 
