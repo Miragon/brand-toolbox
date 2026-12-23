@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
+import { inlineSvgMarkup } from '../utils/inlineSvgMarkup'
 
 const props = withDefaults(defineProps<{ src: string; alt?: string }>(), { alt: '' })
 
 const markup = ref('')
+const scope = useId()
 watch(() => props.src, async (url) => {
-  markup.value = await (await fetch(url)).text()
+  markup.value = inlineSvgMarkup(await (await fetch(url)).text(), scope)
 }, { immediate: true })
 
 defineExpose({ markup })
