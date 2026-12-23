@@ -6,7 +6,7 @@
   "license": "MIT",
   "funding": "https://github.com/sponsors/Miragon",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=26"
   },
   "repository": {
     "type": "git",

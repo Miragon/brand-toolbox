@@ -2,6 +2,9 @@
   "name": "miragon-slidev-deck",
   "type": "module",
   "private": true,
+  "engines": {
+    "node": ">=26"
+  },
   "workspaces": [
     "kits/*/packages/*",
     "kits/slidev/deck",
@@ -28,7 +31,7 @@
   },
   "overrides": {
     "vitepress": {
-      "vite": "6.4.5"
+      "vite": "6.4.6"
     },
     "vitepress-plugin-mermaid": {
       "mermaid": "12.4.1"

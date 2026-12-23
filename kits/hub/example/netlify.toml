@@ -14,7 +14,7 @@
   directory = ".kundenseite/functions"
 
 [build.environment]
-  NODE_VERSION = "24"
+  NODE_VERSION = "26"
   # Der Status, mit dem diese Site ohne Passwort auf / und /api/termine antwortet, gemessen nach
   # README, „Einrichten“: ein 3xx oder 4xx, nie 404. Leer zeigt die Site nur den Platzhalter.
   GESCHUETZT = ""

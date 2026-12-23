@@ -123,7 +123,7 @@ with a brand accent. `init` now writes a site on `@miragon/docs-starter`. To mov
    [`kits/docs/example/package.json`](../../../docs/example/package.json) (VitePress,
    Mermaid and its helpers). Remove `vue`: VitePress brings it.
 2. In the root `package.json`, add the overrides:
-   `"overrides": { "vitepress": { "vite": "6.4.5" }, "vitepress-plugin-mermaid": { "mermaid": "<the mermaid pin>" } }`.
+   `"overrides": { "vitepress": { "vite": "6.4.6" }, "vitepress-plugin-mermaid": { "mermaid": "<the mermaid pin>" } }`.
 3. Run `npx @miragon/hub-template@latest init` in a scratch copy of the deck with
    the same `--slug`, `--title` and `--locale`, and copy its
    `site/docs/.vitepress/config.mts`, `theme/index.ts` and `theme/custom.css`

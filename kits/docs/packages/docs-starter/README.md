@@ -10,7 +10,7 @@ In the repo's `docs/` folder (its own npm project):
 npm install --save-dev --save-exact @miragon/docs-starter
 ```
 
-Start `docs/package.json` from [`kits/docs/example/package.json`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/example/package.json): it pins VitePress, Mermaid and the helpers Mermaid needs, and carries the two `overrides` (`vite` 6.4.5, `vitepress-plugin-mermaid` → your `mermaid`). npm honours `overrides` only in the root manifest of the install, so they live there, not in this package.
+Start `docs/package.json` from [`kits/docs/example/package.json`](https://github.com/Miragon/brand-toolbox/blob/main/kits/docs/example/package.json): it pins VitePress, Mermaid and the helpers Mermaid needs, and carries the two `overrides` (`vite` 6.4.6, `vitepress-plugin-mermaid` → your `mermaid`). npm honours `overrides` only in the root manifest of the install, so they live there, not in this package.
 
 ## Use
 

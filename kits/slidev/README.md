@@ -22,7 +22,7 @@ A deck copied from last year's talk carries last year's colours, fonts and mista
 
 ## Get started
 
-You need npm and Node.js 24 or newer on macOS or Linux (22.22 is enough for everything but `npm run dev`).
+You need npm and Node.js 26 or newer on macOS or Linux.
 
 ```bash
 npm create @miragon/slidev-deck@latest my-talk
