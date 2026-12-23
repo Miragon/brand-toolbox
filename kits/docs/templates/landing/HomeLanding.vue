@@ -107,7 +107,7 @@ async function copyInstall() {
             </div>
           </div>
           <p class="meta">
-            <span><Voraussetzung, etwa Needs Node 22.12+></span>
+            <span><Voraussetzung, etwa Needs Node 26+></span>
             <span class="pre-release">
               <span class="marker" :class="status.tone" aria-hidden="true" />
               <span><strong>{{ status.label }}</strong> {{ status.text }}</span>

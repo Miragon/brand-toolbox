@@ -18,6 +18,7 @@
   "homepage": "https://github.com/Miragon/brand-toolbox/tree/main/kits/slidev/packages/toolkit#readme",
   "bugs": "https://github.com/Miragon/brand-toolbox/issues",
   "engines": {
+    "node": ">=26",
     "slidev": ">=0.48.0"
   },
   "slidev": {

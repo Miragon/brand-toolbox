@@ -101,7 +101,7 @@ test("netlify.toml lets Netlify build only main, with the check first, into fold
         command: "node node_modules/@miragon/hub-template/bin/hub-template.mjs bauen",
         publish: AUSGABE_SITE,
         // A new site starts with the placeholder until a person measured the status (F10 in ADR 0022).
-        environment: { NODE_VERSION: "24", GESCHUETZT: "" },
+        environment: { NODE_VERSION: "26", GESCHUETZT: "" },
     });
     assert.deepEqual(functions, { directory: AUSGABE_FUNCTIONS });
     // Deploy previews and branch deploys fail even when someone switches them on (F12 in ADR 0022); production has no override.
@@ -286,7 +286,7 @@ test("the customer page pins what the docs kit pins, is private and ignores loca
     }
     const ignored = readFileSync(join(EXAMPLE, ".gitignore"), "utf8").split("\n");
     for (const entry of ["node_modules/", "docs/.vitepress/dist/", "docs/.vitepress/cache/", ".kundenseite/", ".netlify/", ".env", ".env.*"]) assert.ok(ignored.includes(entry), entry);
-    assert.equal(readFileSync(join(EXAMPLE, ".npmrc"), "utf8"), "save-exact=true\n# Supply chain: install no package version younger than 7 days (matches the Dependabot cooldown).\nmin-release-age=7\n");
+    assert.equal(readFileSync(join(EXAMPLE, ".npmrc"), "utf8"), "save-exact=true\n# Supply chain: install no package version younger than 7 days (matches the Dependabot cooldown).\nmin-release-age=7\n# Refuse to install on a Node older than the engines field allows (Node 26).\nengine-strict=true\n");
 });
 
 test("the customer's name never reaches Markdown that VitePress compiles", async () => {

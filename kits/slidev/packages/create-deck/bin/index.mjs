@@ -50,7 +50,7 @@ const SELF = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)
 const TOOLKIT_VERSION = SELF.devDependencies['@miragon/slidev-toolkit']
 const VALIDATOR_VERSION = SELF.devDependencies['@miragon/slidev-validator']
 const SPEAKER_PROFILES_VERSION = SELF.devDependencies['@miragon/slidev-speaker-profiles']
-const DECK_NODE_ENGINE = '>=22.22.0'
+const DECK_NODE_ENGINE = '>=26'
 
 // Paths copied verbatim from the fetched skeleton into the new deck, as
 // source in the brand-toolbox repo → target in the deck. Anything not listed

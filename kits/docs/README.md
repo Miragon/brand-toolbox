@@ -22,7 +22,7 @@ Each Miragon docs site used to carry its own copy of the kit, and the copies dri
 
 ## Get started
 
-You need npm and Node.js 22.12 or newer on macOS or Linux. In your repo's `docs/` folder:
+You need npm and Node.js 26 or newer on macOS or Linux. In your repo's `docs/` folder:
 
 1. Take [`example/package.json`](example/package.json) as your `docs/package.json`, change its name and keep its `overrides`.
 2. In `docs/`, run `npm install --save-dev --save-exact @miragon/docs-starter`.

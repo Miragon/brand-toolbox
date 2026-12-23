@@ -23,7 +23,7 @@ The hub has no roles, such as a trainer who unlocks solutions.
 
 ## Get started
 
-You need npm and Node.js 24 or newer on macOS or Linux, the repo in the Miragon GitHub organisation, and access to Miragon's Netlify team.
+You need npm and Node.js 26 or newer on macOS or Linux, the repo in the Miragon GitHub organisation, and access to Miragon's Netlify team.
 
 ```bash
 npm create @miragon/slidev-deck@latest my-training -- --hub --title "My Training" --locale de
