@@ -16,8 +16,8 @@ import { dirname, isAbsolute, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import BpmnLinter from 'bpmnlint/lib/linter'
 import BpmnNodeResolver from 'bpmnlint/lib/resolver/node-resolver'
-import DmnLinter from 'dmnlint/lib/linter.js'
-import DmnNodeResolver from 'dmnlint/lib/resolver/node-resolver.js'
+import DmnLinter from 'dmnlint/lib/linter'
+import DmnNodeResolver from 'dmnlint/lib/resolver/node-resolver'
 import { deckDir, repoRoot, toRel } from './helpers.mjs'
 
 const CONFIG_DIR = fileURLToPath(new URL('../config/', import.meta.url))
@@ -31,7 +31,6 @@ const BPMN = {
   Linter: BpmnLinter,
   NodeResolver: BpmnNodeResolver,
   createModdle: (extensions) => new (requireFrom('bpmnlint', 'bpmn-moddle').BpmnModdle)(extensions),
-  parse: (moddle, xml) => moddle.fromXML(xml),
   bundledConfig: join(CONFIG_DIR, 'bpmnlintrc.json'),
   rcNames: (xml) => (ZEEBE_NAMESPACE.test(xml) ? ['.bpmnlintrc.zeebe.json', '.bpmnlintrc'] : ['.bpmnlintrc']),
 }
@@ -39,14 +38,7 @@ const BPMN = {
 const DMN = {
   Linter: DmnLinter,
   NodeResolver: DmnNodeResolver,
-  createModdle: (extensions) => new (requireFrom('dmnlint', 'dmn-moddle'))(extensions),
-  // dmn-moddle 9 (the last line dmnlint supports on Node 22) only takes a callback.
-  parse: (moddle, xml) =>
-    new Promise((resolve, reject) => {
-      moddle.fromXML(xml, (err, rootElement, context) =>
-        err ? reject(err) : resolve({ rootElement, warnings: context?.warnings }),
-      )
-    }),
+  createModdle: (extensions) => new (requireFrom('dmnlint', 'dmn-moddle').DmnModdle)(extensions),
   bundledConfig: join(CONFIG_DIR, 'dmnlintrc.json'),
   rcNames: () => ['.dmnlintrc'],
 }
@@ -91,7 +83,7 @@ async function lintModel(language, file) {
 
   let model
   try {
-    model = await language.parse(moddle, xml)
+    model = await moddle.fromXML(xml)
   } catch (err) {
     return [`cannot parse the model: ${firstLine(err)}`]
   }
