@@ -12,6 +12,7 @@ import { measureSlide } from './rules/rendered/measure.mjs'
 import { measureSafeArea } from './rules/rendered/safe-area/measure.mjs'
 import { loadSafeAreaConfig } from './rules/rendered/safe-area/config.mjs'
 import { describeChange, measureLayout } from './rules/rendered/window-size-independent.mjs'
+import { ensureSameStyles } from './same-styles.mjs'
 import { slideFileMap } from './slide-files.mjs'
 import { startSlidevServer } from './slidev-server.mjs'
 import { trackRequests, waitForNoRequests, waitForSettledSlide } from './settle.mjs'
@@ -100,6 +101,12 @@ async function openDeck(browser, url, viewport) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', baseURL: url })
   const page = await context.newPage()
   trackRequests(page)
+  await loadDeck(page)
+  return page
+}
+
+/** Load the deck from its first slide, also to replace what the page holds. */
+async function loadDeck(page) {
   await page.goto('/1').catch((err) => {
     if (!RELOADED.test(err.message)) throw err
   })
@@ -107,7 +114,6 @@ async function openDeck(browser, url, viewport) {
     await waitForSlidev(page)
     await warmUp(page)
   })
-  return page
 }
 
 const windowName = ({ width, height }) => `${width}x${height}`
@@ -135,6 +141,9 @@ export async function measureDeck({ port, pages, compareWindows = true, log = ()
     const page = await openDeck(browser, url, VALIDATOR_WINDOW)
     // The same deck in a presentation-sized window, for `window-size-independent`.
     const presentationPage = compareWindows ? await openDeck(browser, url, PRESENTATION_WINDOW) : null
+    if (presentationPage && !(await ensureSameStyles(page, presentationPage, loadDeck))) {
+      log('The two windows still hold different stylesheets after several reloads: window-size-independent may report differences that are none.')
+    }
 
     const { title, total } = await retryAfterReload(page, () =>
       page.evaluate(() => ({ title: window.__slidev__.configs?.title ?? 'deck', total: window.__slidev__.nav.total })),
