@@ -12,7 +12,7 @@ test('the example package.json is the consumer template: exact pins, mermaid 12,
   for (const [name, version] of Object.entries(pins)) assert.match(version, /^\d+\.\d+\.\d+$/, name)
   assert.equal(pins.mermaid.split('.')[0], '12')
   assert.equal(pins['vitepress-plugin-mermaid'], '2.0.17')
-  assert.deepEqual(example.overrides, { vite: '6.4.5', 'vitepress-plugin-mermaid': { mermaid: '$mermaid' } })
+  assert.deepEqual(example.overrides, { vite: '6.4.6', 'vitepress-plugin-mermaid': { mermaid: '$mermaid' } })
   assert.equal(pins['@miragon/docs-starter'], undefined, 'consumers add the package with npm i -D -E; release-please cannot bump a pin here')
 })
 
