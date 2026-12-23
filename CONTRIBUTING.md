@@ -48,9 +48,9 @@ npm run verify   # full render + checklist per slide against the design rules
 
 `npm run dev` runs through [portless](https://portless.sh): a stable, worktree-aware `.localhost` URL instead of a `:3030` port, so parallel worktrees (e.g. Conductor workspaces) never collide. The proxy auto-starts on first run (one-time `sudo`); run `npx portless service install` once to make it permanent. `npm run dev:plain` runs the raw Slidev server without portless.
 
-`npm run verify:source` runs only the fast source-level guardrails (sanctioned layout, no raw HTML, diagrams light/transparent) with no browser — the same check CI runs on every PR.
+`npm run verify:source` runs only the fast source-level guardrails (sanctioned layout, no raw HTML, diagrams light/transparent, BPMN and DMN models lint-clean) with no browser — the same check CI runs on every PR.
 
-`npm run lint:bpmn` lints the reference deck's BPMN models with bpmnlint and Miragon's strict rules (`.bpmnlintrc`, `.bpmnlintrc.zeebe.json` for the Zeebe model); CI runs it on every PR too.
+`npm run lint:bpmn` lints the reference deck's BPMN models with bpmnlint and Miragon's strict rules (`.bpmnlintrc`, `.bpmnlintrc.zeebe.json` for the Zeebe model); CI runs it on every PR too. `npm run verify:source` lints every BPMN and DMN model in the deck with the validator's `bpmn-lint` and `dmn-lint` rules, where these `.bpmnlintrc` files replace the built-in BPMN rules.
 
 ## Commits and PR titles
 
