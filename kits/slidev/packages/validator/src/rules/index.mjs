@@ -23,6 +23,8 @@ import { brandPalette } from './source/brand-palette.mjs'
 import { brandLogoAsset } from './source/brand-logo-asset.mjs'
 import { brandTokenDefined } from './source/brand-token-defined.mjs'
 import { windowTabs } from './source/window-tabs.mjs'
+import { bpmnLint } from './source/bpmn-lint.mjs'
+import { dmnLint } from './source/dmn-lint.mjs'
 
 import { elementOverflow } from './rendered/element-overflow.mjs'
 import { headingBlack } from './rendered/heading-black.mjs'
@@ -47,6 +49,8 @@ export const allRules = [
   brandLogoAsset,
   brandTokenDefined,
   windowTabs,
+  bpmnLint,
+  dmnLint,
   elementOverflow,
   headingBlack,
   cardWhite,

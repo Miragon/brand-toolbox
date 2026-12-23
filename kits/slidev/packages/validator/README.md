@@ -7,8 +7,8 @@ instead of a frozen copy — and each deck can tune or scope rules without forki
 
 It runs two kinds of checks:
 
-- **Source rules** — static checks over the deck's Markdown and `.excalidraw.svg`
-  sources. Fast, no browser. Most guardrails live here, including the content rules
+- **Source rules** — static checks over the deck's Markdown, `.excalidraw.svg`,
+  `.bpmn` and `.dmn` sources. Fast, no browser. Most guardrails live here, including the content rules
   (em-dashes, emoji, nested bullets, inline font/list-style): anything an author can
   only introduce through the source is checked here, not in the browser.
 - **Rendered rules** — measured on the live, fully-revealed slide in headless
@@ -144,6 +144,8 @@ config, so a report — and a CI log — is self-describing.
 | `brand-logo-asset` | source | required | error |
 | `brand-token-defined` | source | required | error |
 | `window-tabs` | source | required | error |
+| `bpmn-lint` | source | required | error |
+| `dmn-lint` | source | required | error |
 | `element-overflow` | rendered | recommended | error |
 | `heading-black` | rendered | required | error |
 | `card-white` | rendered | required | error |
@@ -174,6 +176,9 @@ instead of an object, a missing `label`, an unknown key or a wrong type. Vue dro
 unknown key silently, so without it such a slide would render with numbered,
 uncaptioned tabs and stay green.
 
+`bpmn-lint` and `dmn-lint` lint every `.bpmn` and `.dmn` file below the deck folder
+(see [BPMN and DMN models](#bpmn-and-dmn-models)).
+
 `content-heading` has a per-slide opt-out (`allowMultilineHeading: true` in the
 slide frontmatter). `overlay-safe-area` reads the toolkit-owned safe-area model and
 cannot be switched off by a deck; its only escape hatch is a per-slide
@@ -192,6 +197,48 @@ cannot change goes into an `exceptions` entry for this rule.
 
 Ids are the **stable public API** — config files reference them, so they change
 only in a major version.
+
+### BPMN and DMN models
+
+Every run lints all models below the deck folder, without `node_modules` and build
+output, with [bpmnlint](https://github.com/bpmn-io/bpmnlint) and
+[dmnlint](https://github.com/bpmn-io/dmnlint). Every finding is an error, a warning of
+the linter included. A model that cannot be read or parsed and a lint config that cannot
+be used are findings too.
+
+Without an rc file of its own, a deck gets the shipped configs:
+
+- [`config/bpmnlintrc.json`](config/bpmnlintrc.json): `bpmnlint:recommended`, Miragon's
+  strict rules (`plugin:@miragon/rules/strict`) and `standard-size`, which wants the
+  default size of bpmn-js (100x80 for a task).
+- [`config/dmnlintrc.json`](config/dmnlintrc.json): `dmnlint:recommended`.
+
+A deck's own `.bpmnlintrc` or `.dmnlintrc` replaces them:
+
+- The nearest one counts, from the model's folder up to the Git root (outside a Git
+  repository up to the deck root).
+- It stands alone: nothing of the shipped config is merged in. To keep the check on
+  sizes, list `"standard-size": "error"` in it.
+- A model that declares the Zeebe namespace takes `.bpmnlintrc.zeebe.json` where a
+  folder has one, else the `.bpmnlintrc` of that folder.
+- Plugins and `moddleExtensions` resolve from the deck first, then from the rc file's
+  folder, then from this package, which brings `@miragon/bpmnlint-plugin-rules` and
+  `zeebe-bpmn-moddle`. The deck installs any other plugin itself. A relative path starts
+  at the rc file.
+
+`npx @miragon/bpmn-cli layout <file>` redraws a BPMN model with the default sizes. A
+model that has to stay as it is, for example a bad one a slide discusses, gets an
+exception for its file:
+
+```js
+exceptions: [
+  {
+    rule: 'bpmn-lint',
+    files: ['deck/chapter/03-smells/resources/bad-model.bpmn'],
+    reason: 'The slide shows what is wrong with this model',
+  },
+],
+```
 
 ## Compatibility & versioning
 
@@ -217,13 +264,16 @@ reproducible.
   required-rule policy.
 - `src/engine.mjs` — classifies each violation (error / warn / suppressed /
   expired / off / skipped).
+- `src/model-lint.mjs` — finds the lint config of each BPMN and DMN model and runs
+  bpmnlint and dmnlint. `validate()` runs it up front, because both are async, and hands
+  the findings to the two rules.
 - `src/rendered-runner.mjs` — boots/reuses Slidev, drives Chromium, measures.
 - `src/helpers.mjs` — file discovery, from the deck entry (`deck/slides.md`, or
   `--entry`; the entry's folder stands for `deck/` in every scanned glob). The source-file set is derived from Slidev's
   own FS loader (following every `src:` import to any depth), not a fixed folder
   shape, so a flat `deck/chapter/<chapter>/` deck and a nested
   `deck/content/<topic>/<chapter>/slides.md` deck are both scanned in full. Excalidraw
-  discovery recurses all of `deck/` for `*.excalidraw.svg`.
+  and model discovery recurses all of `deck/` for `*.excalidraw.svg`, `*.bpmn` and `*.dmn`.
 - `bin/index.mjs` — the CLI.
 
 Add a rule: create its file, list it in `src/rules/index.mjs`, document it here.

@@ -50,12 +50,11 @@ the label's explicit coordinates, because binding without coordinates collapses 
   a two-tone title/subtitle collapses them to one uniform style, which is expected and correct
   (Excalidraw allows one style per bound text). Only split a subtitle into a separate free text when you
   truly need two tones, and know it will not move with the box.
-- **Arrow → real endpoint bindings + an on-arrow caption.** `startBinding`/`endBinding` reference the box
-  ids, mirrored in each box's `boundElements`. A caption (Yes/No, a message name) is a bound text whose
-  `containerId` is the **ARROW** id, sitting on the arrow near its midpoint. Bind a text as a caption
-  **only** if it sits on the arrow. **Two counter-flowing arrows between the same box pair must NOT both
-  bind to the boxes**: Excalidraw drags both endpoints to the box centres and they overlap; bind their
-  captions instead, or offset one arrow's endpoints manually.
+- **Arrow → real endpoint bindings + a free caption above the line.** `startBinding`/`endBinding` reference
+  the box ids, mirrored in each box's `boundElements`. A caption (Yes/No, a message name) is **free text**
+  (`containerId: null`) **above** the arrow, about 6px clear of it (beside it for a vertical segment), never
+  on the line. Do **not** bind it to the arrow: Excalidraw centres a bound caption on the line, which then
+  runs into the text. This is the one label that stays unbound.
 - **Free scaffolding stays free, and that's correct.** Zone/frame kickers, swimlane labels ("Customer"),
   axis ticks ("Day 0"), section headers, frame side-notes: they belong to no single box, so leave them
   unbound (`containerId: null`, box `boundElements: null`). In this repo the frame/zone label is always a
@@ -134,7 +133,7 @@ Author the scene to a scratch path, e.g. `/tmp/<name>.excalidraw` (not committed
 ```
 
 - Descriptive string `id`s; unique integer `seed` per element (namespaced 100xxx, 200xxx).
-- Bind every leaf label and arrow caption (§ The one rule). **Always set the text `strokeColor`** or it
+- Bind every leaf label (§ The one rule); arrow captions stay free text above their line. **Always set the text `strokeColor`** or it
   renders invisible.
 - Arrows bind both ends; shapes list the arrow in `boundElements`. `points` start at `[0,0]`; compute
   endpoints at the shape borders (bindings do not clip the static export).
@@ -236,7 +235,7 @@ boxes; both looked fine on their own. There are only two real checks:
    it stays behind, the label isn't bound (§ The one rule).
 
 Eyeball each diagram on the slide: every leaf label INSIDE and centred in its box? every frame/zone kicker
-WHERE IT BELONGS (a fix must not move a free label)? captions ON their arrows? nothing hidden behind a fill,
+WHERE IT BELONGS (a fix must not move a free label)? captions ABOVE their arrows, clear of the line? nothing hidden behind a fill,
 nothing clipped or overlapping? on-palette, one font (`fontFamily: 2`), at most one green node? Common fixes:
 
 | Look for | Fix |
@@ -253,7 +252,7 @@ nothing clipped or overlapping? on-palette, one font (`fontFamily: 2`), at most 
 - Grouping instead of binding: weaker, and not how the UI builds it. `groupIds` stays `[]`.
 - Globally re-sorting z-order for "tidiness": draws fills over content and hides elements.
 - Floating a label over its box instead of binding it: looks fine, drags off on edit.
-- A caption bound to a box (or a far header) instead of the arrow it labels.
+- A caption on the line (bound to the arrow), or so far from its arrow that it reads as a header.
 - Both arrows of a counter-flowing pair bound to the same box pair: they overlap at the centres.
 - Trusting the lint or an isolated SVG instead of the rendered slide. This is the big one.
 

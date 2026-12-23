@@ -90,6 +90,7 @@ Each chapter file **begins with a `section` archetype slide** (the chapter divid
 - **Keep content clear of the global chrome.** The template paints a page/chapter display bottom-left and a progress bar along the top on every content slide. Author content must not collide with or crowd them; the verify suite reserves a safe area around each and flags any overlap. See [Global overlays and safe areas](#global-overlays-and-safe-areas).
 - **No hardcoded hex** in slide markdown. Use components and CSS variables. (The sanctioned hex lives in `packages/toolkit/styles/theme.css`, mirroring `tokens.json`; components such as `Card.vue` only reference those tokens. Never in a slide.)
 - **Components on a single line in `.md`, with explicit closing tags** (`<Card>…</Card>`, never self-closing in markdown). **Exception: a body that contains inline Markdown** (`` `code` ``, `**bold**`, links): put the body on its own lines wrapped in blank lines, or Slidev treats it as raw HTML and the Markdown never renders (backticks show literally). See [`reference/components.md`](reference/components.md), "Markdown inside a component body".
+- **Never write or edit BPMN XML by hand.** Create and change every `.bpmn` with the bpmn CLI, and run `npm run verify:source` after any change to a `.bpmn` or `.dmn`. See [BPMN and DMN models](#bpmn-and-dmn-models-create-with-the-cli-check-with-verify).
 - **Never start, restart, or kill the dev server.** Reuse the author's running `npm run dev` (HMR picks up edits automatically); to check, run `npm run verify`. No `npm run dev`, no `pkill`/`kill`/`lsof` on the dev server or its portless proxy. (Details in [Verifying](#verifying).)
 
 ---
@@ -286,6 +287,43 @@ sequenceDiagram
   App-xDB: Commit fails
 ```
 
+### BPMN and DMN models: create with the CLI, check with verify
+
+**Create and change a `.bpmn` with the bpmn CLI**, never by writing its XML or its diagram coordinates (BPMNDI): hand-written shapes are where wrong task sizes come from. The CLI edits by element id and draws the diagram itself, with tasks at the standard 100x80.
+
+```bash
+npx -y @miragon/bpmn-cli guide                      # how it works; guide <topic> and <command> --help for details
+npx -y @miragon/bpmn-cli new <file> "<name>"         # a new, empty model
+npx -y @miragon/bpmn-cli show <file>                # the ids, before a change
+npx -y @miragon/bpmn-cli validate <file>            # structure and layout, after a change
+npx -y @miragon/bpmn-cli render <file> -o <image>   # a .png or .svg to look at; write it outside the deck
+npm run verify:source                               # the lint rules, on every model in the deck
+```
+
+- **Changing a model:** `add`, `set`, `move`, `remove` or `apply` (several related changes at once) fit the change into the existing drawing. For the drawing alone, use `tidy` (overlaps and tight gaps), `compact`, `place`, `route` or `label`.
+- **`layout` redraws the whole diagram**, so hand-placed shapes move. Use it at the end of a new model built in several steps, when the CLI answers `E_LAYOUT_INCREMENTAL`, and to repair wrong task sizes: `tidy` leaves sizes alone, `layout` resets them. Look at the rendered result afterwards.
+- **Renamed an element id?** Rename it in the `*.scenarios.json` next to the model too: task results are keyed by it.
+- **DMN:** the CLI edits BPMN only. Edit a `.dmn` in a DMN modeler; verify checks it like the BPMN models.
+
+**What verify checks.** The rules `bpmn-lint` and `dmn-lint` lint every model in the deck, always, and need no browser. Every finding is an error, bpmnlint warnings included.
+
+| Model | Rules without a config of the deck's own | The deck's own config |
+|---|---|---|
+| `.bpmn` | `bpmnlint:recommended`, `plugin:@miragon/rules/strict` and `standard-size` (a task is 100x80) | the nearest `.bpmnlintrc` from the model upwards; a Zeebe model takes `.bpmnlintrc.zeebe.json` where there is one |
+| `.dmn` | `dmnlint:recommended` | the nearest `.dmnlintrc` from the model upwards |
+
+The deck's own config **replaces** the built-in rules, it does not add to them: a `.bpmnlintrc` without `standard-size` means no size check. A clean `bpmn validate` does not replace verify: it only lints when it finds a `.bpmnlintrc`, and it does not report task sizes by itself.
+
+**Fix the model, not the rule.** Both rules are required, so they cannot be turned off or down. Only a model that is wrong on purpose, because the slide shows the mistake, gets an exception with its reason in `slidev-validator.config.mjs`:
+
+```js
+exceptions: [
+  { rule: 'bpmn-lint', files: ['deck/chapter/04-diagrams/resources/bad-example.bpmn'], reason: 'Shows a missing end event on purpose' },
+],
+```
+
+If `npx slidev-validator rules` does not list `bpmn-lint`, the deck's `@miragon/slidev-validator` is too old: update it, or the models go unchecked.
+
 ---
 
 ## Editorial rules
@@ -396,7 +434,7 @@ node scripts/shot.mjs <page> [base]   # screenshot one rendered slide (auto-dete
 
 The guardrails are the versioned **`@miragon/slidev-validator`** package (an exact-pinned dependency), driven by `slidev-validator`. Rules have stable ids and severities (`off`/`warn`/`error`); `slidev-validator.config.mjs` (extends `@miragon/slidev-validator/recommended`) is where a deck tunes or scopes them. Never disable a rule to make a slide pass; fix the slide.
 
-`npm run build` only proves the Markdown/Vue **compiles**: it says nothing about whether a slide overflows or breaks a design rule. For that, `npm run verify` runs the rendered checks against the live, fully-revealed slides and measures the DOM-checkable rules: fits the canvas with a bottom margin (content must clear the 552px floor by >= 16px, not merely fit), clears the global overlays (no content collides with or crowds the page/chapter display or the progress bar, see [Global overlays and safe areas](#global-overlays-and-safe-areas)), no em-dashes, no emoji, headings black, cards white, no inline fonts, no restyled or nested bullets. It also runs source-level checks: **every slide declares a sanctioned layout** (each slide's `layout:` must be a theme archetype or the built-in `default`; `src:` stubs are exempt), **no raw HTML** (slide bodies are markdown + components only; tags like `<div>`/`<span>` are flagged, while code fences and comments are exempt so HTML can be shown as an example), **no HTML entities in the slide source** (write the literal character, never `&#39;`/`&amp;`/…), **content headings stay single-line** (no `<br>`/newline/trailing `\` in a content layout's `title:`, and within a per-layout character budget; opt out one slide with `allowMultilineHeading: true`) and **every `.excalidraw.svg` is light and transparent** (no dark-mode filter, no baked white background). These source-level checks run fast on their own via `npm run verify:source` (no dev server) and gate CI so forks inherit them. `npm run verify` additionally runs the rendered checks and prints a text report that lists each rule's status plus any deliberately disabled rules and exceptions.
+`npm run build` only proves the Markdown/Vue **compiles**: it says nothing about whether a slide overflows or breaks a design rule. For that, `npm run verify` runs the rendered checks against the live, fully-revealed slides and measures the DOM-checkable rules: fits the canvas with a bottom margin (content must clear the 552px floor by >= 16px, not merely fit), clears the global overlays (no content collides with or crowds the page/chapter display or the progress bar, see [Global overlays and safe areas](#global-overlays-and-safe-areas)), no em-dashes, no emoji, headings black, cards white, no inline fonts, no restyled or nested bullets. It also runs source-level checks: **every slide declares a sanctioned layout** (each slide's `layout:` must be a theme archetype or the built-in `default`; `src:` stubs are exempt), **no raw HTML** (slide bodies are markdown + components only; tags like `<div>`/`<span>` are flagged, while code fences and comments are exempt so HTML can be shown as an example), **no HTML entities in the slide source** (write the literal character, never `&#39;`/`&amp;`/…), **content headings stay single-line** (no `<br>`/newline/trailing `\` in a content layout's `title:`, and within a per-layout character budget; opt out one slide with `allowMultilineHeading: true`), **every `.excalidraw.svg` is light and transparent** (no dark-mode filter, no baked white background) and **every `.bpmn` and `.dmn` passes its lint rules** (see [BPMN and DMN models](#bpmn-and-dmn-models-create-with-the-cli-check-with-verify)). These source-level checks run fast on their own via `npm run verify:source` (no dev server) and gate CI so forks inherit them. `npm run verify` additionally runs the rendered checks and prints a text report that lists each rule's status plus any deliberately disabled rules and exceptions.
 
 The rendered run defaults to port **3030** (override with `VERIFY_PORT=<port>`). If nothing is on 3030 it starts its own fresh server for `deck/slides.md`; if a server is already there it **reuses** it. Full rule reference, severities and config schema: [`packages/validator/README.md`](../../../packages/validator/README.md).
 

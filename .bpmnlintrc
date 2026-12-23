@@ -2,5 +2,8 @@
   "extends": [
     "bpmnlint:recommended",
     "plugin:@miragon/rules/strict"
-  ]
+  ],
+  "rules": {
+    "standard-size": "error"
+  }
 }

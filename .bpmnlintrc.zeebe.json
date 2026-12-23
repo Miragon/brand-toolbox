@@ -4,6 +4,9 @@
     "plugin:@miragon/rules/strict",
     "plugin:camunda-compat/camunda-cloud-8-11"
   ],
+  "rules": {
+    "standard-size": "error"
+  },
   "moddleExtensions": {
     "zeebe": "zeebe-bpmn-moddle/resources/zeebe.json"
   }

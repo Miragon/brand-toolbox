@@ -228,6 +228,8 @@ Two neutral panels `Model A` / `Model B`, then a one-click reveal of the verdict
 
 A `.bpmn` file rendered via `slidev-addon-diagram-js`. The diagram is the focal point. Without `diagram`, the layout frames the addon component written in the slide instead (see **Any addon component** below), which is also the home of Team Topologies, Wardley Maps and Event Storming.
 
+**The model:** create and change it with the bpmn CLI, never by hand, then run `npm run verify:source` (rule `bpmn-lint`). See [BPMN and DMN models](../SKILL.md#bpmn-and-dmn-models-create-with-the-cli-check-with-verify) in the skill.
+
 | Frontmatter | Values |
 |---|---|
 | `title`, `eyebrow` (str) | free text |
@@ -282,6 +284,8 @@ Needs no simulation palette or start dialog, so unlike the data simulation it wo
 ## dmn: DMN decision (table / live simulation / DRD / modeler), or any addon component
 
 A `.dmn` file rendered via `slidev-addon-diagram-js`. The sibling of `bpmn`: BPMN models the process, DMN the decisions inside it. Like `bpmn`, the `mode` prop dynamically controls which addon component is rendered. The decision is the focal point. Without `diagram`, it frames the addon component written in the slide (`<DmnSimulate>`, `<DmnModeler>`, …) with `::caption::` as caption or content column, exactly like `bpmn`'s **Any addon component**.
+
+**The model:** run `npm run verify:source` after every change (rule `dmn-lint`). See [BPMN and DMN models](../SKILL.md#bpmn-and-dmn-models-create-with-the-cli-check-with-verify) in the skill.
 
 | Frontmatter | Values |
 |---|---|
