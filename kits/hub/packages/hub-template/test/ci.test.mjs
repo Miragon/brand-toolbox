@@ -72,7 +72,7 @@ export function yaml(text) {
             const m = text.match(SCHLUESSEL);
             if (!m || m[1] in obj) throw new Error(`ci.yml, Zeile ${nr}: ${text}`);
             i += 1;
-            const wert = m[2] === undefined || /^#/.test(m[2]) ? undefined : m[2];
+            const wert = m[2] === undefined || m[2].startsWith("#") ? undefined : m[2];
             if (wert !== undefined) obj[m[1]] = skalar(wert, nr);
             else if (i < zeilen.length && zeilen[i].einzug > einzug) obj[m[1]] = block(zeilen[i].einzug);
             else obj[m[1]] = null;

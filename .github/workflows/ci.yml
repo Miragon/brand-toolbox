@@ -30,6 +30,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Every JS, TS and Vue file of the repo against oxlint's "correctness" rules (.oxlintrc.json).
+      - name: Lint JS, TS and Vue
+        run: npm run lint
+
       - name: Every package has the same release setup
         run: npm run check:release
 

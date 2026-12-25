@@ -590,7 +590,7 @@ site/docs/public/*/login/
 export async function addHubToDeck(target, raw) {
     const manifest = join(target, "package.json");
     if (!existsSync(manifest)) throw new Error(`${target} has no package.json: run init in a deck`);
-    const { name, version, ...deck } = JSON.parse(await readFile(manifest, "utf8"));
+    const { name, version: _deckVersion, ...deck } = JSON.parse(await readFile(manifest, "utf8"));
     const result = await writeHub(target, { ...raw, slug: raw.slug ?? name });
 
     // The hub builds the deck as part of the site: \`build\` is the whole hub, the

@@ -50,6 +50,8 @@ npm run verify   # full render + checklist per slide against the design rules
 
 `npm run verify:source` runs only the fast source-level guardrails (sanctioned layout, no raw HTML, diagrams light/transparent, BPMN and DMN models lint-clean) with no browser — the same check CI runs on every PR.
 
+`npm run lint` runs [oxlint](https://oxc.rs) with its default `correctness` rules (`.oxlintrc.json`) over every JS, TS and Vue file of the repo and fails on warnings; CI runs it on every PR.
+
 `npm run lint:bpmn` lints the reference deck's BPMN models with bpmnlint and Miragon's strict rules (`.bpmnlintrc`, `.bpmnlintrc.zeebe.json` for the Zeebe model); CI runs it on every PR too. `npm run verify:source` lints every BPMN and DMN model in the deck with the validator's `bpmn-lint` and `dmn-lint` rules, where these `.bpmnlintrc` files replace the built-in BPMN rules.
 
 ## Commits and PR titles

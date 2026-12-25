@@ -104,7 +104,7 @@ test('seo: a sitemap passed through wins over the kit', async () => {
 
 test('seo: a missing or wrong siteUrl and a wrong ogImage abort with a clear message', async () => {
   const site = newSite('seo-errors')
-  const { siteUrl, ...withoutSiteUrl } = options()
+  const { siteUrl: _siteUrl, ...withoutSiteUrl } = options()
   await assert.rejects(loadConfig(site, miragonDocsCall(withoutSiteUrl)), /siteUrl fehlt\. Setze die öffentliche Adresse der Doku ohne Pfad/)
   for (const wrong of ['https://miragon.github.io/bpmn-cli/', 'http://miragon.github.io', 'miragon.github.io', 'https://miragon.github.io?x=1', '']) {
     await assert.rejects(
