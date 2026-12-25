@@ -19,12 +19,12 @@ accent: blue
 ---
 
 <!--
-  CLAUDE.md + the two skills. Transition: "Before the loop, a quick question to the room."
+  AGENTS.md + the two skills. Transition: "Before the loop, a quick question to the room."
 -->
 
 <v-clicks>
 
-- `CLAUDE.md` is loaded every session, so Claude knows the invariants
+- `AGENTS.md` is loaded every session, so Claude knows the invariants
 - The **`slides`** skill: archetypes, components, content rules, verification
 - The **`excalidraw`** skill: how to draw and export an on-brand diagram
 - Ask in plain language; Claude fills the right archetype for you

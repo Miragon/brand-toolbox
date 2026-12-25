@@ -29,7 +29,7 @@ An npm workspace. Each concern is a kit under `kits/`, holding its npm packages,
 | [`shared/scripts/`](shared/scripts/) | Scripts every kit uses: the release-config check (`npm run check:release`), the release run with its plugin for one release PR per kit (`npm run test:release`) and the publish step. | |
 | [`.github/`](.github/) | CI, release and supply-chain automation. | [.github/WORKFLOWS.md](.github/WORKFLOWS.md) |
 
-`kits/slidev/` is laid out like a deck repository with the toolkit next to it: `deck/`, `packages/`, `CLAUDE.md`, `.slidev-profiles/` and the deck CI template `.github/workflows/ci.yml` (GitHub only runs the root `.github/`). `create-slidev-deck` copies from there, and the validator runs with `kits/slidev/` as its root. The reference deck consumes the toolkit by name (`theme: '@miragon/slidev-toolkit'`); the workspace symlink resolves it, so editing the toolkit is reflected live in the deck. The plugin's skills are the single source of truth under `kits/slidev/plugin/skills/`; `.claude/skills` is a symlink to them.
+`kits/slidev/` is laid out like a deck repository with the toolkit next to it: `deck/`, `packages/`, `AGENTS.md`, `CLAUDE.md`, `.slidev-profiles/` and the deck CI template `.github/workflows/ci.yml` (GitHub only runs the root `.github/`). `create-slidev-deck` copies from there, and the validator runs with `kits/slidev/` as its root. The reference deck consumes the toolkit by name (`theme: '@miragon/slidev-toolkit'`); the workspace symlink resolves it, so editing the toolkit is reflected live in the deck. The plugin's skills are the single source of truth under `kits/slidev/plugin/skills/`; `.claude/skills` is a symlink to them.
 
 ### Adding a package or a kit
 
