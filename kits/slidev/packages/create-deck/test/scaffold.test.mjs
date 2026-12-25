@@ -49,6 +49,7 @@ test('emits the deck skeleton', () => {
   const required = [
     'deck/slides.md',
     '.claude/settings.json',
+    'AGENTS.md',
     'CLAUDE.md',
     'slidev-validator.config.mjs',
     '.npmrc',

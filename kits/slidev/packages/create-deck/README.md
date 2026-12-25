@@ -53,7 +53,8 @@ my-talk/
 ├── .github/workflows/             # only Build Deck + Pin Check
 │   ├── ci.yml
 │   └── pin-check.yml
-├── CLAUDE.md                      # design-system rules, auto-loaded by Claude Code
+├── AGENTS.md                      # design-system rules for coding agents
+├── CLAUDE.md                      # imports AGENTS.md for Claude Code
 ├── .npmrc                         # save-exact=true
 ├── .gitignore
 ├── README.md                      # ← generated overlay (deck-focused)

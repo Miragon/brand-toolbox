@@ -25,7 +25,7 @@ Edit files under `deck/` and save — the preview updates instantly. Every demo 
 |---|---|
 | `deck/` | **Your content** — `slides.md` is the entry (cover + one `src:` import per chapter + closing); each chapter is a folder `deck/chapter/NN-name/` with its own `resources/`. |
 | `slidev-validator.config.mjs` | Your copy of the guardrail config (extends `@miragon/slidev-validator/recommended`). Brand guardrails ship as the versioned `@miragon/slidev-validator` package (`npm run verify`) — sanctioned layouts, white cards, no em-dashes, black headings, light/transparent diagrams — so central improvements arrive over `npm update`, and you tune or scope rules here without forking. |
-| `CLAUDE.md` + `.claude/settings.json` | Authoring guidance for Claude Code. `CLAUDE.md` loads on the first prompt; `settings.json` registers the `miragon-slidev` plugin marketplace so the `slides` + `excalidraw` skills install (and auto-update) instead of shipping as a frozen copy. |
+| `AGENTS.md`, `CLAUDE.md` + `.claude/settings.json` | Authoring guidance for coding agents. Claude Code loads `AGENTS.md` through `CLAUDE.md` on the first prompt; `settings.json` registers the `miragon-slidev` plugin marketplace so the `slides` + `excalidraw` skills install (and auto-update) instead of shipping as a frozen copy. |
 | `.github/workflows/` | **Build Deck** (static build plus `npm run verify:source`) and **Pin Check** run on every push and PR. |
 
 The deck consumes the toolkit by name (`theme: '@miragon/slidev-toolkit'`); you never touch the theme.
@@ -104,7 +104,7 @@ It comes straight from upstream, so nothing is vendored here. To add it by hand:
 ```
 
 **Miragon-internal brand skills.** The `miragon-brand` skills (`corporate-design`, `brand-tone`, `brand-review`)
-that `CLAUDE.md` mentions live in the private `Miragon/skills` marketplace. They are deliberately not wired into
+that `AGENTS.md` mentions live in the private `Miragon/skills` marketplace. They are deliberately not wired into
 this repo, so the deck works for external contributors without them. Miragon colleagues install them once per machine:
 
 ```

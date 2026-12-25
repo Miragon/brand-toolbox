@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Scaffold a lean Miragon Slidev deck.
 //
-// Emits ONLY what a deck needs: the shared skeleton (deck/, CLAUDE.md, .npmrc,
+// Emits ONLY what a deck needs: the shared skeleton (deck/, AGENTS.md, CLAUDE.md, .npmrc,
 // .gitignore, the two CI workflows) plus a generated overlay (a standalone
 // package.json + a starter validator config + a `.claude/settings.json` that wires the
 // Miragon plugin marketplace + a deck-focused README). Neither the toolkit NOR the
@@ -65,6 +65,7 @@ const SKELETON = {
   // Seeds the per-speaker slide selection: a README and the .gitignore that
   // keeps `.current` (which profile THIS machine uses) out of the repo.
   [`${SLIDEV_KIT}/.slidev-profiles`]: '.slidev-profiles',
+  [`${SLIDEV_KIT}/AGENTS.md`]: 'AGENTS.md',
   [`${SLIDEV_KIT}/CLAUDE.md`]: 'CLAUDE.md',
   [`${SLIDEV_KIT}/.github/workflows/ci.yml`]: '.github/workflows/ci.yml',
   '.npmrc': '.npmrc',
