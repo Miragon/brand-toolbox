@@ -19,7 +19,7 @@
   "bugs": "https://github.com/Miragon/brand-toolbox/issues",
   "engines": {
     "node": ">=26",
-    "slidev": ">=0.48.0"
+    "slidev": ">=52.15.0"
   },
   "slidev": {
     "defaults": {
@@ -46,7 +46,7 @@
   },
   "peerDependencies": {
     "@paper-design/shaders": ">=0.0.82 <0.1.0",
-    "mermaid": ">=11.0.0",
+    "mermaid": ">=11.0.0 <13",
     "vue": "^3.5.0"
   },
   "files": [

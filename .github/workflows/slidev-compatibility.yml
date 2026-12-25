@@ -1,0 +1,46 @@
+name: Slidev compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-sample-deck:
+    name: Build sample deck on latest Slidev
+    if: github.repository == 'Miragon/brand-toolbox'
+    concurrency:
+      group: slidev-compatibility-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Scaffold a deck with the packed kit and the latest Slidev
+        run: |
+          mkdir "$RUNNER_TEMP/packages"
+          for package in toolkit validator speaker-profiles; do
+            npm pack -w "kits/slidev/packages/$package" --pack-destination "$RUNNER_TEMP/packages"
+          done
+          CREATE_DECK_SKELETON="$PWD" node kits/slidev/packages/create-deck/bin/index.mjs "$RUNNER_TEMP/sample-deck"
+          cd "$RUNNER_TEMP/sample-deck"
+          npm install --no-save "$RUNNER_TEMP"/packages/*.tgz @slidev/cli@latest
+          npx slidev --version
+
+      - name: Build the deck
+        run: npm run build
+        working-directory: ${{ runner.temp }}/sample-deck
