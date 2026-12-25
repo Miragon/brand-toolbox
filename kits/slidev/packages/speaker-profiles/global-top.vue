@@ -163,8 +163,12 @@ function toggleChapter(name: string, off: boolean) {
   for (const group of chapters.value) {
     if (group.name !== name)
       continue
-    for (const slide of group.slides)
-      off ? next.add(slide.id) : next.delete(slide.id)
+    for (const slide of group.slides) {
+      if (off)
+        next.add(slide.id)
+      else
+        next.delete(slide.id)
+    }
   }
   hiddenIds.value = next
 }

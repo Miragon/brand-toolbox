@@ -66,7 +66,7 @@ export function measureSafeArea({ n, overlaySel, canvas }) {
     return !!bg && bg.a > 0.5
   }
   const content = []
-  for (const el of [...layout.querySelectorAll('*')]) {
+  for (const el of layout.querySelectorAll('*')) {
     const r = el.getBoundingClientRect()
     if (!r.width || !r.height) continue
     const cs = getComputedStyle(el)
