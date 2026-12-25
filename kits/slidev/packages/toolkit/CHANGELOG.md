@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v3.0.1...slidev-toolkit-v3.0.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **slidev-toolkit:** show an SVG that has only a viewBox ([#467](https://github.com/Miragon/brand-toolbox/issues/467)) ([1f3acd1](https://github.com/Miragon/brand-toolbox/commit/1f3acd14964ac35f7663988e292ea2825e11d3eb))
+
 ## [3.0.1](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v3.0.0...slidev-toolkit-v3.0.1) (2026-12-25)
 
 
