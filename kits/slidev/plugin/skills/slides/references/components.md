@@ -498,7 +498,7 @@ For a standard graph type that reads as text and wants auto-layout (a flow, a se
 
 ### Team Topologies, Wardley Maps, Event Storming
 
-`slidev-addon-diagram-js` (the addon behind the `bpmn` and `dmn` archetypes) also renders three modeled notations. They have no archetype of their own: use `layout: bpmn` **without** `diagram:`, which frames the addon component written in the slide body and takes one caption line from `::caption::` (or, with `side`, a content column). See `reference/archetypes.md`, `bpmn`, "Any addon component". Do not hand-build `layout: content` + `<DiagramFrame>` for them, and do not use `layout: mermaid`: its rule for Mermaid SVGs collapses a live diagram canvas.
+`slidev-addon-diagram-js` (the addon behind the `bpmn` and `dmn` archetypes) also renders three modeled notations. They have no archetype of their own: use `layout: bpmn` **without** `diagram:`, which frames the addon component written in the slide body and takes one caption line from `::caption::` (or, with `side`, a content column). See `references/archetypes.md`, `bpmn`, "Any addon component". Do not hand-build `layout: content` + `<DiagramFrame>` for them, and do not use `layout: mermaid`: its rule for Mermaid SVGs collapses a live diagram canvas.
 
 | Notation | Static viewer | Modeler (preview + **Open**, 2.18: **Edit**) | File path prop | File |
 |---|---|---|---|---|
@@ -535,4 +535,4 @@ To build a Wardley Map up while you talk, use `<WardleyMapExplore>` (needs `slid
 
 Demo: the Team Topologies, Wardley Map and Event Storming slides in `deck/chapter/04-diagrams/04-diagrams.md`.
 
-All of these components, and the BPMN / DMN ones, can also be a tab of the `window` layout, next to other diagrams or the code behind them, each with its own caption (see `reference/archetypes.md`, `window`). Demo: "Process, rule and code in one window" in the same chapter.
+All of these components, and the BPMN / DMN ones, can also be a tab of the `window` layout, next to other diagrams or the code behind them, each with its own caption (see `references/archetypes.md`, `window`). Demo: "Process, rule and code in one window" in the same chapter.

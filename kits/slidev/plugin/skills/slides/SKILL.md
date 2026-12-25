@@ -19,7 +19,7 @@ How to build the Miragon-branded Slidev deck in this repo: where things live, wh
 
 The sanctioned palette in full: `#335DE5` blue (primary, leads) · `#00E676` green (accent, surfaces and graphics only, **never text on white**, where it reaches 1.67:1) · `#F9F7F7` grey · `#1D1D1D` black (CI black, never `#000000`) · `#FFFFFF` white. Derived: `#2B50D4` link blue (6.56:1 on white, for accent text and links) and `#6B8AFF` light blue for dark grounds. Status colours `#00E676` success (the brand green), `#FFB000` warning, `#CD1839` danger, for states only, never as a design colour; on a light ground success and warning are never text, only icon, dot, border or bar. No orange, no teal, no other primaries.
 
-Full prop tables: [`reference/archetypes.md`](reference/archetypes.md) (the 17 layouts) and [`reference/components.md`](reference/components.md) (the components).
+Full prop tables: [`references/archetypes.md`](references/archetypes.md) (the 17 layouts) and [`references/components.md`](references/components.md) (the components).
 
 ---
 
@@ -89,7 +89,7 @@ Each chapter file **begins with a `section` archetype slide** (the chapter divid
 - **Never reduce font size to fit.** Reduce content, split the slide, or use `<v-clicks>`.
 - **Keep content clear of the global chrome.** The template paints a page/chapter display bottom-left and a progress bar along the top on every content slide. Author content must not collide with or crowd them; the verify suite reserves a safe area around each and flags any overlap. See [Global overlays and safe areas](#global-overlays-and-safe-areas).
 - **No hardcoded hex** in slide markdown. Use components and CSS variables. (The sanctioned hex lives in `packages/toolkit/styles/theme.css`, mirroring `tokens.json`; components such as `Card.vue` only reference those tokens. Never in a slide.)
-- **Components on a single line in `.md`, with explicit closing tags** (`<Card>…</Card>`, never self-closing in markdown). **Exception: a body that contains inline Markdown** (`` `code` ``, `**bold**`, links): put the body on its own lines wrapped in blank lines, or Slidev treats it as raw HTML and the Markdown never renders (backticks show literally). See [`reference/components.md`](reference/components.md), "Markdown inside a component body".
+- **Components on a single line in `.md`, with explicit closing tags** (`<Card>…</Card>`, never self-closing in markdown). **Exception: a body that contains inline Markdown** (`` `code` ``, `**bold**`, links): put the body on its own lines wrapped in blank lines, or Slidev treats it as raw HTML and the Markdown never renders (backticks show literally). See [`references/components.md`](references/components.md), "Markdown inside a component body".
 - **Never write or edit BPMN XML by hand.** Create and change every `.bpmn` with the bpmn CLI, and run `npm run verify:source` after any change to a `.bpmn` or `.dmn`. See [BPMN and DMN models](#bpmn-and-dmn-models-create-with-the-cli-check-with-verify).
 - **Never start, restart, or kill the dev server.** Reuse the author's running `npm run dev` (HMR picks up edits automatically); to check, run `npm run verify`. No `npm run dev`, no `pkill`/`kill`/`lsof` on the dev server or its portless proxy. (Details in [Verifying](#verifying).)
 
@@ -125,15 +125,15 @@ Each chapter file **begins with a `section` archetype slide** (the chapter divid
 
 `cover` and `closing` are the only **animated** layouts (the `BrandMeshBackground` shader, or white line art with `background: process`, `code` or `commits`). Everything else is the calm **static** world on light grey, whose single brand moment is the small gradient accent bar in the header.
 
-Full per-layout prop signatures and limits: [`reference/archetypes.md`](reference/archetypes.md).
+Full per-layout prop signatures and limits: [`references/archetypes.md`](references/archetypes.md).
 
 ---
 
 ## Components: reach for these instead of raw markup
 
-The components encode the visual rules so slides stay clean: a slide should be frontmatter + headings + bullets + component tags, with **no `<style>`, no hardcoded hex, and no Tailwind/utility classes** in the `.md`. Write components on one line with explicit closing tags. Full props: [`reference/components.md`](reference/components.md).
+The components encode the visual rules so slides stay clean: a slide should be frontmatter + headings + bullets + component tags, with **no `<style>`, no hardcoded hex, and no Tailwind/utility classes** in the `.md`. Write components on one line with explicit closing tags. Full props: [`references/components.md`](references/components.md).
 
-The single sanctioned exception to "no utility classes": a `class` or `style` on a component forwards to that component's root, so you can nudge **spacing or layout** without a wrapper (e.g. `<Card class="mt-8">` for more air above a card, `<Figure style="margin-top: 2rem">`). Use it sparingly and only for spacing/layout; never to override brand colours, fonts, card styling, or bullet markers. Details in [`reference/components.md`](reference/components.md), "Spacing / custom classes".
+The single sanctioned exception to "no utility classes": a `class` or `style` on a component forwards to that component's root, so you can nudge **spacing or layout** without a wrapper (e.g. `<Card class="mt-8">` for more air above a card, `<Figure style="margin-top: 2rem">`). Use it sparingly and only for spacing/layout; never to override brand colours, fonts, card styling, or bullet markers. Details in [`references/components.md`](references/components.md), "Spacing / custom classes".
 
 ### `Card` + `CardGrid`: the canonical white-card grid
 
@@ -153,7 +153,7 @@ The single sanctioned exception to "no utility classes": a `class` or `style` on
 
 Accent stops: only **`blue`** (`#335DE5`) and **`blue-mid`** (`#2B50D4`) are sanctioned. Alternate them left → right: **2 cards** `blue, blue-mid` · **3 cards** `blue, blue-mid, blue` · **4 cards** `blue, blue-mid, blue, blue-mid`. A card title is text on white, and `#00E676` reaches only 1.67:1 there, so **green is never a card-title colour**; `teal` is not a Miragon colour at all. `teal`, `green-deep`, `green-mid` and `green` survive as deprecated aliases that render as `blue-mid`, so an old deck keeps working, but do not write them in new slides. Green belongs on the gradient accent bar and the bullet markers instead. The stops resolve to the `--miragon-card-accent-*` tokens in `theme.css`; never write a hex in markdown.
 
-When a slide delivers a verdict (solved, works with a caveat, a bad practice), set `status="success"`, `status="warning"` or `status="danger"` instead of an accent: it colours the icon with the status token (the title too in dark mode) and wins over `accent`. It is opt-in and for states only, never for variety, and the state must also be named by a word in the body or by the icon, not by colour alone. Details in [`reference/components.md`](reference/components.md), "Card".
+When a slide delivers a verdict (solved, works with a caveat, a bad practice), set `status="success"`, `status="warning"` or `status="danger"` instead of an accent: it colours the icon with the status token (the title too in dark mode) and wins over `accent`. It is opt-in and for states only, never for variety, and the state must also be named by a word in the body or by the icon, not by colour alone. Details in [`references/components.md`](references/components.md), "Card".
 
 A plain-text body can stay on the tag line (above). **If the body contains inline Markdown** (`` `code` ``, `**bold**`, a link), it must sit on its own lines wrapped in blank lines, or Slidev renders it as raw HTML and the backticks/asterisks show literally:
 
@@ -185,7 +185,7 @@ When each card needs a picture that carries content (a page screenshot, a book c
 <MediaCard title="Practical Process Automation" image="/resources/05-saga/ppa-cover.jpg" image-fit="contain" tag="Book" tag-icon="i-lucide-book" subtitle="Bernd Rücker · O'Reilly, 2021" footnote="ISBN 978-1492061458">How a workflow engine keeps long-running business transactions consistent.</MediaCard>
 ```
 
-Full props: [`reference/components.md`](reference/components.md), "MediaCard".
+Full props: [`references/components.md`](references/components.md), "MediaCard".
 
 ### `StepList` / `Step`: compact labelled list beside a diagram
 
@@ -211,7 +211,7 @@ Pass a diagram via `src` (a chapter `.excalidraw.svg`), or inline markup in the 
 
 `alt` is not a nice-to-have: a visual that carries content needs a short descriptive alt text (what it shows, not "diagram"), and a purely decorative visual needs an explicit empty `alt=""` so screen readers skip it. `Figure` defaults `alt` to `""`, so leaving it off silently marks a content-carrying diagram as decorative. That is the failure mode to avoid.
 
-To build a diagram up on clicks, mark its parts in the SVG with `data-step="n"` and set `steps` on the `Figure`: each part appears on click `n`, unmarked parts stay visible, and `v-click="n"` on a `StepList` runs in sync. Details in [`reference/components.md`](reference/components.md), "Build a figure up on clicks".
+To build a diagram up on clicks, mark its parts in the SVG with `data-step="n"` and set `steps` on the `Figure`: each part appears on click `n`, unmarked parts stay visible, and `v-click="n"` on a `StepList` runs in sync. Details in [`references/components.md`](references/components.md), "Build a figure up on clicks".
 
 ### `DiagramFrame`: the white card as a nestable surface
 
@@ -262,17 +262,17 @@ An overview read from left to right (fields of action, channels, services, a goa
 <FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="attention" back="hiring-map"></FlowMap>
 ```
 
-Reach for it when the picture is the talk's table of contents; a static diagram stays an Excalidraw file. File format and props: [`reference/components.md`](reference/components.md), "FlowMap".
+Reach for it when the picture is the talk's table of contents; a static diagram stays an Excalidraw file. File format and props: [`references/components.md`](references/components.md), "FlowMap".
 
 ### Tables: plain Markdown, no component
 
-Need to show tabular data? Write a **native Markdown table**. There is no table component and you don't need one: the theme (`styles/table.css`) styles every `<table>` on-brand automatically (white card, soft shadow, light-blue header band with black labels over a blue accent rule, zebra rows, Geist Mono). It stays clean markdown, so it passes the no-raw-html check. Set alignment with the divider row (`---:` right-aligns numbers); keep to **<= 6 body rows** with short cells so it fits the canvas. Full guidance: [`reference/components.md`](reference/components.md), "Tables". Demo: the "Tabular data, on-brand" slide in `deck/chapter/03-theme/03-theme.md`.
+Need to show tabular data? Write a **native Markdown table**. There is no table component and you don't need one: the theme (`styles/table.css`) styles every `<table>` on-brand automatically (white card, soft shadow, light-blue header band with black labels over a blue accent rule, zebra rows, Geist Mono). It stays clean markdown, so it passes the no-raw-html check. Set alignment with the divider row (`---:` right-aligns numbers); keep to **<= 6 body rows** with short cells so it fits the canvas. Full guidance: [`references/components.md`](references/components.md), "Tables". Demo: the "Tabular data, on-brand" slide in `deck/chapter/03-theme/03-theme.md`.
 
 ### Diagrams: Excalidraw by default, Mermaid for text-generated flows
 
 There are no coded SVG-primitive components. **The default diagram is a `.excalidraw.svg`** generated in the Miragon style and embedded via `<Figure src="resources/<chapter>/<name>.excalidraw.svg">`. See the **`excalidraw`** skill for how to author and export one. The one exception is `<FlowMap>` (above), for an overview whose boxes navigate the deck. (BPMN process diagrams use the `bpmn` archetype instead.)
 
-An Excalidraw diagram sits directly on the grey `content` layout by default (the SVG is transparent). When it should be the framed focal point of a whole slide, use the **`excalidraw` archetype** (header + white card + caption). When you want that white card around just **part** of a slide (e.g. a `SplitView` column), wrap the visual in **`<DiagramFrame>`**: the same surface, as a nestable component (see [`reference/components.md`](reference/components.md)).
+An Excalidraw diagram sits directly on the grey `content` layout by default (the SVG is transparent). When it should be the framed focal point of a whole slide, use the **`excalidraw` archetype** (header + white card + caption). When you want that white card around just **part** of a slide (e.g. a `SplitView` column), wrap the visual in **`<DiagramFrame>`**: the same surface, as a nestable component (see [`references/components.md`](references/components.md)).
 
 **When to pick which.** Reach for **Mermaid** when the diagram is a standard graph type that reads naturally as text and benefits from automatic layout: a process flow, a sequence or interaction, a state machine, an ER or decision tree. The payoff is speed and maintenance: the source is a few lines of text, diffable in review and editable in seconds. The cost is control: Mermaid's engine lays the nodes out, so you cannot compose the picture by hand. Stay with **Excalidraw** when placement carries meaning: freeform architecture sketches, annotated conceptual pictures, anything where exact positioning, custom shapes, or hand-drawn polish do the explaining. That covers most deck diagrams (a handful of deliberately arranged boxes), which is why Excalidraw is the default; Mermaid's auto-layout looks generic there.
 

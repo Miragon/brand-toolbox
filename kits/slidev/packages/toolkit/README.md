@@ -81,7 +81,7 @@ Without `diagram:`, `bpmn` and `dmn` frame the slide's own content instead: writ
 
 ## Components
 
-A slide is frontmatter, headings, bullets and component tags, never raw `<div>`, CSS or hex. Full props are in the `slides` skill of the `miragon-slidev` plugin (`reference/components.md`).
+A slide is frontmatter, headings, bullets and component tags, never raw `<div>`, CSS or hex. Full props are in the `slides` skill of the `miragon-slidev` plugin (`references/components.md`).
 
 | Component | What it's for |
 |---|---|

@@ -39,7 +39,7 @@ function load(url: string) {
  *   <FlowMap src="/resources/04-diagrams/hiring.flowmap.json" focus="attention" back="hiring-map"></FlowMap>
  *
  * The map lives in a JSON file in the chapter's resources/ (columns, nodes on
- * a grid, groups, edges; see the slides skill, reference/components.md), so
+ * a grid, groups, edges; see the slides skill, references/components.md), so
  * every slide that shows it reads the same file. A node with `to` (a
  * routeAlias or a slide number) is a button.
  *
