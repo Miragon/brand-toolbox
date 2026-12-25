@@ -1,6 +1,6 @@
 import { defineMermaidRendererSetup } from '@slidev/types'
 import mermaid from 'mermaid/dist/mermaid.esm.mjs'
-import mermaidConfig from '@slidev/client/setup/mermaid.ts'
+import mermaidSetups from '#slidev/setups/mermaid'
 import { revealSequenceSteps, sequenceClickSteps } from '../utils/mermaidSteps.ts'
 
 /**
@@ -36,11 +36,19 @@ function readColoursFromTokens(svg: string) {
   })
 }
 
+async function mergedMermaidConfig() {
+  const configs = await Promise.all(mermaidSetups.map((setup) => setup()))
+  return Object.assign({}, ...configs.map(withoutUndefined))
+}
+
+function withoutUndefined(values: object = {}) {
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined))
+}
+
 let renderCount = 0
 
 export default defineMermaidRendererSetup(() => async (code, options) => {
-  const setOptions = Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined))
-  mermaid.initialize({ startOnLoad: false, ...(await mermaidConfig()), ...setOptions })
+  mermaid.initialize({ startOnLoad: false, ...(await mergedMermaidConfig()), ...withoutUndefined(options) })
   const container = document.getElementById('mermaid-rendering-container') ?? undefined
   const { svg } = await mermaid.render(`mg-mermaid-${renderCount++}`, code, container)
   const themed = readColoursFromTokens(svg)

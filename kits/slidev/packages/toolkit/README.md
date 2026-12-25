@@ -10,7 +10,7 @@ The Miragon-branded [Slidev](https://sli.dev) design system: a fixed brand theme
 npm i @miragon/slidev-toolkit
 ```
 
-Peers: Slidev `>= 0.48.0` and Vue 3.5.
+Peers: Slidev `>= 52.15.0` and Vue 3.5.
 
 ## Use
 
