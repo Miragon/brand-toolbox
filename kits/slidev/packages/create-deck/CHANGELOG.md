@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.2](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v2.0.1...create-slidev-deck-v2.0.2) (2026-12-25)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @miragon/slidev-toolkit bumped from 3.0.0 to 3.0.1
+
 ## [2.0.1](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v2.0.0...create-slidev-deck-v2.0.1) (2026-12-23)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v3.0.0...slidev-toolkit-v3.0.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **slidev-toolkit:** support Slidev 53.4+ mermaid setup ([#461](https://github.com/Miragon/brand-toolbox/issues/461)) ([22fc08a](https://github.com/Miragon/brand-toolbox/commit/22fc08a154275854416bb4c85130be119be55f34))
+
 ## [3.0.0](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v2.16.0...slidev-toolkit-v3.0.0) (2026-12-23)
 
 
