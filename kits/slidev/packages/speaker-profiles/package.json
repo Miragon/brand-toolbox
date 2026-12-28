@@ -28,9 +28,9 @@
     "slidev": ">=0.48.0"
   },
   "devDependencies": {
-    "@slidev/parser": "53.3.1",
-    "@slidev/types": "53.3.1",
-    "vue": "3.5.47"
+    "@slidev/parser": "53.5.2",
+    "@slidev/types": "53.5.2",
+    "vue": "3.5.48"
   },
   "peerDependencies": {
     "@slidev/parser": "^53.0.0",
