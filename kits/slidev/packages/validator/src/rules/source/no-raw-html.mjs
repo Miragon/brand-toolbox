@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { toRel } from '../../helpers.mjs'
+import { SourceRule } from '../source-rule.mjs'
 
 /**
  * Consistency guardrail: a slide is markdown + Miragon/Slidev components, never raw
@@ -10,39 +9,35 @@ import { toRel } from '../../helpers.mjs'
  */
 const ALLOWED = new Set(['template', 'component', 'slot', 'transition', 'transition-group', 'keep-alive', 'teleport', 'suspense'])
 
-/** Replace a matched region with blanks, preserving newlines so line numbers stay true. */
-const blank = (text, re) => text.replace(re, (m) => m.replace(/[^\n]/g, ' '))
-
 /**
  * A real tag: `<` (optional `/`) + name, immediately followed by whitespace, `/` or
  * `>`. The lookahead rejects markdown autolinks and prose like `<https://…>`.
  */
 const TAG = /<\/?([A-Za-z][A-Za-z0-9-]*)(?=[\s/>])/g
 
-export const noRawHtml = {
-  id: 'no-raw-html',
-  type: 'source',
-  title: 'no raw HTML in slide source — markdown and components only',
-  message: 'Slides must use markdown and components only — replace raw HTML with a component or plain markdown',
-  meta: { category: 'required', default: 'error' },
-  check({ sourceFiles = [] } = {}) {
-    const offenders = []
-    for (const file of sourceFiles) {
-      const rel = toRel(file)
-      let src = readFileSync(file, 'utf8')
-      src = blank(src, /```[\s\S]*?```/g) // fenced code blocks
-      src = blank(src, /<!--[\s\S]*?-->/g) // HTML comments (speaker notes)
-      src = blank(src, /`[^`\n]*`/g) // inline code spans
-      src.split('\n').forEach((line, i) => {
-        TAG.lastIndex = 0
-        let m
-        while ((m = TAG.exec(line))) {
-          const tag = m[1]
-          if (/^[A-Z]/.test(tag) || tag.startsWith('v-') || ALLOWED.has(tag)) continue
-          offenders.push({ file: rel, line: i + 1, message: `<${tag}>  →  ${line.trim()}` })
-        }
-      })
-    }
-    return offenders
-  },
+export class NoRawHtml extends SourceRule {
+  constructor() {
+    super({
+      id: 'no-raw-html',
+      title: 'no raw HTML in slide source — markdown and components only',
+      message: 'Slides must use markdown and components only — replace raw HTML with a component or plain markdown',
+      meta: { category: 'required', default: 'error' },
+    })
+  }
+
+  findViolations({ slideFiles }) {
+    return slideFiles.flatMap((file) =>
+      file.text
+        .withoutCodeAndNotes()
+        .lines.flatMap((line, index) => this.#rawTagsIn(line).map((tag) => file.violation(`<${tag}>  →  ${line.trim()}`, index + 1))),
+    )
+  }
+
+  #rawTagsIn(line) {
+    return [...line.matchAll(TAG)].map(([, tag]) => tag).filter((tag) => !this.#isAllowed(tag))
+  }
+
+  #isAllowed(tag) {
+    return /^[A-Z]/.test(tag) || tag.startsWith('v-') || ALLOWED.has(tag)
+  }
 }

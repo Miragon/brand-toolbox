@@ -10,8 +10,9 @@ This repo holds everything other Miragon repositories install from the brand: on
 
 ## Rules for the whole repo
 
-- Root scripts work from the repo root: `npm run dev`, `npm run build`, `npm run verify:ci`, `npm run check:ids` (reference deck), `npm run lint` (oxlint over every JS, TS and Vue file, fails on warnings), `npm run lint:bpmn` (the reference deck's BPMN models against bpmnlint and Miragon's strict rules, `.bpmnlintrc` plus `.bpmnlintrc.zeebe.json` for the Zeebe model), `npm run check:release` (release setup of every package), `npm run test:release` (one release PR per kit).
+- Root scripts work from the repo root: `npm run dev`, `npm run build`, `npm run verify:ci`, `npm run check:ids` (reference deck), `npm run lint` (oxlint over every JS, TS and Vue file, fails on warnings), `npm run lint:bpmn` (the reference deck's BPMN models against bpmnlint and Miragon's strict rules, `.bpmnlintrc` plus `.bpmnlintrc.zeebe.json` for the Zeebe model), `npm run check:release` (release setup of every package), `npm run test:release` (one release PR per kit), `npm run test:structure` (classes are the default in the packages it lists).
 - Change a BPMN model with the bpmn CLI (`npx -y @miragon/bpmn-cli`), not by hand; a renamed element is renamed in the `*.scenarios.json` next to it too (task results are keyed by element id).
+- Behaviour lives in classes that own their data, not in module-level functions. `shared/scripts/class-structure.test.mjs` fails on one in the packages it lists; its exceptions are code sent into the browser, public exports and functions a framework calls.
 - A new package needs its release-please entry, `repository.url` / `repository.directory`, and a `beta_package` choice in the same PR; `npm run check:release` fails until they agree.
 - Each kit has its own release PR, so a package never depends on a package of another kit; `npm run check:release` fails on one.
 - The repository was renamed from `Miragon/slidev-deck-template` and `Miragon/brand-packages`. Never create a repository with either name (see `.github/WORKFLOWS.md`).

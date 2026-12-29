@@ -5,9 +5,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { chromium } from 'playwright-chromium'
-import { trackRequests } from '../src/settle.mjs'
-import { startSlidevServer } from '../src/slidev-server.mjs'
-import { warmUp } from '../src/warm-up.mjs'
+import { DeckWindow } from '../src/deck-window.mjs'
+import { SlidevServer } from '../src/slidev-server.mjs'
+
+function startSlidevServer(options) {
+  const server = new SlidevServer(options)
+  server.launch()
+  return server
+}
 
 const fixtureRoot = new URL('./fixtures/nested-deck/', import.meta.url).pathname
 const PORT = 3397
@@ -48,13 +53,9 @@ test('the warm-up sees Slidev preload every slide', { timeout: 120_000 }, async 
   try {
     assert.ok(await waitUntil(() => answers(PORT), 90_000), 'Slidev did not come up')
     const warnings = []
-    const page = await browser.newPage({ viewport: { width: 990, height: 557 } })
-    trackRequests(page)
-    await page.goto(`http://localhost:${PORT}/1`)
-    await page.waitForFunction(() => !!window.__slidev__?.nav?.total)
-    await warmUp(page, { log: (warning) => warnings.push(warning) })
+    const deck = await DeckWindow.open(browser, `http://localhost:${PORT}`, { width: 990, height: 557 }, { log: (warning) => warnings.push(warning) })
     assert.deepEqual(warnings, [])
-    const marks = await page.evaluate(() => window.__slidev__.nav.slides.map(({ meta }) => meta.__preloaded))
+    const marks = await deck.evaluate(() => window.__slidev__.nav.slides.map(({ meta }) => meta.__preloaded))
     assert.ok(marks.length > 3, 'the deck has slides Slidev does not preload at once')
     assert.ok(marks.every((mark) => mark === true), `preloaded: ${marks}`)
   } finally {

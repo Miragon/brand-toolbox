@@ -1,19 +1,13 @@
 /**
  * Programmatic entry point for the Miragon Slidev validator.
  *
- * `validate()` resolves the deck's config, runs the source rules and (optionally)
- * the rendered rules, classifies every violation by severity/override/exception,
+ * `validate()` resolves the deck's config, measures the rendered slides (optionally),
+ * runs the rules, classifies every violation by severity/override/exception,
  * and returns { results, summary, meta } ready for report.mjs. The CLI
- * (bin/index.mjs) is a thin wrapper over this.
+ * (src/cli/) is a thin wrapper over this.
  */
 
-import { loadConfig } from './config.mjs'
-import { isActive, runSourceRules, runRenderedRules, summarize } from './engine.mjs'
-import { sourceRules, renderedRules, allRules } from './rules/index.mjs'
-import { measureDeck } from './rendered-runner.mjs'
-import { slideSourceFiles, excalidrawSvgFiles, bpmnFiles, dmnFiles } from './helpers.mjs'
-import { lintBpmn, lintDmn } from './model-lint.mjs'
-import { selfInfo, resolvedToolkitVersion, compat } from './versions.mjs'
+import { Validation } from './validation.mjs'
 
 export { loadConfig, ConfigError } from './config.mjs'
 export { allRules, sourceRules, renderedRules, ruleById, knownRuleIds, ruleCatalog } from './rules/index.mjs'
@@ -25,49 +19,5 @@ export { selfInfo, resolvedToolkitVersion, compat } from './versions.mjs'
  * opts: { rendered?: boolean, pages?: string, port?: number, configPath?: string, log?: fn }
  */
 export async function validate(opts = {}) {
-  const config = await loadConfig(opts.configPath)
-
-  // Resolve the deck's real file set ONCE (async, via Slidev's loader), then hand
-  // it to every source rule — structure-agnostic discovery, no fixed folder shape.
-  // bpmnlint and dmnlint are async too, so the models are linted here and their
-  // rules only hand the findings on.
-  const sourceContext = {
-    sourceFiles: await slideSourceFiles(),
-    excalidrawFiles: excalidrawSvgFiles(),
-    bpmnFindings: await lintBpmn(bpmnFiles()),
-    dmnFindings: await lintDmn(dmnFiles()),
-  }
-  const sourceResults = runSourceRules(sourceRules, config, sourceContext)
-
-  let renderedResults
-  let deckTitle
-  if (opts.rendered) {
-    const { measured, title } = await measureDeck({
-      port: opts.port ?? Number(process.env.VERIFY_PORT ?? 3030),
-      pages: opts.pages ?? process.env.VERIFY_PAGES,
-      // The second, presentation-sized window only when its rule can report.
-      compareWindows: isActive(config, 'window-size-independent') || config.exceptions.some((e) => e.rule === 'window-size-independent'),
-      log: opts.log,
-    })
-    deckTitle = title
-    renderedResults = runRenderedRules(renderedRules, config, measured)
-  } else {
-    renderedResults = runRenderedRules(renderedRules, config, null)
-  }
-
-  // Order results by the registry (source first, then rendered) for a stable report.
-  const byId = new Map([...sourceResults, ...renderedResults].map((r) => [r.rule.id, r]))
-  const results = allRules.map((r) => byId.get(r.id)).filter(Boolean)
-
-  const summary = summarize(results)
-  const meta = {
-    validatorVersion: selfInfo().version,
-    toolkitVersion: resolvedToolkitVersion(),
-    configPath: config.configPath,
-    presetNames: config.presetNames,
-    rendered: !!opts.rendered,
-    deckTitle,
-    compat: compat(),
-  }
-  return { results, summary, meta, config }
+  return new Validation(opts).run()
 }

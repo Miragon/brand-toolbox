@@ -46,6 +46,11 @@ jobs:
       - name: Release PRs are grouped per kit
         run: npm run test:release
 
+      # Classes are the default: a module-level function outside the short list of
+      # exceptions in shared/scripts/class-structure.test.mjs fails.
+      - name: Packages keep their behaviour in classes
+        run: npm run test:structure
+
       # Files copied from the miragon-brand plugin (Miragon/corporate-identity), listed in
       # .miragon/brand-assets.yaml. Fails when a copy was edited by hand.
       - name: Brand assets are unchanged copies
