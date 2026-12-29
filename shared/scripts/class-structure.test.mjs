@@ -8,10 +8,11 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
-const PACKAGES = ['kits/slidev/packages/validator']
+const PACKAGES = ['kits/slidev/packages/validator', 'kits/slidev/packages/create-deck', 'kits/slidev/packages/speaker-profiles']
 
 const IN_BROWSER = 'Playwright serialises it into the browser page'
 const PUBLIC = 'public export, a thin entry that delegates to a class'
+const FRAMEWORK = 'Slidev calls the default export of a setup file'
 
 const EXCEPTIONS = {
   'kits/slidev/packages/validator/src/measure/layout.mjs': { reason: IN_BROWSER, functions: ['measureLayout'] },
@@ -23,6 +24,18 @@ const EXCEPTIONS = {
   'kits/slidev/packages/validator/src/report.mjs': { reason: PUBLIC, functions: ['formatText', 'toJson'] },
   'kits/slidev/packages/validator/src/versions.mjs': { reason: PUBLIC, functions: ['selfInfo', 'resolvedToolkitVersion', 'compat'] },
   'kits/slidev/packages/validator/src/rules/index.mjs': { reason: PUBLIC, functions: ['ruleById', 'knownRuleIds', 'ruleCatalog'] },
+  'kits/slidev/packages/speaker-profiles/profiles.mjs': {
+    reason: PUBLIC,
+    functions: ['findProfilesRoot', 'profilePath', 'listProfiles', 'resolveSpeaker', 'hasCurrentFile', 'isValidName', 'readProfile', 'writeProfile'],
+  },
+  'kits/slidev/packages/speaker-profiles/identity.mjs': {
+    reason: PUBLIC,
+    functions: ['chapterLabel', 'normalise', 'hashContent', 'walkMarkdownFiles', 'indexMarkdownFiles', 'titleOf', 'slugify'],
+  },
+  'kits/slidev/packages/speaker-profiles/stamp.mjs': { reason: PUBLIC, functions: ['globToRegExp', 'collectSlides', 'stampSlides', 'hasProfilesDir'] },
+  'kits/slidev/packages/speaker-profiles/setup/preparser.ts': { reason: FRAMEWORK, functions: ['default'] },
+  'kits/slidev/packages/speaker-profiles/setup/shortcuts.ts': { reason: FRAMEWORK, functions: ['default'] },
+  'kits/slidev/packages/speaker-profiles/setup/vite-plugins.ts': { reason: FRAMEWORK, functions: ['default'] },
 }
 
 const DECLARATION = /^(?:export )?(?:default )?(?:async )?function\b\s*\*?\s*(\w*)/gm
