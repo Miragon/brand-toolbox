@@ -6,7 +6,7 @@
   },
   "overrides": [
     {
-      "files": ["kits/slidev/packages/validator/**", "kits/slidev/packages/create-deck/**", "kits/slidev/packages/speaker-profiles/**", "kits/hub/packages/hub-template/lib/**", "kits/hub/packages/hub-template/auslieferung/schutz/**"],
+      "files": ["kits/slidev/packages/validator/**", "kits/slidev/packages/create-deck/**", "kits/slidev/packages/speaker-profiles/**", "kits/hub/packages/hub-template/**"],
       "rules": {
         "max-classes-per-file": ["error", 1],
         "import/no-cycle": "error",
@@ -17,6 +17,11 @@
     {
       // A test of a whole scaffold run lists every file it expects: splitting it would hide what one run emits.
       "files": ["kits/slidev/packages/create-deck/test/scaffold.test.mjs"],
+      "rules": { "max-lines-per-function": "off" }
+    },
+    {
+      // Each of these tests plays a scaffold, a build or a CI run of a hub through from start to end.
+      "files": ["kits/hub/packages/hub-template/test/{bauen,ci,kundenseite,nachpruefen,scaffold,termine}.test.mjs", "kits/hub/packages/hub-template/test/{beispiel.check,skill}.mjs"],
       "rules": { "max-lines-per-function": "off" }
     }
   ]

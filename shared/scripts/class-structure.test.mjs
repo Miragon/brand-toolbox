@@ -12,13 +12,13 @@ const PACKAGES = [
   'kits/slidev/packages/validator',
   'kits/slidev/packages/create-deck',
   'kits/slidev/packages/speaker-profiles',
-  'kits/hub/packages/hub-template/lib/hub',
-  'kits/hub/packages/hub-template/auslieferung/schutz',
+  'kits/hub/packages/hub-template',
 ]
 
 const IN_BROWSER = 'Playwright serialises it into the browser page'
 const PUBLIC = 'public export, a thin entry that delegates to a class'
 const FRAMEWORK = 'Slidev calls the default export of a setup file'
+const NETLIFY = 'Netlify calls the default export of a function file'
 
 const EXCEPTIONS = {
   'kits/slidev/packages/validator/src/measure/layout.mjs': { reason: IN_BROWSER, functions: ['measureLayout'] },
@@ -42,6 +42,11 @@ const EXCEPTIONS = {
   'kits/slidev/packages/speaker-profiles/setup/preparser.ts': { reason: FRAMEWORK, functions: ['default'] },
   'kits/slidev/packages/speaker-profiles/setup/shortcuts.ts': { reason: FRAMEWORK, functions: ['default'] },
   'kits/slidev/packages/speaker-profiles/setup/vite-plugins.ts': { reason: FRAMEWORK, functions: ['default'] },
+  'kits/hub/packages/hub-template/scaffold.mjs': {
+    reason: PUBLIC,
+    functions: ['latestDocsStarterVersion', 'checkDocsStarterVersion', 'writeHub', 'addHubToDeck', 'nextStepsText'],
+  },
+  'kits/hub/packages/hub-template/auslieferung/termine.mjs': { reason: NETLIFY, functions: ['termine'] },
   'kits/hub/packages/hub-template/lib/hub/config.mjs': { reason: PUBLIC, functions: ['resolveConfig', 'loginPath', 'startPath', 'langOf'] },
   'kits/hub/packages/hub-template/lib/hub/gate.mjs': { reason: PUBLIC, functions: ['createGate'] },
   'kits/hub/packages/hub-template/lib/hub/login.mjs': { reason: PUBLIC, functions: ['safeTarget', 'createLogin'] },
@@ -59,7 +64,7 @@ const functionsIn = (source) => [
   ...[...source.matchAll(DEFAULT_ARROW)].map(() => 'default'),
 ]
 
-const SHIPPED = '{*,{access,bin,config,setup,src}/**/*}.{mjs,js,ts}'
+const SHIPPED = '{*,{auslieferung,bin,config,lib,setup,src}/**/*}.{mjs,js,ts}'
 
 for (const dir of PACKAGES) {
   test(`${dir} keeps its behaviour in classes`, () => {
