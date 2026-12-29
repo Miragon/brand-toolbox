@@ -7,8 +7,8 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { evaluateOverlay, evaluateSlide } from '../src/safe-area/evaluate.mjs'
-import { reservedZone } from '../src/safe-area/reserved-zone.mjs'
+import { evaluateOverlay, evaluateSlide } from '../../src/safe-area/evaluate.mjs'
+import { reservedZone } from '../../src/safe-area/reserved-zone.mjs'
 
 const CANVAS = { width: 980, height: 552 }
 
@@ -152,7 +152,7 @@ test('previously-green slide: a realistic clean layout stays clean', () => {
 // anywhere across the slide must end 12px (0.75rem) above the footer text.
 test('toolkit config: the footer band spans the full width with a 0.75rem gap', async () => {
   const { readFileSync } = await import('node:fs')
-  const config = JSON.parse(readFileSync(new URL('../../toolkit/global/safe-areas.json', import.meta.url), 'utf8'))
+  const config = JSON.parse(readFileSync(new URL('../../../toolkit/global/safe-areas.json', import.meta.url), 'utf8'))
   const descriptor = config.overlays.find((o) => o.id === 'page-display')
   const instance = { descriptor, rect: { ...footerRect } }
   const bandTop = footerRect.top - 12

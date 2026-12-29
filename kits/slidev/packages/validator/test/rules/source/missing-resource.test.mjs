@@ -1,39 +1,19 @@
-// `missing-resource`: which paths on a slide count (pure), and which of them a deck
-// serves, run through `validate()` with the reference deck's own Vite config.
+// Which paths on a slide count (pure), and which of them a deck serves, run through
+// `validate()` with the reference deck's own Vite config.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 
-import { validate } from '../src/index.mjs'
-import { findResourcePaths } from '../src/slide-scan/resource-paths.mjs'
+import { findResourcePaths } from '../../../src/slide-scan/resource-paths.mjs'
+import { validateDeck } from '../../support/deck-root.mjs'
 
-const VITE_CONFIG = readFileSync(new URL('../../../deck/vite.config.ts', import.meta.url), 'utf8')
+const VITE_CONFIG = readFileSync(new URL('../../../../../deck/vite.config.ts', import.meta.url), 'utf8')
 const IMAGE = 'deck/chapter/01-intro/resources/idea.png'
 
 const pathsIn = (source) => findResourcePaths(source).map(({ path }) => path)
 
-/** Validate a deck made of `files` (path → content) and return the rule's result. */
-async function check(files, rules = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'validator-resources-'))
-  const previousRoot = process.env.SLIDEV_VALIDATOR_ROOT
-  process.env.SLIDEV_VALIDATOR_ROOT = root
-  try {
-    const config = `export default ${JSON.stringify({ extends: ['@miragon/slidev-validator/recommended'], rules })}`
-    for (const [path, content] of Object.entries({ 'slidev-validator.config.mjs': config, ...files })) {
-      mkdirSync(dirname(join(root, path)), { recursive: true })
-      writeFileSync(join(root, path), content)
-    }
-    const { results } = await validate()
-    return results.find((result) => result.rule.id === 'missing-resource')
-  } finally {
-    if (previousRoot === undefined) delete process.env.SLIDEV_VALIDATOR_ROOT
-    else process.env.SLIDEV_VALIDATOR_ROOT = previousRoot
-    rmSync(root, { recursive: true, force: true })
-  }
-}
+const check = (files, rules = {}) => validateDeck('missing-resource', files, { rules })
 
 // --- Which paths count ------------------------------------------------------
 

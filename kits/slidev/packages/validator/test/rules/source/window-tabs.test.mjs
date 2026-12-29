@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { scanWindowSlide } from '../src/slide-scan/window-tabs.mjs'
+
+import { scanWindowSlide } from '../../../src/slide-scan/window-tabs.mjs'
+import { ruleById } from '../../../src/rules/index.mjs'
+import { checkSlides } from '../../support/deck-root.mjs'
 
 test('a window slide with well-formed tabs passes', () => {
   const frontmatter = {
@@ -44,4 +47,13 @@ test('a tab without label, with an unknown key or a wrong type is reported', () 
 test('tabs that is not a list is reported', () => {
   const [reason] = scanWindowSlide({ layout: 'window', tabs: { label: 'a' } })
   assert.ok(reason.includes('must be a list'))
+})
+
+test('the rule reports the slide with its file and line, and passes a clean one', async () => {
+  const rule = ruleById('window-tabs')
+  const [violation, ...others] = await checkSlides(rule, '---\nlayout: window\ntabs:\n  - Main.kt\n---\n')
+  assert.deepEqual(others, [])
+  assert.deepEqual([violation.file, violation.line], ['deck/slides.md', 1])
+  assert.match(violation.message, /^tabs\[0\] must be an object/)
+  assert.deepEqual(await checkSlides(rule, '---\nlayout: window\ntabs:\n  - label: Main.kt\n---\n'), [])
 })
