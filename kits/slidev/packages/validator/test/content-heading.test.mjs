@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { scanHeading } from '../src/rules/source/content-heading.mjs'
+import { scanHeading } from '../src/slide-scan/heading.mjs'
 
 test('short single-line heading passes', () => {
   assert.deepEqual(scanHeading('Slides are Markdown', 'content'), [])

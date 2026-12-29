@@ -1,4 +1,4 @@
-import { linesWhere, withoutNotes } from '../../text.mjs'
+import { findEmojis } from '../../slide-scan/characters.mjs'
 import { SourceRule } from '../source-rule.mjs'
 
 /**
@@ -9,14 +9,6 @@ import { SourceRule } from '../source-rule.mjs'
  * `no-html-entities`). Same `\p{Extended_Pictographic}` test as before. Speaker-note
  * comments are exempt.
  */
-
-const EMOJI = /\p{Extended_Pictographic}/u
-
-/** Pure core (fixture-free, testable): 1-based line numbers of every emoji outside speaker notes. */
-export function findEmojis(source) {
-  return linesWhere(withoutNotes(source), (line) => EMOJI.test(line))
-}
-
 export class NoEmoji extends SourceRule {
   constructor() {
     super({

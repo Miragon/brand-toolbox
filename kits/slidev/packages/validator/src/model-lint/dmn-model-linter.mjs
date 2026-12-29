@@ -1,6 +1,7 @@
 import Linter from 'dmnlint/lib/linter'
 import NodeResolver from 'dmnlint/lib/resolver/node-resolver'
-import { ModelLinter, requireFrom } from './model-linter.mjs'
+import { ModelLinter } from './model-linter.mjs'
+import { requireFrom } from './require-from.mjs'
 
 export class DmnModelLinter extends ModelLinter {
   constructor(deck) {

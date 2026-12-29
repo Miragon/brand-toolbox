@@ -12,3 +12,6 @@ export const lineOf = (text, offset) => text.slice(0, offset).split('\n').length
 
 /** 1-based numbers of the lines `matches` accepts. */
 export const linesWhere = (text, matches) => text.split('\n').flatMap((line, index) => (matches(line) ? [index + 1] : []))
+
+/** The first line of what a caught value says; the rest is a stack or a hint of the tool that threw it. */
+export const firstLineOf = (err) => String(err?.message ?? err).split('\n')[0]

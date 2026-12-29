@@ -7,8 +7,8 @@
  */
 
 import { readFileSync, existsSync } from 'node:fs'
-import { Deck } from '../../../deck.mjs'
-import { Toolkit } from '../../../toolkit.mjs'
+import { Deck } from '../deck.mjs'
+import { Toolkit } from '../toolkit.mjs'
 
 let cached = null
 

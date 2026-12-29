@@ -8,6 +8,7 @@
  * content, so measuring both against it puts them in one comparable space. Returns
  * { overlays, content, exceptions, frame } or null when the slide is not rendered.
  */
+// oxlint-disable-next-line max-lines-per-function -- Playwright serialises it into the page as one piece
 export function measureSafeArea({ n, overlaySel, canvas }) {
   const root = document.querySelector(`.slidev-page-${n}:not(.disable-view-transition)`)
   if (!root) return null

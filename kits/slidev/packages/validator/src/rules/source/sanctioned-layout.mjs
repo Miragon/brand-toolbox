@@ -11,21 +11,6 @@ import { SourceRule } from '../source-rule.mjs'
 const BUILTIN_LAYOUTS = ['default']
 
 /**
- * The theme's archetypes, one .vue file per layout, plus the custom layouts a deck
- * legitimately defines under its OWN `deck/layouts/`. Slidev natively resolves those, so
- * a deck adding an on-brand archetype there is using a real, working layout — not a
- * freehand drift.
- */
-function sanctionedLayouts(deck) {
-  const own = [new Toolkit(deck).layoutsDir, join(deck.dir, 'layouts')]
-    .filter((dir) => existsSync(dir))
-    .flatMap((dir) => readdirSync(dir))
-    .filter((name) => name.endsWith('.vue'))
-    .map((name) => name.slice(0, -'.vue'.length))
-  return new Set([...BUILTIN_LAYOUTS, ...own])
-}
-
-/**
  * Consistency guardrail: every slide must opt into a layout archetype, so no slide
  * silently falls back to a freehand/default rendering that drifts off the design
  * system. The allowed set is DERIVED (never hardcoded) from the installed toolkit's
@@ -43,7 +28,7 @@ export class SanctionedLayout extends SourceRule {
   }
 
   findViolations({ deck, slideFiles }) {
-    const allowed = sanctionedLayouts(deck)
+    const allowed = this.#sanctionedLayouts(deck)
     const list = [...allowed].sort().join(', ')
     const problemWith = (layout) => {
       if (!layout) return `no layout: declared. Add one of: ${list}`
@@ -55,5 +40,20 @@ export class SanctionedLayout extends SourceRule {
         .filter(({ problem }) => problem)
         .map(({ line, problem }) => file.violation(problem, line)),
     )
+  }
+
+  /**
+   * The theme's archetypes, one .vue file per layout, plus the custom layouts a deck
+   * legitimately defines under its OWN `deck/layouts/`. Slidev natively resolves those, so
+   * a deck adding an on-brand archetype there is using a real, working layout — not a
+   * freehand drift.
+   */
+  #sanctionedLayouts(deck) {
+    const own = [new Toolkit(deck).layoutsDir, join(deck.dir, 'layouts')]
+      .filter((dir) => existsSync(dir))
+      .flatMap((dir) => readdirSync(dir))
+      .filter((name) => name.endsWith('.vue'))
+      .map((name) => name.slice(0, -'.vue'.length))
+    return new Set([...BUILTIN_LAYOUTS, ...own])
   }
 }

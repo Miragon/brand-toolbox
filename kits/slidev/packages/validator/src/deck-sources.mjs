@@ -2,7 +2,8 @@ import { Deck } from './deck.mjs'
 import { BpmnModelLinter } from './model-lint/bpmn-model-linter.mjs'
 import { DmnModelLinter } from './model-lint/dmn-model-linter.mjs'
 import { ServedResources } from './served-resources.mjs'
-import { SlideFile, SourceFile } from './source-file.mjs'
+import { SlideFile } from './slide-file.mjs'
+import { SourceFile } from './source-file.mjs'
 
 /**
  * What a source rule checks. The async work (Slidev's loader, bpmnlint, dmnlint, the

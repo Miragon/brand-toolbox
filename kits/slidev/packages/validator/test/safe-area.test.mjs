@@ -7,7 +7,8 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { evaluateOverlay, evaluateSlide, reservedZone } from '../src/rules/rendered/safe-area/model.mjs'
+import { evaluateOverlay, evaluateSlide } from '../src/safe-area/evaluate.mjs'
+import { reservedZone } from '../src/safe-area/reserved-zone.mjs'
 
 const CANVAS = { width: 980, height: 552 }
 

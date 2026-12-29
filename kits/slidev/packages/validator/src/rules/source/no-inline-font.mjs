@@ -1,4 +1,4 @@
-import { linesWithInlineStyle } from './inline-style.mjs'
+import { findInlineFonts } from '../../slide-scan/inline-style.mjs'
 import { SourceRule } from '../source-rule.mjs'
 
 /**
@@ -10,10 +10,6 @@ import { SourceRule } from '../source-rule.mjs'
  * pure source scan. Code samples do not count: an
  * illustrative `style="font-family: …"` inside a code sample is not flagged.
  */
-
-/** Pure core (fixture-free, testable): 1-based line numbers of inline `font-family` in author content. */
-export const findInlineFonts = (source) => linesWithInlineStyle(source, 'font-family')
-
 export class NoInlineFont extends SourceRule {
   constructor() {
     super({

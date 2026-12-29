@@ -1,4 +1,4 @@
-import MarkdownIt from 'markdown-it'
+import { countNestedLists } from '../../slide-scan/nested-lists.mjs'
 import { SourceRule } from '../source-rule.mjs'
 
 /**
@@ -10,25 +10,6 @@ import { SourceRule } from '../source-rule.mjs'
  * a list is a nested level, mirroring the old rendered selector `ul ul, ul ol, …`.
  * Only the body is scanned (frontmatter YAML lists are component props, not bullets).
  */
-
-const md = new MarkdownIt({ html: true })
-
-/** Pure core (fixture-free, testable): how many list levels open while already inside a list. */
-export function countNestedLists(content) {
-  if (typeof content !== 'string' || !content.trim()) return 0
-  let depth = 0
-  let nested = 0
-  for (const t of md.parse(content, {})) {
-    if (/(?:bullet|ordered)_list_open/.test(t.type)) {
-      depth++
-      if (depth >= 2) nested++
-    } else if (/(?:bullet|ordered)_list_close/.test(t.type)) {
-      depth--
-    }
-  }
-  return nested
-}
-
 export class NoNestedBullets extends SourceRule {
   constructor() {
     super({

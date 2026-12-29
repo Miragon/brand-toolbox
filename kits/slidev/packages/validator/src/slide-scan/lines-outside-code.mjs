@@ -1,27 +1,8 @@
-import { blank, withoutNotes } from '../../text.mjs'
+import { blank, withoutNotes } from '../text.mjs'
+import { CodeFence } from './code-fence.mjs'
 
-const FENCE = /^\s*(?<marker>`{3,}|~{3,})(?<info>.*)$/
 const INLINE_CODE = /(`+)(?!`).*?(?<!`)\1(?!`)/g
 const COMMENTED_OUT_KEY = /^\s*#\s*[\w-]+:\s.*$/
-
-/** The line that opens a fenced code block, and the only one that knows what closes it. */
-class CodeFence {
-  #marker
-
-  static openedBy(line) {
-    const { marker, info } = line.match(FENCE)?.groups ?? {}
-    return marker && !info.includes('`') ? new CodeFence(marker) : undefined
-  }
-
-  constructor(marker) {
-    this.#marker = marker
-  }
-
-  isClosedBy(line) {
-    const { marker, info } = line.match(FENCE)?.groups ?? {}
-    return Boolean(marker?.startsWith(this.#marker)) && info.trim() === ''
-  }
-}
 
 /**
  * The lines of a slide file with everything emptied that no slide shows: speaker notes,

@@ -1,8 +1,9 @@
 import { DeckWindow } from './deck-window.mjs'
-import { measureSlide } from './rules/rendered/measure.mjs'
-import { loadSafeAreaConfig } from './rules/rendered/safe-area/config.mjs'
-import { measureSafeArea } from './rules/rendered/safe-area/measure.mjs'
-import { describeChange, measureLayout } from './rules/rendered/window-size-independent.mjs'
+import { describeChange } from './layout-change.mjs'
+import { measureLayout } from './measure/layout.mjs'
+import { measureSafeArea } from './measure/safe-area.mjs'
+import { measureSlide } from './measure/slide.mjs'
+import { loadSafeAreaConfig } from './safe-area/config.mjs'
 import { ensureSameStyles } from './same-styles.mjs'
 
 /** The Slidev canvas is a fixed 16:9 box. */

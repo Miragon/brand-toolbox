@@ -276,12 +276,15 @@ reproducible.
   `src/rules/index.mjs`. A `SourceRule` implements `findViolations(sources)`; a
   `RenderedRule` implements `evaluate(measurement, slide)` and names the per-slide
   measurement it `consumes`.
+- `src/slide-scan/`, `src/brand/`, `src/safe-area/` — what the rules look for, as functions
+  from text or rectangles to findings, tested without a deck.
+- `src/measure/` — the functions the rendered run executes inside the page, one per measurement.
 - `src/deck-sources.mjs` — what the source rules check: the deck's slide files and diagrams,
   the lint findings of its models and the resources it serves (`src/served-resources.mjs`).
   Resolved once per run, because Slidev's loader, bpmnlint, dmnlint and the deck's Vite
   config are async.
 - `src/model-lint/` — one linter class per modelling language. `LintConfig` finds the lint
-  config of a model and the packages it names.
+  config of a model, `PackageLookup` the packages it names.
 - `src/rendered-runner.mjs` — boots/reuses Slidev, drives Chromium, measures: a
   `SlideMeasurer` takes every measurement of a slide from one or two `DeckWindow`s.
 - `src/deck.mjs` — file discovery, from the deck entry (`deck/slides.md`, or

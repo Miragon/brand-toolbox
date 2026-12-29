@@ -16,10 +16,6 @@ const ALLOWED = new Set(['template', 'component', 'slot', 'transition', 'transit
  */
 const TAG = /<\/?([A-Za-z][A-Za-z0-9-]*)(?=[\s/>])/g
 
-const isAllowed = (tag) => /^[A-Z]/.test(tag) || tag.startsWith('v-') || ALLOWED.has(tag)
-
-const rawTagsIn = (line) => [...line.matchAll(TAG)].map(([, tag]) => tag).filter((tag) => !isAllowed(tag))
-
 export class NoRawHtml extends SourceRule {
   constructor() {
     super({
@@ -34,7 +30,15 @@ export class NoRawHtml extends SourceRule {
     return slideFiles.flatMap((file) =>
       withoutCodeAndNotes(file.text)
         .split('\n')
-        .flatMap((line, index) => rawTagsIn(line).map((tag) => file.violation(`<${tag}>  →  ${line.trim()}`, index + 1))),
+        .flatMap((line, index) => this.#rawTagsIn(line).map((tag) => file.violation(`<${tag}>  →  ${line.trim()}`, index + 1))),
     )
+  }
+
+  #rawTagsIn(line) {
+    return [...line.matchAll(TAG)].map(([, tag]) => tag).filter((tag) => !this.#isAllowed(tag))
+  }
+
+  #isAllowed(tag) {
+    return /^[A-Z]/.test(tag) || tag.startsWith('v-') || ALLOWED.has(tag)
   }
 }

@@ -1,4 +1,4 @@
-import { linesWithInlineStyle } from './inline-style.mjs'
+import { findRestyledBullets } from '../../slide-scan/inline-style.mjs'
 import { SourceRule } from '../source-rule.mjs'
 
 /**
@@ -9,10 +9,6 @@ import { SourceRule } from '../source-rule.mjs'
  * in the source. Pure source scan. Code samples do
  * not count: an illustrative `style="list-style: …"` in a sample is not flagged.
  */
-
-/** Pure core (fixture-free, testable): 1-based line numbers of inline `list-style` in author content. */
-export const findRestyledBullets = (source) => linesWithInlineStyle(source, 'list-style')
-
 export class NoRestyledBullets extends SourceRule {
   constructor() {
     super({

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { scanWindowSlide } from '../src/rules/source/window-tabs.mjs'
+import { scanWindowSlide } from '../src/slide-scan/window-tabs.mjs'
 
 test('a window slide with well-formed tabs passes', () => {
   const frontmatter = {

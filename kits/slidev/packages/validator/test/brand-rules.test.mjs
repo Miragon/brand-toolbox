@@ -13,12 +13,19 @@ import assert from 'node:assert/strict'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { findOffPaletteColors, blankComments, parseHex, parseRgbFn, toHex, allowedFor } from '../src/rules/source/brand-palette.mjs'
-import { checkLogoSvg, normalizeFill } from '../src/rules/source/brand-logo-asset.mjs'
-import { definedTokens, undefinedUsages } from '../src/rules/source/brand-token-defined.mjs'
+import { Color } from '../src/brand/color.mjs'
+import { blankComments } from '../src/brand/comments.mjs'
+import { checkLogoSvg, normalizeFill } from '../src/brand/logo-svg.mjs'
+import { findOffPaletteColors } from '../src/brand/off-palette-colors.mjs'
+import { Palette } from '../src/brand/palette.mjs'
+import { definedTokens, undefinedUsages } from '../src/brand/tokens.mjs'
 import { ruleById } from '../src/rules/index.mjs'
 import required from '../src/presets/required.mjs'
 import recommended from '../src/presets/recommended.mjs'
+
+const { parseHex, parseRgb: parseRgbFn } = Color
+const toHex = (color) => color.hex
+const allowedFor = (relPath) => Palette.forFile(relPath)
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = join(TEST_DIR, '..', '..', '..')

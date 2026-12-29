@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 import { validate } from '../src/index.mjs'
-import { findResourcePaths } from '../src/rules/source/missing-resource.mjs'
+import { findResourcePaths } from '../src/slide-scan/resource-paths.mjs'
 
 const VITE_CONFIG = readFileSync(new URL('../../../deck/vite.config.ts', import.meta.url), 'utf8')
 const IMAGE = 'deck/chapter/01-intro/resources/idea.png'

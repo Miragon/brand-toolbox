@@ -1,8 +1,23 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { definedTokens, undefinedUsages } from '../../brand/tokens.mjs'
 import { SourceFile } from '../../source-file.mjs'
-import { lineOf } from '../../text.mjs'
 import { SourceRule } from '../source-rule.mjs'
+
+/** Where a token may be DEFINED. theme.css is the single token file by design. */
+const DEFINITION_FILES = ['packages/toolkit/styles/theme.css']
+
+/** Where a token may be USED (`deck/` stands for the deck's folder, see `Deck.glob`). */
+const USAGE_GLOBS = [
+  'packages/toolkit/**/*.vue',
+  'packages/toolkit/**/*.css',
+  'packages/toolkit/**/*.ts',
+  'deck/**/*.md',
+  'deck/**/*.vue',
+]
+
+/** Directory names never worth walking. */
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.slidev', 'coverage'])
 
 /**
  * Every `var(--miragon-*)` must resolve to a token that theme.css actually defines.
@@ -25,47 +40,6 @@ import { SourceRule } from '../source-rule.mjs'
  *     (`var(--miragon-gradient-${accent})` in a Vue binding) cannot be resolved
  *     statically and is skipped rather than guessed at.
  */
-
-/** Where a token may be DEFINED. theme.css is the single token file by design. */
-const DEFINITION_FILES = ['packages/toolkit/styles/theme.css']
-
-/** Where a token may be USED (`deck/` stands for the deck's folder, see `Deck.glob`). */
-const USAGE_GLOBS = [
-  'packages/toolkit/**/*.vue',
-  'packages/toolkit/**/*.css',
-  'packages/toolkit/**/*.ts',
-  'deck/**/*.md',
-  'deck/**/*.vue',
-]
-
-const DEFINITION = /^\s*(--miragon-[a-z0-9-]+)\s*:/gm
-/** A literal, closed reference. `[^)]*` keeps `var(--x, fallback)` in scope. */
-const USAGE = /var\(\s*(--miragon-[a-z0-9-]+)\s*[),]/g
-
-/** Pure core (fixture-free, testable): the token names a stylesheet defines. */
-export function definedTokens(css) {
-  return new Set([...css.matchAll(DEFINITION)].map((m) => m[1]))
-}
-
-/**
- * Pure core: every literal `var(--miragon-*)` in a source file that is not in
- * `defined`. Returns `{ token, line }[]`.
- *
- * A `var(--x, fallback)` with a fallback still counts as undefined: the fallback
- * hides the breakage at render time, but the token is gone and the intent is lost.
- * That is worth one line of report, not silence.
- */
-export function undefinedUsages(src, defined) {
-  const out = []
-  for (const m of src.matchAll(USAGE)) {
-    if (!defined.has(m[1])) out.push({ token: m[1], line: lineOf(src, m.index) })
-  }
-  return out
-}
-
-/** Directory names never worth walking. */
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.slidev', 'coverage'])
-
 export class BrandTokenDefined extends SourceRule {
   constructor() {
     super({

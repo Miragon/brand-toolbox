@@ -1,12 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { firstLineOf } from '../text.mjs'
 import { LintConfig } from './lint-config.mjs'
-
-const require = createRequire(import.meta.url)
-
-/** Something keeps the model from being linted. That is a finding too: no model is skipped silently. */
-class Unlintable extends Error {}
+import { Unlintable } from './unlintable.mjs'
 
 /**
  * Lints the deck's models of one language. Every report of the linter becomes a finding,
@@ -47,13 +43,13 @@ export class ModelLinter {
   async #lintModel(file) {
     const messages = []
     try {
-      const xml = await orUnlintable('cannot read the model', () => readFileSync(file, 'utf8'))
+      const xml = await Unlintable.ifThrows('cannot read the model', () => readFileSync(file, 'utf8'))
       const config = LintConfig.of(file, { rcNames: this.rcNames(xml), bundled: this.#bundledConfig, deck: this.#deck })
       const badConfig = `cannot use the lint config ${this.#deck.relative(config.path)}`
-      const moddle = await orUnlintable(badConfig, () => this.createModdle(config.moddleExtensions()))
-      const model = await orUnlintable('cannot parse the model', () => moddle.fromXML(xml))
-      messages.push(...(model.warnings ?? []).map((warning) => describe({ id: warning.element?.id, message: `import warning: ${firstLine(warning)}` })))
-      messages.push(...(await orUnlintable(badConfig, () => this.#report(model, config))))
+      const moddle = await Unlintable.ifThrows(badConfig, () => this.createModdle(config.moddleExtensions()))
+      const model = await Unlintable.ifThrows('cannot parse the model', () => moddle.fromXML(xml))
+      messages.push(...(model.warnings ?? []).map((warning) => this.#describe({ id: warning.element?.id, message: `import warning: ${firstLineOf(warning)}` })))
+      messages.push(...(await Unlintable.ifThrows(badConfig, () => this.#report(model, config))))
     } catch (err) {
       if (!(err instanceof Unlintable)) throw err
       messages.push(err.message)
@@ -64,27 +60,10 @@ export class ModelLinter {
   async #report(model, config) {
     const linter = new this.#Linter({ config: config.content, resolver: new this.#NodeResolver({ require: config.require }) })
     const reports = await linter.lint(model.rootElement)
-    return Object.entries(reports).flatMap(([rule, found]) => found.map((report) => describe(report, rule)))
+    return Object.entries(reports).flatMap(([rule, found]) => found.map((report) => this.#describe(report, rule)))
   }
-}
 
-async function orUnlintable(problem, step) {
-  try {
-    return await step()
-  } catch (err) {
-    throw new Unlintable(`${problem}: ${firstLine(err)}`)
+  #describe({ id, message }, rule) {
+    return `${id ? `${id}: ` : ''}${message}${rule ? ` (${rule})` : ''}`
   }
-}
-
-function describe({ id, message }, rule) {
-  return `${id ? `${id}: ` : ''}${message}${rule ? ` (${rule})` : ''}`
-}
-
-function firstLine(err) {
-  return String(err?.message ?? err).split('\n')[0]
-}
-
-/** Load a linter's own dependency, so parser and linter stay on versions that belong together. */
-export function requireFrom(owner, id) {
-  return createRequire(require.resolve(owner))(id)
 }

@@ -1,4 +1,4 @@
-import { linesWhere, withoutNotes } from '../../text.mjs'
+import { findEmDashes } from '../../slide-scan/characters.mjs'
 import { SourceRule } from '../source-rule.mjs'
 
 /**
@@ -10,12 +10,6 @@ import { SourceRule } from '../source-rule.mjs'
  * `—` in the source is the only way one can reach the DOM. Speaker-note comments
  * (`<!-- … -->`) are exempt: notes may be in another language and use em-dashes.
  */
-
-/** Pure core (fixture-free, testable): 1-based line numbers of every em-dash outside speaker notes. */
-export function findEmDashes(source) {
-  return linesWhere(withoutNotes(source), (line) => line.includes('—'))
-}
-
 export class NoEmDash extends SourceRule {
   constructor() {
     super({

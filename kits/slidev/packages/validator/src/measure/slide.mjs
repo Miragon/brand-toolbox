@@ -6,6 +6,7 @@
  * This function is serialized and executed inside the page by Playwright, so it
  * must be fully self-contained (no imports, no closure over module scope).
  */
+// oxlint-disable-next-line max-lines-per-function -- Playwright serialises it into the page as one piece
 export function measureSlide(n) {
   /**
    * `:not(.disable-view-transition)` selects the live presentation slide and

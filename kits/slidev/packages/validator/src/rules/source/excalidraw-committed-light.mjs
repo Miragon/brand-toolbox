@@ -9,17 +9,6 @@ import { SourceRule } from '../source-rule.mjs'
  */
 const LIGHT = /^#(?:f9f7f7|ffffff)$/i
 
-function scanDiagram(svg) {
-  const [tag] = svg.match(/<svg\b[^>]*>/) ?? ['']
-  const reasons = /\bfilter=/.test(tag) ? ['dark-mode filter on <svg> (must be light)'] : []
-  const size = tag.match(/\bwidth="(\d+)"[^>]*\bheight="(\d+)"/)
-  if (!size) return reasons
-  const background = svg.match(new RegExp(`<rect x="0" y="0" width="${size[1]}" height="${size[2]}"[^>]*\\bfill="(#[0-9a-fA-F]{6})"`))?.[1]
-  if (!background) reasons.push('no full-canvas background rect (needs a light <rect> so it previews light)')
-  else if (!LIGHT.test(background)) reasons.push(`background ${background} is not light (must be #F9F7F7 or #FFFFFF)`)
-  return reasons
-}
-
 export class ExcalidrawCommittedLight extends SourceRule {
   constructor() {
     super({
@@ -31,6 +20,17 @@ export class ExcalidrawCommittedLight extends SourceRule {
   }
 
   findViolations({ diagrams }) {
-    return diagrams.flatMap((diagram) => scanDiagram(diagram.text).map((reason) => diagram.violation(reason)))
+    return diagrams.flatMap((diagram) => this.#reasonsAgainst(diagram.text).map((reason) => diagram.violation(reason)))
+  }
+
+  #reasonsAgainst(svg) {
+    const [tag] = svg.match(/<svg\b[^>]*>/) ?? ['']
+    const reasons = /\bfilter=/.test(tag) ? ['dark-mode filter on <svg> (must be light)'] : []
+    const size = tag.match(/\bwidth="(\d+)"[^>]*\bheight="(\d+)"/)
+    if (!size) return reasons
+    const background = svg.match(new RegExp(`<rect x="0" y="0" width="${size[1]}" height="${size[2]}"[^>]*\\bfill="(#[0-9a-fA-F]{6})"`))?.[1]
+    if (!background) reasons.push('no full-canvas background rect (needs a light <rect> so it previews light)')
+    else if (!LIGHT.test(background)) reasons.push(`background ${background} is not light (must be #F9F7F7 or #FFFFFF)`)
+    return reasons
   }
 }

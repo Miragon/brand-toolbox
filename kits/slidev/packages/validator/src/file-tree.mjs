@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, sep } from 'node:path'
 
 /** Dependencies, build output and tool caches: never a deck's own sources. */
 export const GENERATED_DIRS = new Set(['node_modules', '.git', 'dist', '.slidev', '.vite', 'coverage'])
@@ -23,4 +23,9 @@ export function filesBelow(dir, { skipDirs = GENERATED_DIRS } = {}) {
       if (!stats) return []
       return stats.isDirectory() ? filesBelow(path, { skipDirs }) : [path]
     })
+}
+
+/** The root-relative URL of every file below `dir`, as a web server serves the folder. */
+export function urlsBelow(dir) {
+  return filesBelow(dir, { skipDirs: new Set() }).map((file) => `/${relative(dir, file).split(sep).join('/')}`)
 }

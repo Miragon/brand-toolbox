@@ -5,11 +5,9 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { findEmDashes } from '../src/rules/source/no-em-dash.mjs'
-import { findEmojis } from '../src/rules/source/no-emoji.mjs'
-import { findInlineFonts } from '../src/rules/source/no-inline-font.mjs'
-import { findRestyledBullets } from '../src/rules/source/no-restyled-bullets.mjs'
-import { countNestedLists } from '../src/rules/source/no-nested-bullets.mjs'
+import { findEmDashes, findEmojis } from '../src/slide-scan/characters.mjs'
+import { findInlineFonts, findRestyledBullets } from '../src/slide-scan/inline-style.mjs'
+import { countNestedLists } from '../src/slide-scan/nested-lists.mjs'
 
 // --- no-em-dash -------------------------------------------------------------
 

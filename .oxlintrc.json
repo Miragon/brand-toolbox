@@ -1,6 +1,18 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["import", "oxc", "typescript", "unicorn"],
   "categories": {
     "correctness": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["kits/slidev/packages/validator/**"],
+      "rules": {
+        "max-classes-per-file": ["error", 1],
+        "import/no-cycle": "error",
+        "max-lines-per-function": ["error", { "max": 30, "skipBlankLines": true, "skipComments": true }],
+        "max-params": ["error", 4]
+      }
+    }
+  ]
 }

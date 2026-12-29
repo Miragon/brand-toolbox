@@ -1,6 +1,7 @@
 import Linter from 'bpmnlint/lib/linter'
 import NodeResolver from 'bpmnlint/lib/resolver/node-resolver'
-import { ModelLinter, requireFrom } from './model-linter.mjs'
+import { ModelLinter } from './model-linter.mjs'
+import { requireFrom } from './require-from.mjs'
 
 const ZEEBE_NAMESPACE = /xmlns:[\w.-]+\s*=\s*["']http:\/\/camunda\.org\/schema\/zeebe\/1\.0["']/
 

@@ -1,5 +1,5 @@
-import { evaluateSlide } from './safe-area/model.mjs'
-import { loadSafeAreaConfig } from './safe-area/config.mjs'
+import { loadSafeAreaConfig } from '../../safe-area/config.mjs'
+import { evaluateSlide } from '../../safe-area/evaluate.mjs'
 import { RenderedRule } from '../rendered-rule.mjs'
 
 /**
