@@ -16,7 +16,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { loadConfig, ConfigError } from '../src/config.mjs'
-import { runRenderedRules, summarize } from '../src/engine.mjs'
+import { runRules, summarize } from '../src/engine.mjs'
 import { RuleResult } from '../src/rule-result.mjs'
 import { renderedRules, ruleById, knownRuleIds } from '../src/rules/index.mjs'
 import { Deck } from '../src/deck.mjs'
@@ -212,7 +212,7 @@ test('rendered rules fire on bad metrics and map to error', async () => {
     blueHeads: 1, badCards: 2,
   }
   const measured = [{ slide: 5, file: 'deck/chapter/01-intro/01-intro.md', metrics: badMetrics }]
-  const results = runRenderedRules(renderedRules, cfg, measured)
+  const results = runRules(renderedRules, cfg, { measured })
   const byId = Object.fromEntries(results.map((r) => [r.rule.id, r]))
   for (const id of ['element-overflow', 'heading-black', 'card-white']) {
     assert.equal(byId[id].status, 'error', `${id} should error on bad metrics`)
@@ -223,13 +223,13 @@ test('rendered rules fire on bad metrics and map to error', async () => {
 test('rendered rules pass on clean metrics', async () => {
   const cfg = await withConfig(`export default { extends: ['@miragon/slidev-validator/recommended'] }`)
   const ok = { cw: 980, ch: 552, right: 980, contentBottom: 500, blueHeads: 0, badCards: 0 }
-  const results = runRenderedRules(renderedRules, cfg, [{ slide: 1, file: 'deck/slides.md', metrics: ok }])
+  const results = runRules(renderedRules, cfg, { measured: [{ slide: 1, file: 'deck/slides.md', metrics: ok }] })
   assert.equal(summarize(results).failed, false)
 })
 
 test('rendered rules are skipped (not applicable) when the run did not happen', async () => {
   const cfg = await withConfig(`export default { extends: ['@miragon/slidev-validator/recommended'] }`)
-  const results = runRenderedRules(renderedRules, cfg, null)
+  const results = runRules(renderedRules, cfg, {})
   assert.ok(results.every((r) => r.status === 'skipped'))
 })
 

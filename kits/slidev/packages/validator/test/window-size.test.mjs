@@ -7,10 +7,12 @@ import { execFileSync } from 'node:child_process'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { windowSizeIndependent, describeChange } from '../src/rules/rendered/window-size-independent.mjs'
-import { runRenderedRules } from '../src/engine.mjs'
+import { WindowSizeIndependent, describeChange } from '../src/rules/rendered/window-size-independent.mjs'
+import { runRules } from '../src/engine.mjs'
 import { loadConfig } from '../src/config.mjs'
 import { Deck } from '../src/deck.mjs'
+
+const windowSizeIndependent = new WindowSizeIndependent()
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url))
 const CLI = join(TEST_DIR, '..', 'bin', 'index.mjs')
@@ -59,7 +61,7 @@ test('a slide measured in one window only is not judged', () => {
 test('the engine hands the rule the windowLayouts measurement and fails the deck', async () => {
   const config = await loadConfig()
   const measured = [{ slide: 9, file: 'example.md', metrics: {}, safeArea: null, windowLayouts: windowLayouts([title(41, '33.66px')], [title(96, '46.4px')]) }]
-  const [result] = runRenderedRules([windowSizeIndependent], config, measured)
+  const [result] = runRules([windowSizeIndependent], config, { measured })
   assert.equal(result.status, 'error')
   assert.equal(result.errors.length, 1)
 })

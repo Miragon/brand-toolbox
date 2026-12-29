@@ -27,11 +27,11 @@ import { WindowTabs } from './source/window-tabs.mjs'
 import { BpmnLint } from './source/bpmn-lint.mjs'
 import { DmnLint } from './source/dmn-lint.mjs'
 
-import { elementOverflow } from './rendered/element-overflow.mjs'
-import { headingBlack } from './rendered/heading-black.mjs'
-import { cardWhite } from './rendered/card-white.mjs'
-import { overlaySafeArea } from './rendered/overlay-safe-area.mjs'
-import { windowSizeIndependent } from './rendered/window-size-independent.mjs'
+import { ElementOverflow } from './rendered/element-overflow.mjs'
+import { HeadingBlack } from './rendered/heading-black.mjs'
+import { CardWhite } from './rendered/card-white.mjs'
+import { OverlaySafeArea } from './rendered/overlay-safe-area.mjs'
+import { WindowSizeIndependent } from './rendered/window-size-independent.mjs'
 
 /** Every rule, source then rendered, in report order. */
 const registry = new RuleRegistry().register(
@@ -52,11 +52,11 @@ const registry = new RuleRegistry().register(
   new WindowTabs(),
   new BpmnLint(),
   new DmnLint(),
-  elementOverflow,
-  headingBlack,
-  cardWhite,
-  overlaySafeArea,
-  windowSizeIndependent,
+  new ElementOverflow(),
+  new HeadingBlack(),
+  new CardWhite(),
+  new OverlaySafeArea(),
+  new WindowSizeIndependent(),
 )
 
 export const allRules = registry.rules

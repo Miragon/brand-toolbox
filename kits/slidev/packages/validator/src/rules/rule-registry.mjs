@@ -1,9 +1,12 @@
+import { Rule } from './rule.mjs'
+
 /** Every rule by its stable id, in report order. */
 export class RuleRegistry {
   #rules = new Map()
 
   register(...rules) {
     for (const rule of rules) {
+      if (!(rule instanceof Rule)) throw new Error(`${rule?.constructor?.name ?? rule} is not a Rule`)
       if (this.#rules.has(rule.id)) throw new Error(`Rule "${rule.id}" is registered twice`)
       this.#rules.set(rule.id, rule)
     }

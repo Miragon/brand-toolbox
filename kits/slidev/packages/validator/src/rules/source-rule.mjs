@@ -15,6 +15,15 @@ export class SourceRule extends Rule {
     return this.findViolations(sources instanceof DeckSources ? sources : new DeckSources(sources))
   }
 
+  /** A rule that throws fails the deck with what it threw, and the other rules still run. */
+  outcome({ sources }) {
+    try {
+      return this.check(sources)
+    } catch (err) {
+      return [{ file: undefined, message: `rule threw: ${err.message}` }]
+    }
+  }
+
   findViolations() {
     throw new Error(`${this.id} must implement findViolations(sources)`)
   }

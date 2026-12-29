@@ -38,3 +38,31 @@ export function startSlidevServer({ root, entry, port }) {
     },
   }
 }
+
+/** Resolve true when the URL answers, false on timeout. */
+async function waitForServer(url, timeoutMs) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(url, { method: 'GET' })
+      if (res.ok || res.status === 200) return true
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 400))
+  }
+  return false
+}
+
+/** Start Slidev unless a server already answers at the URL. Stopping a reused server leaves it running. */
+export async function ensureSlidevServer({ root, entry, port, url, log }) {
+  if (await waitForServer(url, 1500)) {
+    log(`Reusing dev server at ${url}`)
+    return { async stop() {} }
+  }
+  log(`Starting Slidev at ${url} ...`)
+  const server = startSlidevServer({ root, entry, port })
+  if (await waitForServer(url, 120_000)) return server
+  await server.stop()
+  throw new Error(`Slidev dev server did not come up at ${url} within 120s.`)
+}

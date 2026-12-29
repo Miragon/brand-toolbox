@@ -258,19 +258,16 @@ reproducible.
 ## Architecture
 
 - `src/rules/` — one class per rule (`source/` + `rendered/`), registered in
-  `src/rules/index.mjs`. A `SourceRule` implements `findViolations(sources)`; rendered rules
-  `evaluate()` the single per-slide DOM measurement (`rendered/measure.mjs`).
-- `src/config.mjs` — loads the config file into a `ValidatorConfig` (`src/config/`), which
-  resolves severities, overrides and exceptions and enforces the required-rule policy.
-- `src/engine.mjs` — runs the rules. A `RuleResult` (`src/rule-result.mjs`) classifies each
-  violation (error / warn / suppressed / expired / off / skipped).
-- `src/reporters/` — one class per `--format`.
+  `src/rules/index.mjs`. A `SourceRule` implements `findViolations(sources)`; a
+  `RenderedRule` implements `evaluate(measurement, slide)` and names the per-slide
+  measurement it `consumes`.
 - `src/deck-sources.mjs` — what the source rules check: the deck's slide files and diagrams
   and the lint findings of its models. Resolved once per run, because Slidev's loader,
   bpmnlint and dmnlint are async.
 - `src/model-lint/` — one linter class per modelling language. `LintConfig` finds the lint
   config of a model and the packages it names.
-- `src/rendered-runner.mjs` — boots/reuses Slidev, drives Chromium, measures.
+- `src/rendered-runner.mjs` — boots/reuses Slidev, drives Chromium, measures: a
+  `SlideMeasurer` takes every measurement of a slide from one or two `DeckWindow`s.
 - `src/deck.mjs` — file discovery, from the deck entry (`deck/slides.md`, or
   `--entry`; the entry's folder stands for `deck/` in every scanned glob). The source-file set is derived from Slidev's
   own FS loader (following every `src:` import to any depth), not a fixed folder

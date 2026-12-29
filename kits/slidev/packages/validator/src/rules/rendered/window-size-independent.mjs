@@ -1,3 +1,5 @@
+import { RenderedRule } from '../rendered-rule.mjs'
+
 /**
  * A slide must look the same in every browser window.
  *
@@ -7,7 +9,7 @@
  * so the slide changes with it: it fits in the validator's small window and its
  * title wraps onto the footer on a presentation screen. The runner measures every
  * slide's layout in slide space in a second, presentation-sized window too
- * (`PRESENTATION_WINDOW`); this rule reports a slide whose layout differs.
+ * (see `SlideMeasurer`); this rule reports a slide whose layout differs.
  */
 
 /** Slack for sub-pixel rounding: a real change (a wrapped line, a bigger title) is tens of pixels. */
@@ -67,13 +69,17 @@ export function describeChange(reference, other) {
   return `${a[0]} ${font}${size(a)} → ${size(b)} at ${a[1]},${a[2]} → ${b[1]},${b[2]}${changed ? `, and ${changed} more element${changed === 1 ? '' : 's'}` : ''}`
 }
 
-export const windowSizeIndependent = {
-  id: 'window-size-independent',
-  type: 'rendered',
-  consumes: 'windowLayouts',
-  title: 'looks the same in every window size',
-  message: 'A slide must not change with the browser window',
-  meta: { category: 'recommended', default: 'error' },
+export class WindowSizeIndependent extends RenderedRule {
+  constructor() {
+    super({
+      id: 'window-size-independent',
+      consumes: 'windowLayouts',
+      title: 'looks the same in every window size',
+      message: 'A slide must not change with the browser window',
+      meta: { category: 'recommended', default: 'error' },
+    })
+  }
+
   evaluate(layouts, ctx) {
     if (!layouts.reference || !layouts.presentation) return []
     const change = describeChange(layouts.reference, layouts.presentation)
@@ -85,5 +91,5 @@ export const windowSizeIndependent = {
         message: `differs between a ${layouts.referenceWindow} and a ${layouts.presentationWindow} window: ${change}. Size slide content in px or rem: viewport units (vw, vh, vmin, vmax), window media queries and window-size scripts make the slide change, and overflow, with the window. A component you cannot change goes into an exceptions entry for this rule.`,
       },
     ]
-  },
+  }
 }

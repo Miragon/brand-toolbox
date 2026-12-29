@@ -1,5 +1,6 @@
 import { evaluateSlide } from './safe-area/model.mjs'
 import { loadSafeAreaConfig } from './safe-area/config.mjs'
+import { RenderedRule } from '../rendered-rule.mjs'
 
 /**
  * Author content must clear the global template overlays (page/chapter display,
@@ -10,13 +11,17 @@ import { loadSafeAreaConfig } from './safe-area/config.mjs'
  * frontmatter entry (a reason is required), which downgrades a collision to an
  * allowed exception — reported, never failing.
  */
-export const overlaySafeArea = {
-  id: 'overlay-safe-area',
-  type: 'rendered',
-  consumes: 'safeArea',
-  title: 'content clears the global overlays',
-  message: 'Author content must clear the global template overlays (page display, progress bar)',
-  meta: { category: 'required', default: 'error' },
+export class OverlaySafeArea extends RenderedRule {
+  constructor() {
+    super({
+      id: 'overlay-safe-area',
+      consumes: 'safeArea',
+      title: 'content clears the global overlays',
+      message: 'Author content must clear the global template overlays (page display, progress bar)',
+      meta: { category: 'required', default: 'error' },
+    })
+  }
+
   evaluate(data, ctx) {
     if (!data) return []
     const config = loadSafeAreaConfig()
@@ -39,5 +44,5 @@ export const overlaySafeArea = {
       })
     }
     return out
-  },
+  }
 }
