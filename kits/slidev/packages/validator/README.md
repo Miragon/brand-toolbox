@@ -40,8 +40,8 @@ To adopt it in an existing deck, see [MIGRATION.md](../../MIGRATION.md).
 }
 ```
 
-It declares a peer dependency on `@miragon/slidev-toolkit` (`>=1.15.0 <2`) — the
-theme whose layouts and brand invariants the rules enforce.
+It declares a peer dependency on `@miragon/slidev-toolkit` (the range is in
+[`package.json`](package.json)) — the theme whose layouts and brand invariants the rules enforce.
 
 ## CLI
 
@@ -257,24 +257,28 @@ reproducible.
 
 ## Architecture
 
-- `src/rules/` — one rule per file (`source/` + `rendered/`), listed in
-  `src/rules/index.mjs`. Source rules `check()` files; rendered rules `evaluate()`
-  the single per-slide DOM measurement (`rendered/measure.mjs`).
-- `src/config.mjs` — loads + validates config, resolves severities, enforces the
-  required-rule policy.
-- `src/engine.mjs` — classifies each violation (error / warn / suppressed /
-  expired / off / skipped).
-- `src/model-lint.mjs` — finds the lint config of each BPMN and DMN model and runs
-  bpmnlint and dmnlint. `validate()` runs it up front, because both are async, and hands
-  the findings to the two rules.
-- `src/rendered-runner.mjs` — boots/reuses Slidev, drives Chromium, measures.
-- `src/helpers.mjs` — file discovery, from the deck entry (`deck/slides.md`, or
+- `src/rules/` — one class per rule (`source/` + `rendered/`), registered in
+  `src/rules/index.mjs`. A `SourceRule` implements `findViolations(sources)`; a
+  `RenderedRule` implements `evaluate(measurement, slide)` and names the per-slide
+  measurement it `consumes`.
+- `src/slide/`, `src/brand/`, `src/safe-area/` — what the rules look at: a slide's text and
+  frontmatter, colours and logos, rectangles. Classes that answer questions about
+  themselves, tested without a deck.
+- `src/measure/` — the functions the rendered run executes inside the page, one per file.
+- `src/deck-sources.mjs` — what the source rules check: the deck's slide files and diagrams
+  and the lint findings of its models. Resolved once per run, because Slidev's loader,
+  bpmnlint and dmnlint are async.
+- `src/model-lint/` — one linter class per modelling language. `LintConfig` finds the lint
+  config of a model, `PackageLookup` the packages it names.
+- `src/deck-rendering.mjs` — boots/reuses Slidev, drives Chromium, measures: a
+  `SlideMeasurer` takes every measurement of a slide from one or two `DeckWindow`s.
+- `src/deck.mjs` — file discovery, from the deck entry (`deck/slides.md`, or
   `--entry`; the entry's folder stands for `deck/` in every scanned glob). The source-file set is derived from Slidev's
   own FS loader (following every `src:` import to any depth), not a fixed folder
   shape, so a flat `deck/chapter/<chapter>/` deck and a nested
   `deck/content/<topic>/<chapter>/slides.md` deck are both scanned in full. Excalidraw
   and model discovery recurses all of `deck/` for `*.excalidraw.svg`, `*.bpmn` and `*.dmn`.
-- `bin/index.mjs` — the CLI.
+- `src/cli/` — one class per command; `bin/index.mjs` starts it.
 
-Add a rule: create its file, list it in `src/rules/index.mjs`, document it here.
+Add a rule: create its class, register it in `src/rules/index.mjs`, document it here.
 It becomes configurable and joins both presets automatically.
