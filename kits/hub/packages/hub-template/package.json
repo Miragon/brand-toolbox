@@ -33,6 +33,7 @@
   "files": [
     "bin",
     "lib",
+    "src",
     "templates",
     "auslieferung",
     "scaffold.mjs",
