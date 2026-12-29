@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.5](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v2.0.4...create-slidev-deck-v2.0.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **slidev-speaker-profiles:** read headings with many spaces fast, and drop createIdAssigner and the loose exports of state.ts ([#492](https://github.com/Miragon/brand-toolbox/issues/492)) ([a44bda2](https://github.com/Miragon/brand-toolbox/commit/a44bda295385d6edd3c1cbe5dd75021db06c2bb7))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @miragon/slidev-speaker-profiles bumped from 0.4.1 to 0.4.2
+    * @miragon/slidev-toolkit bumped from 3.0.3 to 3.0.4
+    * @miragon/slidev-validator bumped from 0.12.2 to 0.13.0
+
 ## [2.0.4](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v2.0.3...create-slidev-deck-v2.0.4) (2026-12-29)
 
 

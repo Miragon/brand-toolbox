@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/Miragon/brand-toolbox/compare/slidev-speaker-profiles-v0.4.1...slidev-speaker-profiles-v0.4.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **slidev-speaker-profiles:** read headings with many spaces fast, and drop createIdAssigner and the loose exports of state.ts ([#492](https://github.com/Miragon/brand-toolbox/issues/492)) ([a44bda2](https://github.com/Miragon/brand-toolbox/commit/a44bda295385d6edd3c1cbe5dd75021db06c2bb7))
+
 ## [0.4.1](https://github.com/Miragon/brand-toolbox/compare/slidev-speaker-profiles-v0.4.0...slidev-speaker-profiles-v0.4.1) (2026-12-29)
 
 
