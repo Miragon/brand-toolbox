@@ -27,7 +27,9 @@ const PLACEHOLDER = "https://x.invalid";
  * the login an open redirect, so it falls back to `fallback`. A regex is not
  * enough here: the URL parser treats "\" like "/" and drops tabs and newlines,
  * so "/\evil.com" and "/\t/evil.com" both resolve to another origin. So parse
- * it the way the redirect will and compare the origin.
+ * it the way the redirect will and compare the origin. Parsing also resolves
+ * dot segments, which can leave a path that starts with "//": resolved again,
+ * that names a host, so the result is checked too.
  */
 export function safeTarget(raw, fallback = "/") {
     const target = String(raw || "");
@@ -38,7 +40,8 @@ export function safeTarget(raw, fallback = "/") {
     } catch {
         return fallback;
     }
-    return url.origin === PLACEHOLDER ? url.pathname + url.search + url.hash : fallback;
+    if (url.origin !== PLACEHOLDER || url.pathname.startsWith("//")) return fallback;
+    return url.pathname + url.search + url.hash;
 }
 
 const redirect = (url, to, headers = {}) =>

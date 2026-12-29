@@ -87,6 +87,15 @@ test("the redirect target cannot leave the site", async () => {
         "/\n/evil.example", // ...and newlines
         "/\r/evil.example",
         "/\\/evil.example",
+        "/.//evil.example", // dot segments resolve to a path that starts with //
+        "/a/..//evil.example",
+        "/%2e//evil.example",
+        "/a/%2E%2e//evil.example",
+        "/.\\/evil.example",
+        "/.\\\\evil.example",
+        "/a\\..\\\\evil.example",
+        "/.//", // resolves to "//", which is no URL at all
+        "/.//x.invalid/", // the host safeTarget parses with is foreign too
     ]) {
         const res = await post(login, { user: "training", password: "site-pw", to, lang: "de" });
         assert.equal(res.headers.get("location"), "https://example.test/", `to=${JSON.stringify(to)} must fall back`);
@@ -96,6 +105,23 @@ test("the redirect target cannot leave the site", async () => {
 test("a same-site path with query and hash survives intact", async () => {
     const res = await post(login, { user: "training", password: "site-pw", to: "/exercises?a=1#b", lang: "de" });
     assert.equal(res.headers.get("location"), "https://example.test/exercises?a=1#b");
+});
+
+test("a same-site path with dot segments, encoded characters or inner slashes still works", async () => {
+    for (const [to, path] of [
+        ["/exercises/../setup/./intro?a=../b#c", "/setup/intro?a=../b#c"],
+        ["/a//b", "/a//b"],
+        ["/%C3%BCbung%20eins?next=%2F%2Fevil.example", "/%C3%BCbung%20eins?next=%2F%2Fevil.example"],
+        ["/%2F/evil.example", "/%2F/evil.example"],
+    ]) {
+        const res = await post(login, { user: "training", password: "site-pw", to, lang: "de" });
+        assert.equal(res.headers.get("location"), `https://example.test${path}`);
+    }
+});
+
+test("a failed sign-in does not carry a foreign target back either", async () => {
+    const res = await post(login, { user: "training", password: "guessed", to: "/.//evil.example", lang: "de" });
+    assert.equal(res.headers.get("location"), `https://example.test/login/?error=1&to=${encodeURIComponent("/")}`);
 });
 
 test("safeTarget uses the given fallback", () => {
