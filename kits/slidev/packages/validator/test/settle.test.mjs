@@ -63,3 +63,46 @@ test('a slide is settled only once its enter and leave transitions are over', { 
     await browser.close()
   }
 })
+
+// A slide like one with a pulsing marker: the animation never ends, so its layout never stands still by itself.
+const ENDLESS_PULSE = `<!doctype html><style>
+  @keyframes pulse { from { transform: scale(1) } to { transform: scale(3) } }
+  #marker, #ring::before { display: block; width: 100px; height: 100px; animation: pulse 700ms linear infinite alternate }
+  #ring::before { content: '' }
+</style>
+<div class="slidev-page-1"><div id="marker"></div><div id="ring"></div></div>`
+
+// Two windows measured such a slide at different moments of its animation.
+test('a slide with endless animations settles at their start', { timeout: 30_000 }, async () => {
+  const browser = await chromium.launch({ headless: true })
+  try {
+    const page = await openSlide(browser, ENDLESS_PULSE)
+    await page.waitForTimeout(300)
+    const startedAt = Date.now()
+    await waitForSettledSlide(page, 1)
+    assert.ok(Date.now() - startedAt < 5_000, 'the slide settles before the timeout')
+    await page.waitForTimeout(200)
+    assert.equal(await page.locator('#marker').evaluate((el) => el.getBoundingClientRect().width), 100)
+    assert.equal(await page.locator('#ring').evaluate((el) => getComputedStyle(el, '::before').transform), 'matrix(1, 0, 0, 1, 0, 0)')
+  } finally {
+    await browser.close()
+  }
+})
+
+// The entrance has to play to its end: held at its start, the slide would be measured before its content is in place.
+const FINITE_ENTRANCE = `<!doctype html><style>
+  @keyframes enter { from { width: 100px } to { width: 400px } }
+  #panel { height: 100px; animation: enter 600ms linear both }
+</style>
+<div class="slidev-page-1"><div id="panel"></div></div>`
+
+test('a finite animation plays to its end before the slide is settled', { timeout: 30_000 }, async () => {
+  const browser = await chromium.launch({ headless: true })
+  try {
+    const page = await openSlide(browser, FINITE_ENTRANCE)
+    await waitForSettledSlide(page, 1)
+    assert.equal(await page.locator('#panel').evaluate((el) => el.getBoundingClientRect().width), 400)
+  } finally {
+    await browser.close()
+  }
+})
