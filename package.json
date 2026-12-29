@@ -48,7 +48,7 @@
     "@miragon/bpmnlint-plugin-rules": "0.26.0",
     "bpmnlint": "12.2.0",
     "oxlint": "1.98.0",
-    "release-please": "17.12.1",
+    "release-please": "17.13.1",
     "zeebe-bpmn-moddle": "2.1.0"
   }
 }
