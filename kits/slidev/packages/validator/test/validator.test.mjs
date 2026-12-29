@@ -16,7 +16,8 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { loadConfig, ConfigError } from '../src/config.mjs'
-import { classify, runRenderedRules, summarize, isActive } from '../src/engine.mjs'
+import { runRenderedRules, summarize } from '../src/engine.mjs'
+import { RuleResult } from '../src/rule-result.mjs'
 import { renderedRules, ruleById, knownRuleIds } from '../src/rules/index.mjs'
 import { slideSourceFiles, excalidrawSvgFiles, toRel } from '../src/helpers.mjs'
 import { sanctionedLayout } from '../src/rules/source/sanctioned-layout.mjs'
@@ -158,7 +159,7 @@ test('override turns a rule off for a matching slide dir only', async () => {
   assert.equal(cfg.severityFor('element-overflow', 'deck/chapter/01-intro/x.md'), 'error')
 
   // a violation in the legacy dir is suppressed; one elsewhere is an error
-  const r = classify(cfg, fakeRule('element-overflow'), [
+  const r = RuleResult.classify(cfg, fakeRule('element-overflow'), [
     { file: 'deck/chapter/99-legacy/x.md', message: 'overflow' },
     { file: 'deck/chapter/01-intro/x.md', message: 'overflow' },
   ])
@@ -171,29 +172,29 @@ test('a live exception suppresses; an expired one fails', async () => {
   const live = await withConfig(
     `export default { extends: ['@miragon/slidev-validator/recommended'], exceptions: [{ rule: 'element-overflow', files: ['deck/**'], reason: 'ok', expires: '2999-01-01' }] }`,
   )
-  const rLive = classify(live, fakeRule('element-overflow'), [{ file: 'deck/a.md', message: 'overflow' }])
+  const rLive = RuleResult.classify(live, fakeRule('element-overflow'), [{ file: 'deck/a.md', message: 'overflow' }])
   assert.equal(rLive.status, 'pass')
   assert.equal(rLive.suppressed.length, 1)
 
   const expired = await withConfig(
     `export default { extends: ['@miragon/slidev-validator/recommended'], exceptions: [{ rule: 'element-overflow', files: ['deck/**'], reason: 'ok', expires: '2000-01-01' }] }`,
   )
-  const rExp = classify(expired, fakeRule('element-overflow'), [{ file: 'deck/a.md', message: 'overflow' }])
+  const rExp = RuleResult.classify(expired, fakeRule('element-overflow'), [{ file: 'deck/a.md', message: 'overflow' }])
   assert.equal(rExp.status, 'error')
   assert.equal(rExp.expired.length, 1)
 })
 
 test('a warn-severity rule reports but does not fail', async () => {
   const cfg = await withConfig(`export default { extends: ['@miragon/slidev-validator/recommended'], rules: { 'no-nested-bullets': 'warn' } }`)
-  const r = classify(cfg, fakeRule('no-nested-bullets'), [{ file: 'deck/a.md', slide: 3, message: 'nested' }])
+  const r = RuleResult.classify(cfg, fakeRule('no-nested-bullets'), [{ file: 'deck/a.md', slide: 3, message: 'nested' }])
   assert.equal(r.status, 'warn')
   assert.equal(summarize([r]).failed, false)
 })
 
 test('a disabled (off) rule is inactive and reported as off', async () => {
   const cfg = await withConfig(`export default { extends: ['@miragon/slidev-validator/recommended'], rules: { 'no-nested-bullets': 'off' } }`)
-  assert.equal(isActive(cfg, 'no-nested-bullets'), false)
-  const r = classify(cfg, fakeRule('no-nested-bullets'), [])
+  assert.equal(cfg.isActive('no-nested-bullets'), false)
+  const r = RuleResult.classify(cfg, fakeRule('no-nested-bullets'), [])
   assert.equal(r.status, 'off')
 })
 

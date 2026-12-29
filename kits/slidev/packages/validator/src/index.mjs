@@ -4,11 +4,11 @@
  * `validate()` resolves the deck's config, runs the source rules and (optionally)
  * the rendered rules, classifies every violation by severity/override/exception,
  * and returns { results, summary, meta } ready for report.mjs. The CLI
- * (bin/index.mjs) is a thin wrapper over this.
+ * (src/cli/) is a thin wrapper over this.
  */
 
 import { loadConfig } from './config.mjs'
-import { isActive, runSourceRules, runRenderedRules, summarize } from './engine.mjs'
+import { runSourceRules, runRenderedRules, summarize } from './engine.mjs'
 import { sourceRules, renderedRules, allRules } from './rules/index.mjs'
 import { measureDeck } from './rendered-runner.mjs'
 import { slideSourceFiles, excalidrawSvgFiles, bpmnFiles, dmnFiles } from './helpers.mjs'
@@ -46,7 +46,7 @@ export async function validate(opts = {}) {
       port: opts.port ?? Number(process.env.VERIFY_PORT ?? 3030),
       pages: opts.pages ?? process.env.VERIFY_PAGES,
       // The second, presentation-sized window only when its rule can report.
-      compareWindows: isActive(config, 'window-size-independent') || config.exceptions.some((e) => e.rule === 'window-size-independent'),
+      compareWindows: config.needs('window-size-independent'),
       log: opts.log,
     })
     deckTitle = title
