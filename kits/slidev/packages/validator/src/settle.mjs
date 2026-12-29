@@ -7,7 +7,8 @@
  * alone measures a slide halfway through it. A slide is settled once the page has
  * no request in flight, its fonts and images have loaded, no enter or leave
  * transition runs on it and its layout has not moved for STILL_FRAMES animation
- * frames.
+ * frames. An endless animation never stands still, so it is held at its start:
+ * every measurement then sees the same frame of it.
  */
 
 /** Animation frames in a row without layout movement before a slide counts as settled. */
@@ -51,7 +52,8 @@ export async function waitForNoRequests(page, { quietMs = 0, deadline }) {
 }
 
 /**
- * Resolve once slide `n` has loaded its fonts and images, runs no enter or leave
+ * Hold the endless animations of slide `n` at their start and resolve once it
+ * has loaded its fonts and images, runs no enter or leave
  * transition and its own box and every element box in it have not moved for
  * STILL_FRAMES frames, or at the deadline. A slide transition (`slide-up`) or a
  * click animation shifts content after its classes are gone, and a slow machine
@@ -63,6 +65,13 @@ async function waitForStillSlide(page, n, deadline) {
       ({ n, stillFrames }) => {
         const root = document.querySelector(`.slidev-page-${n}:not(.disable-view-transition)`)
         if (!root) return false
+        const endlessAnimations = root
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.effect.getComputedTiming().iterations === Infinity)
+        for (const animation of endlessAnimations) {
+          animation.pause()
+          animation.currentTime = 0
+        }
         const loading = document.fonts?.status === 'loading' || [...root.querySelectorAll('img')].some((img) => !img.complete)
         const transitionActive = '[class*="enter-active"], [class*="leave-active"]'
         const transitioning = root.matches(transitionActive) || !!root.querySelector(transitionActive)
