@@ -260,10 +260,11 @@ reproducible.
 - `src/rules/` — one rule per file (`source/` + `rendered/`), listed in
   `src/rules/index.mjs`. Source rules `check()` files; rendered rules `evaluate()`
   the single per-slide DOM measurement (`rendered/measure.mjs`).
-- `src/config.mjs` — loads + validates config, resolves severities, enforces the
-  required-rule policy.
-- `src/engine.mjs` — classifies each violation (error / warn / suppressed /
-  expired / off / skipped).
+- `src/config.mjs` — loads the config file into a `ValidatorConfig` (`src/config/`), which
+  resolves severities, overrides and exceptions and enforces the required-rule policy.
+- `src/engine.mjs` — runs the rules. A `RuleResult` (`src/rule-result.mjs`) classifies each
+  violation (error / warn / suppressed / expired / off / skipped).
+- `src/reporters/` — one class per `--format`.
 - `src/model-lint.mjs` — finds the lint config of each BPMN and DMN model and runs
   bpmnlint and dmnlint. `validate()` runs it up front, because both are async, and hands
   the findings to the two rules.
@@ -274,7 +275,7 @@ reproducible.
   shape, so a flat `deck/chapter/<chapter>/` deck and a nested
   `deck/content/<topic>/<chapter>/slides.md` deck are both scanned in full. Excalidraw
   and model discovery recurses all of `deck/` for `*.excalidraw.svg`, `*.bpmn` and `*.dmn`.
-- `bin/index.mjs` — the CLI.
+- `src/cli/` — one class per command; `bin/index.mjs` starts it.
 
 Add a rule: create its file, list it in `src/rules/index.mjs`, document it here.
 It becomes configurable and joins both presets automatically.
