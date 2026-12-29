@@ -30,7 +30,7 @@
 // Miragon/hub-<slug> of package.json. It never prints an answer, the password or the key.
 // `hub-template nachpruefen` (nachpruefen.mjs) repeats the requests of rule 3 once a day in
 // the repo's CI, with the build's verdict while GESCHUETZT is set and a rule of its own for
-// an empty one (platzhalterPruefen in schutz.mjs). The domain check of rule 3 is not
+// an empty one (Platzhalterregel in schutz.mjs). The domain check of rule 3 is not
 // repeated: it reads the domain from package.json, not from Netlify.
 
 import { spawnSync } from "node:child_process";
@@ -40,7 +40,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { SLUG } from "../kundenseite.mjs";
-import { geschuetztAus, schutzPruefen } from "./schutz.mjs";
+import { Passwortregel } from "./schutz.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SELF = JSON.parse(readFileSync(join(HERE, "..", "package.json"), "utf8"));
@@ -327,19 +327,19 @@ export async function bauen({ cwd = process.cwd(), env = process.env, probe = fa
             log.info("Probe bestanden: Das Repo baut als Kundenseite. Veröffentlicht wird nur aus dem Build bei Netlify.");
             return 0;
         }
-        let geschuetzt;
+        let regel;
         try {
-            geschuetzt = geschuetztAus(env.GESCHUETZT);
+            regel = Passwortregel.aus(env.GESCHUETZT);
         } catch (error) {
             throw new Abbruch(error.message);
         }
-        if (geschuetzt === null) {
+        if (regel === null) {
             platzhalterAblegen(cwd, log);
             log.info("GESCHUETZT ist leer: Die Site zeigt nach diesem Build nur den Platzhalter, ohne Inhalt und ohne Function, ohne Abruf und ohne Prüfung der Domain. Domain und Passwort setzen, Status messen und GESCHUETZT in netlify.toml eintragen (README, „Einrichten“).");
             return 0;
         }
         const domain = domainPruefen(env, slugAus(cwd));
-        const { schutz, meldungen } = await schutzPruefen(adresse ?? domain, geschuetzt, abruf);
+        const { schutz, meldungen } = await regel.pruefen(adresse ?? domain, abruf);
         for (const { schutz: art, meldung } of meldungen) (art === "geschuetzt" ? log.info : log.fehler)(meldung);
         if (schutz === "offen") {
             platzhalterAblegen(cwd, log);

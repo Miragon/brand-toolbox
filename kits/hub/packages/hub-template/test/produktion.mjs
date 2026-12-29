@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 export const FRIST = { fristMs: 400 };
 // Every body of the stand-in carries this, right at its start too, so a message that
 // quotes even the first bytes of an answer fails; it may never reach a log line. The
-// function's JSON is known by its keys only (ausDerFunction), so it may lead.
+// function's JSON is known by its keys only (`Antwort.istAusDerFunction`), so it may lead.
 export const GEHEIM = "termin-geheim";
 export const JSON_FEHLER = `{"${GEHEIM}":0,"fehler":"hub"}`;
 export const JSON_TERMINE = `{"${GEHEIM}":0,"termine":[{"beginn":"${GEHEIM}"}],"referenz":null}`;

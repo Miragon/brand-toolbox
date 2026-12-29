@@ -18,61 +18,11 @@
 // /.netlify/functions/login is deliberately NOT open: the rate limit hangs on
 // /api/login, so the raw function path would be a way around it.
 
-import { loginPath, resolveConfig } from "./config.mjs";
-import { credentialsFrom, hasSession, sessionKeyMissing } from "./session.mjs";
+import { Gate } from "./access/gate.mjs";
+import { HubConfig } from "./access/hub-config.mjs";
 
 /** The edge handler for `config` (the raw hub.config.mjs export). */
 export function createGate(rawConfig, getEnv = (key) => Deno.env.get(key)) {
-    const config = resolveConfig(rawConfig);
-    const otherLogin = config.other ? [`/${config.other}/login`, `/${config.other}/login/`] : [];
-    const open = new Set([
-        "/login",
-        "/login/",
-        ...otherLogin,
-        "/api/login",
-        "/api/logout",
-        "/.netlify/functions/logout",
-        "/favicon.ico",
-        "/logo.svg",
-        "/komet.svg",
-        "/miragon-logo.svg",
-    ]);
-
-    return async (request) => {
-        const creds = credentialsFrom(getEnv, config);
-
-        // No password configured → do not gate.
-        if (!creds.sitePassword) return;
-
-        // Gate on, but no SESSION_SECRET: nobody could sign in. Fail loudly
-        // instead of sending visitors round a login that cannot succeed.
-        if (sessionKeyMissing(creds)) {
-            return new Response("SESSION_SECRET is not configured. Set it in the Netlify environment variables.", {
-                status: 503,
-                headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
-            });
-        }
-
-        const url = new URL(request.url);
-        const path = url.pathname;
-        if (open.has(path) || path.startsWith("/fonts/")) return;
-
-        if (await hasSession(request, creds)) return; // signed in → continue
-
-        // An API call answers in JSON: a redirect would hand fetch() a login
-        // page where it expects data.
-        if (path.startsWith("/api/") || path.startsWith("/.netlify/")) {
-            return new Response(JSON.stringify({ error: "unauthorized" }), {
-                status: 401,
-                headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-            });
-        }
-
-        // Everything else goes to the sign-in page, which brings the visitor
-        // back to the page they actually asked for.
-        const inOther = config.other && (path === `/${config.other}` || path.startsWith(`/${config.other}/`));
-        const lang = inOther ? config.other : config.locale;
-        const to = encodeURIComponent(path + url.search);
-        return Response.redirect(new URL(`${loginPath(config, lang)}?to=${to}`, url), 302);
-    };
+    const gate = new Gate(HubConfig.resolve(rawConfig), getEnv);
+    return (request) => gate.handle(request);
 }

@@ -6,7 +6,7 @@
   },
   "overrides": [
     {
-      "files": ["kits/slidev/packages/validator/**", "kits/slidev/packages/create-deck/**", "kits/slidev/packages/speaker-profiles/**"],
+      "files": ["kits/slidev/packages/validator/**", "kits/slidev/packages/create-deck/**", "kits/slidev/packages/speaker-profiles/**", "kits/hub/packages/hub-template/lib/**", "kits/hub/packages/hub-template/auslieferung/schutz/**"],
       "rules": {
         "max-classes-per-file": ["error", 1],
         "import/no-cycle": "error",

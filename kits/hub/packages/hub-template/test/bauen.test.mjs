@@ -12,8 +12,13 @@ import { fileURLToPath } from "node:url";
 import test, { after } from "node:test";
 
 import { AUSGABE, AUSGABE_FUNCTIONS, AUSGABE_SITE, DIST, FREMDE_AUSGABEN, PLATZHALTER, bauen } from "../auslieferung/bauen.mjs";
-import { abrufen, geschuetztAus, schutzPruefen } from "../auslieferung/schutz.mjs";
+import { Abruf, Passwortregel } from "../auslieferung/schutz.mjs";
 import { FRIST, GEHEIM, GESCHUETZT_401, JSON_FEHLER, JSON_TERMINE, SZENARIEN, freierPort, ohneAntwort, produktion } from "./produktion.mjs";
+
+/** The answer as plain data, without the fields it does not have. */
+const abrufen = async (adresse, pfad, optionen) => JSON.parse(JSON.stringify(await new Abruf(adresse, pfad, optionen).antwort()));
+const geschuetztAus = (wert) => Passwortregel.aus(wert)?.status ?? null;
+const schutzPruefen = (adresse, geschuetzt, optionen) => new Passwortregel(geschuetzt).pruefen(adresse, optionen);
 
 const AUSLIEFERUNG = fileURLToPath(new URL("../auslieferung/", import.meta.url));
 const TEMPLATE = fileURLToPath(new URL("../templates/kundenseite/", import.meta.url));

@@ -5,7 +5,11 @@ import test from "node:test";
 
 import { resolveConfig } from "../lib/hub/config.mjs";
 import { createGate } from "../lib/hub/gate.mjs";
-import { createSessionValue, credentialsFrom } from "../lib/hub/session.mjs";
+import { Credentials } from "../lib/hub/access/credentials.mjs";
+import { Session } from "../lib/hub/access/session.mjs";
+
+const credentialsFrom = (get, config) => Credentials.from(get, config);
+const createSessionValue = (creds) => new Session(creds).createValue();
 
 const raw = { slug: "demo", title: "Demo", locale: "de" };
 const env = (vars) => (key) => vars[key];
