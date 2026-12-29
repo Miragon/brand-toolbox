@@ -1,0 +1,14 @@
+/* The Slides page shows the Slidev deck in place: use the full content width.
+   Everything else is the Miragon look of @miragon/docs-starter. */
+.hub-slides-page .container,
+.hub-slides-page .content-container {
+  max-width: 100% !important;
+}
+.hub-slides {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  margin: 16px 0;
+}

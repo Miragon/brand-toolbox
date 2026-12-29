@@ -10,8 +10,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { MODELL_ENDUNGEN, MODELLDATEI } from "../auslieferung/bauen.mjs";
-import { writeKundenseite } from "../kundenseite.mjs";
+import { MODELL_ENDUNGEN, MODELLDATEI } from "../auslieferung/bau/dokument.mjs";
+import { Kundenseite } from "../kundenseite.mjs";
+import { Kunde } from "../src/kundenseite/kunde.mjs";
 
 const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
 const VORLAGE = join(PACKAGE, "templates/kundenseite");
@@ -105,7 +106,7 @@ export const ALT = [
 export async function lesen() {
     const dir = await mkdtemp(join(tmpdir(), "skill-vorlage-"));
     try {
-        const { written } = await writeKundenseite(dir, { slug: "stadtwerke-musterstadt", name: "Stadtwerke Musterstadt" });
+        const written = await new Kundenseite(new Kunde("stadtwerke-musterstadt", "Stadtwerke Musterstadt")).writeTo(dir);
         return {
             skill: readFileSync(join(PLUGIN, "skills", SKILL_NAME, "SKILL.md"), "utf8"),
             pluginJson: readFileSync(join(PLUGIN, ".claude-plugin/plugin.json"), "utf8"),

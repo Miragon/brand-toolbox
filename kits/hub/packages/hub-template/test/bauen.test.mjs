@@ -11,10 +11,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test, { after } from "node:test";
 
-import { AUSGABE, AUSGABE_FUNCTIONS, AUSGABE_SITE, DIST, FREMDE_AUSGABEN, PLATZHALTER, bauen } from "../auslieferung/bauen.mjs";
+import { AUSGABE, AUSGABE_FUNCTIONS, AUSGABE_SITE, FREMDE_AUSGABEN, PLATZHALTER } from "../auslieferung/bau/ausgabe.mjs";
+import { DIST } from "../auslieferung/bau/stand.mjs";
+import { Bau } from "../auslieferung/bauen.mjs";
 import { Abruf, Passwortregel } from "../auslieferung/schutz.mjs";
 import { FRIST, GEHEIM, GESCHUETZT_401, JSON_FEHLER, JSON_TERMINE, SZENARIEN, freierPort, ohneAntwort, produktion } from "./produktion.mjs";
 
+const bauen = (optionen) => new Bau(optionen).laufen();
 /** The answer as plain data, without the fields it does not have. */
 const abrufen = async (adresse, pfad, optionen) => JSON.parse(JSON.stringify(await new Abruf(adresse, pfad, optionen).antwort()));
 const geschuetztAus = (wert) => Passwortregel.aus(wert)?.status ?? null;

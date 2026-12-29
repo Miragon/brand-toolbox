@@ -1,0 +1,46 @@
+# Netlify deployment configuration.
+#
+# `npm run build` builds the Slidev deck into site/docs/public/deck and then
+# the VitePress hub, and publishes the hub. The whole site is gated by
+# netlify/edge-functions/auth.js: set SITE_PASSWORD and SESSION_SECRET in
+# Netlify (see NETLIFY.md). Without SITE_PASSWORD the site is public; with it but
+# without SESSION_SECRET the site answers 503 on purpose.
+#
+# Production only changes on a release: the release workflow
+# (.github/workflows/release-please.yml) builds the release commit and deploys
+# it with the Netlify CLI. Netlify's own production builds of main are skipped
+# by the ignore command below; every PR still gets a deploy preview.
+
+[build]
+  command = "npm run build"
+  publish = "site/docs/.vitepress/dist"
+
+[context.production]
+  ignore = "exit 0"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  # The deck's dev tooling (portless) needs Node >= 24.
+  NODE_VERSION = "26"
+
+# The functions answer under a readable /api/... path. Must come before the
+# site-wide fallback, or the SPA rule below would swallow every API call.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# Deep-link fallback for the embedded Slidev deck: a reload at slide 7 must serve
+# the deck's index.html, not the site's.
+[[redirects]]
+  from = "/deck/*"
+  to = "/deck/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
