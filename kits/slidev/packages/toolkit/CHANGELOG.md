@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.3](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v3.0.2...slidev-toolkit-v3.0.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 9 updates ([#473](https://github.com/Miragon/brand-toolbox/issues/473)) ([afd6917](https://github.com/Miragon/brand-toolbox/commit/afd691741e1eef6f61a636db69ac19a7f32c38d1))
+
 ## [3.0.2](https://github.com/Miragon/brand-toolbox/compare/slidev-toolkit-v3.0.1...slidev-toolkit-v3.0.2) (2026-12-25)
 
 
