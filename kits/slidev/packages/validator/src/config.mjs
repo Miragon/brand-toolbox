@@ -21,7 +21,7 @@ import { ConfigError } from './config/config-error.mjs'
 import { Override } from './config/override.mjs'
 import { RuleException } from './config/rule-exception.mjs'
 import { ValidatorConfig } from './config/validator-config.mjs'
-import { repoRoot } from './helpers.mjs'
+import { Deck } from './deck.mjs'
 
 export { ConfigError }
 
@@ -35,7 +35,7 @@ export function findConfigFile(explicit) {
     if (!existsSync(path)) throw new ConfigError(`Config file not found: ${explicit}`)
     return path
   }
-  return CONFIG_NAMES.map((name) => join(repoRoot(), name)).find((path) => existsSync(path)) ?? null
+  return CONFIG_NAMES.map((name) => join(Deck.current().root, name)).find((path) => existsSync(path)) ?? null
 }
 
 async function readConfigFile(path) {
@@ -76,7 +76,7 @@ function listIn(raw, key, expected = 'an array') {
 export async function loadConfig(explicitPath) {
   const configPath = findConfigFile(explicitPath)
   const raw = configPath ? await readConfigFile(configPath) : DEFAULT_CONFIG
-  const configDir = configPath ? dirname(configPath) : repoRoot()
+  const configDir = configPath ? dirname(configPath) : Deck.current().root
 
   const base = {}
   const presetNames = []

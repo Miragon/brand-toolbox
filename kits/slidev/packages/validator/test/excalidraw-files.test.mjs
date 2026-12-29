@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { excalidrawSvgFiles, toRel } from '../src/helpers.mjs'
+import { Deck } from '../src/deck.mjs'
 
 test('excalidrawSvgFiles ignores build output under deck/dist', () => {
   const root = mkdtempSync(join(tmpdir(), 'validator-dist-'))
@@ -17,7 +17,7 @@ test('excalidrawSvgFiles ignores build output under deck/dist', () => {
     writeFileSync(join(committed, 'flow.excalidraw.svg'), '<svg></svg>')
     writeFileSync(join(built, 'flow.excalidraw.svg'), '<svg></svg>')
 
-    assert.deepEqual(excalidrawSvgFiles().map(toRel), ['deck/chapter/01-intro/resources/flow.excalidraw.svg'])
+    assert.deepEqual(Deck.current().excalidrawFiles().map((file) => Deck.current().relative(file)), ['deck/chapter/01-intro/resources/flow.excalidraw.svg'])
   } finally {
     if (previousRoot === undefined) delete process.env.SLIDEV_VALIDATOR_ROOT
     else process.env.SLIDEV_VALIDATOR_ROOT = previousRoot

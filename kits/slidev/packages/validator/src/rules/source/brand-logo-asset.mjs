@@ -1,7 +1,9 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { repoRoot } from '../../helpers.mjs'
+import { SourceFile } from '../../source-file.mjs'
+import { lineOf } from '../../text.mjs'
+import { SourceRule } from '../source-rule.mjs'
 
 /**
  * The bundled logo vectors must stay the untouched official artwork.
@@ -28,9 +30,6 @@ const BRAND = JSON.parse(readFileSync(fileURLToPath(new URL('./brand-palette.jso
 
 /** Every fill declared in an SVG, as an attribute (`fill="#…"`) or in a <style> rule (`fill:#…`). */
 const FILL = /\bfill\s*[:=]\s*["']?(#[0-9a-fA-F]{3,8})/g
-
-/** 1-based line number of a character offset. */
-const lineOf = (src, index) => src.slice(0, index).split('\n').length
 
 /** `#fff` -> `#ffffff`, lowercased, so the short and long forms compare equal. */
 export function normalizeFill(hex) {
@@ -79,29 +78,27 @@ export function checkLogoSvg(svg, asset) {
   return problems
 }
 
-export const brandLogoAsset = {
-  id: 'brand-logo-asset',
-  type: 'source',
-  title: 'brand logo assets are the official vectors',
-  message: 'Bundled logo SVGs must be the unaltered official vectors',
-  meta: { category: 'required', default: 'error' },
-  check() {
-    const present = BRAND.logo.assets.filter((a) => existsSync(join(repoRoot(), a.file)))
-    if (!present.length) {
+export class BrandLogoAsset extends SourceRule {
+  constructor() {
+    super({
+      id: 'brand-logo-asset',
+      title: 'brand logo assets are the official vectors',
+      message: 'Bundled logo SVGs must be the unaltered official vectors',
+      meta: { category: 'required', default: 'error' },
+    })
+  }
+
+  findViolations({ deck }) {
+    const isBundled = (asset) => existsSync(join(deck.root, asset.file))
+    if (!BRAND.logo.assets.some(isBundled)) {
       // A scaffolded deck consumes the toolkit from node_modules and vendors no
       // assets. Nothing to check is NOT a pass, so report it as such.
       return { skipped: 'no bundled logo assets in this repo (the toolkit ships them from node_modules)' }
     }
-    const offenders = []
-    for (const asset of BRAND.logo.assets) {
-      const file = join(repoRoot(), asset.file)
-      if (!existsSync(file)) {
-        offenders.push({ file: asset.file, message: 'missing: the toolkit must ship this official logo variant' })
-        continue
-      }
-      const svg = readFileSync(file, 'utf8')
-      for (const p of checkLogoSvg(svg, asset)) offenders.push({ file: asset.file, line: p.line, message: p.message })
-    }
-    return offenders
-  },
+    return BRAND.logo.assets.flatMap((asset) => {
+      if (!isBundled(asset)) return [{ file: asset.file, message: 'missing: the toolkit must ship this official logo variant' }]
+      const logo = SourceFile.load(deck, join(deck.root, asset.file))
+      return checkLogoSvg(logo.text, asset).map(({ line, message }) => logo.violation(message, line))
+    })
+  }
 }

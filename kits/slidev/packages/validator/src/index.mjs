@@ -8,11 +8,11 @@
  */
 
 import { loadConfig } from './config.mjs'
+import { Deck } from './deck.mjs'
+import { DeckSources } from './deck-sources.mjs'
 import { runSourceRules, runRenderedRules, summarize } from './engine.mjs'
 import { sourceRules, renderedRules, allRules } from './rules/index.mjs'
 import { measureDeck } from './rendered-runner.mjs'
-import { slideSourceFiles, excalidrawSvgFiles, bpmnFiles, dmnFiles } from './helpers.mjs'
-import { lintBpmn, lintDmn } from './model-lint.mjs'
 import { selfInfo, resolvedToolkitVersion, compat } from './versions.mjs'
 
 export { loadConfig, ConfigError } from './config.mjs'
@@ -27,17 +27,7 @@ export { selfInfo, resolvedToolkitVersion, compat } from './versions.mjs'
 export async function validate(opts = {}) {
   const config = await loadConfig(opts.configPath)
 
-  // Resolve the deck's real file set ONCE (async, via Slidev's loader), then hand
-  // it to every source rule — structure-agnostic discovery, no fixed folder shape.
-  // bpmnlint and dmnlint are async too, so the models are linted here and their
-  // rules only hand the findings on.
-  const sourceContext = {
-    sourceFiles: await slideSourceFiles(),
-    excalidrawFiles: excalidrawSvgFiles(),
-    bpmnFindings: await lintBpmn(bpmnFiles()),
-    dmnFindings: await lintDmn(dmnFiles()),
-  }
-  const sourceResults = runSourceRules(sourceRules, config, sourceContext)
+  const sourceResults = runSourceRules(sourceRules, config, await DeckSources.of(Deck.current()))
 
   let renderedResults
   let deckTitle

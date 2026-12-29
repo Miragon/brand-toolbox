@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { toRel } from '../../helpers.mjs'
+import { linesWhere } from '../../text.mjs'
+import { SourceRule } from '../source-rule.mjs'
 
 /**
  * Authors must write the literal character, never an HTML escape: an entity like
@@ -8,21 +8,19 @@ import { toRel } from '../../helpers.mjs'
  */
 const ENTITY = /&(#[0-9]+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]+);/
 
-export const noHtmlEntities = {
-  id: 'no-html-entities',
-  type: 'source',
-  title: 'no HTML entities in slide source',
-  message: 'HTML entities must not appear in slide source — write the literal character instead',
-  meta: { category: 'required', default: 'error' },
-  check({ sourceFiles = [] } = {}) {
-    const offenders = []
-    for (const file of sourceFiles) {
-      const rel = toRel(file)
-      readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-        const m = line.match(ENTITY)
-        if (m) offenders.push({ file: rel, line: i + 1, message: `${m[0]}  →  ${line.trim()}` })
-      })
-    }
-    return offenders
-  },
+export class NoHtmlEntities extends SourceRule {
+  constructor() {
+    super({
+      id: 'no-html-entities',
+      title: 'no HTML entities in slide source',
+      message: 'HTML entities must not appear in slide source — write the literal character instead',
+      meta: { category: 'required', default: 'error' },
+    })
+  }
+
+  findViolations({ slideFiles }) {
+    return slideFiles.flatMap((file) =>
+      linesWhere(file.text, (line) => ENTITY.test(line)).map((line) => file.quotingViolation(file.lines[line - 1].match(ENTITY)[0], line)),
+    )
+  }
 }

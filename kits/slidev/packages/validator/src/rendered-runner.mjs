@@ -7,13 +7,13 @@
  */
 
 import { chromium } from 'playwright-chromium'
-import { VALIDATOR_WINDOW, PRESENTATION_WINDOW, deckEntry, repoRoot, parsePages, slugFromTitle, toRel } from './helpers.mjs'
+import { Deck } from './deck.mjs'
+import { VALIDATOR_WINDOW, PRESENTATION_WINDOW, parsePages, slugFromTitle } from './helpers.mjs'
 import { measureSlide } from './rules/rendered/measure.mjs'
 import { measureSafeArea } from './rules/rendered/safe-area/measure.mjs'
 import { loadSafeAreaConfig } from './rules/rendered/safe-area/config.mjs'
 import { describeChange, measureLayout } from './rules/rendered/window-size-independent.mjs'
 import { ensureSameStyles } from './same-styles.mjs'
-import { slideFileMap } from './slide-files.mjs'
 import { startSlidevServer } from './slidev-server.mjs'
 import { trackRequests, waitForNoRequests, waitForSettledSlide } from './settle.mjs'
 
@@ -39,7 +39,8 @@ async function ensureServer(url, port, log) {
     return async () => {}
   }
   log(`Starting Slidev at ${url} ...`)
-  const server = startSlidevServer({ root: repoRoot(), entry: deckEntry(), port })
+  const { root, entry } = Deck.current()
+  const server = startSlidevServer({ root, entry, port })
   const up = await waitForServer(url, 120_000)
   if (!up) {
     await server.stop()
@@ -149,7 +150,8 @@ export async function measureDeck({ port, pages, compareWindows = true, log = ()
       page.evaluate(() => ({ title: window.__slidev__.configs?.title ?? 'deck', total: window.__slidev__.nav.total })),
     )
     const selected = parsePages(pages, total)
-    const fileMap = await slideFileMap()
+    const deck = Deck.current()
+    const fileByPage = await deck.slideFileByPage()
 
     // The toolkit-owned safe-area model (overlay selectors + canvas), loaded once.
     const safeAreaConfig = loadSafeAreaConfig()
@@ -185,7 +187,7 @@ export async function measureDeck({ port, pages, compareWindows = true, log = ()
         presentation,
       }
       const { metrics, safeArea } = reference
-      measured.push({ slide: n, file: fileMap.get(n) ?? toRel(deckEntry()), metrics, safeArea, windowLayouts })
+      measured.push({ slide: n, file: fileByPage.get(n) ?? deck.relative(deck.entry), metrics, safeArea, windowLayouts })
     }
     return { measured, title, slug: slugFromTitle(title), total, pages: selected }
   } finally {

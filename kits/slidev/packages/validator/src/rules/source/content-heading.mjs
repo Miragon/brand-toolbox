@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { parseSync } from '@slidev/parser'
-import { toRel } from '../../helpers.mjs'
+import { SourceRule } from '../source-rule.mjs'
 
 /**
  * Content headings (frontmatter `title` → `<h2 class="*-title">`) must stay on one
@@ -82,35 +80,21 @@ export function scanHeading(title, layout, optOut = false) {
   return reasons
 }
 
-/** Per-slide frontmatter via Slidev's parser; `src:` import stubs surface with `src` set. */
-function slideHeadings(file) {
-  const parsed = parseSync(readFileSync(file, 'utf8'), file)
-  return parsed.slides.map((s) => ({
-    title: s.frontmatter?.title,
-    layout: s.frontmatter?.layout,
-    src: s.frontmatter?.src,
-    optOut: s.frontmatter?.[OPT_OUT_KEY] === true,
-    start: (s.start ?? 0) + 1,
-  }))
-}
+export class ContentHeading extends SourceRule {
+  constructor() {
+    super({
+      id: 'content-heading',
+      title: 'content headings stay single-line',
+      message: 'Content headings must be single-line: no explicit break, and within the layout character budget',
+      meta: { category: 'required', default: 'error' },
+    })
+  }
 
-export const contentHeading = {
-  id: 'content-heading',
-  type: 'source',
-  title: 'content headings stay single-line',
-  message: 'Content headings must be single-line: no explicit break, and within the layout character budget',
-  meta: { category: 'required', default: 'error' },
-  check({ sourceFiles = [] } = {}) {
-    const offenders = []
-    for (const file of sourceFiles) {
-      const rel = toRel(file)
-      for (const s of slideHeadings(file)) {
-        if (s.src) continue // import stub — heading lives in the imported file
-        for (const reason of scanHeading(s.title, s.layout, s.optOut)) {
-          offenders.push({ file: rel, line: s.start, message: `${reason}: "${s.title}"` })
-        }
-      }
-    }
-    return offenders
-  },
+  findViolations({ slideFiles }) {
+    return slideFiles.flatMap((file) =>
+      file.slides.flatMap(({ frontmatter: { title, layout, [OPT_OUT_KEY]: optOut }, line }) =>
+        scanHeading(title, layout, optOut === true).map((reason) => file.violation(`${reason}: "${title}"`, line)),
+      ),
+    )
+  }
 }

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { windowSizeIndependent, describeChange } from '../src/rules/rendered/window-size-independent.mjs'
 import { runRenderedRules } from '../src/engine.mjs'
 import { loadConfig } from '../src/config.mjs'
-import { deckEntry, deckDir, inDeckDir, repoRoot } from '../src/helpers.mjs'
+import { Deck } from '../src/deck.mjs'
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url))
 const CLI = join(TEST_DIR, '..', 'bin', 'index.mjs')
@@ -69,18 +69,18 @@ test('the deck entry defaults to deck/slides.md and follows SLIDEV_VALIDATOR_ENT
   process.env.SLIDEV_VALIDATOR_ROOT = '/decks/talk'
   try {
     delete process.env.SLIDEV_VALIDATOR_ENTRY
-    assert.equal(deckEntry(), '/decks/talk/deck/slides.md')
-    assert.equal(deckDir(), '/decks/talk/deck')
-    assert.equal(inDeckDir('deck/**/*.vue'), 'deck/**/*.vue')
+    assert.equal(Deck.current().entry, '/decks/talk/deck/slides.md')
+    assert.equal(Deck.current().dir, '/decks/talk/deck')
+    assert.equal(Deck.current().glob('deck/**/*.vue'), 'deck/**/*.vue')
 
     process.env.SLIDEV_VALIDATOR_ENTRY = 'example.md'
-    assert.equal(deckEntry(), '/decks/talk/example.md')
-    assert.equal(deckDir(), '/decks/talk')
-    assert.equal(inDeckDir('deck/**/*.vue'), '**/*.vue')
-    assert.equal(inDeckDir('packages/toolkit/**/*.vue'), 'packages/toolkit/**/*.vue')
+    assert.equal(Deck.current().entry, '/decks/talk/example.md')
+    assert.equal(Deck.current().dir, '/decks/talk')
+    assert.equal(Deck.current().glob('deck/**/*.vue'), '**/*.vue')
+    assert.equal(Deck.current().glob('packages/toolkit/**/*.vue'), 'packages/toolkit/**/*.vue')
 
     process.env.SLIDEV_VALIDATOR_ENTRY = 'slides/talk.md'
-    assert.equal(inDeckDir('deck/**/*.excalidraw.svg'), 'slides/**/*.excalidraw.svg')
+    assert.equal(Deck.current().glob('deck/**/*.excalidraw.svg'), 'slides/**/*.excalidraw.svg')
   } finally {
     for (const [key, value] of [['SLIDEV_VALIDATOR_ROOT', previous.root], ['SLIDEV_VALIDATOR_ENTRY', previous.entry]]) {
       if (value === undefined) delete process.env[key]
@@ -95,8 +95,8 @@ test('a relative SLIDEV_VALIDATOR_ROOT resolves against the working directory', 
   process.env.SLIDEV_VALIDATOR_ROOT = '..'
   delete process.env.SLIDEV_VALIDATOR_ENTRY
   try {
-    assert.equal(repoRoot(), resolve('..'))
-    assert.equal(deckEntry(), resolve('..', 'deck', 'slides.md'))
+    assert.equal(Deck.current().root, resolve('..'))
+    assert.equal(Deck.current().entry, resolve('..', 'deck', 'slides.md'))
   } finally {
     for (const [key, value] of [['SLIDEV_VALIDATOR_ROOT', previous.root], ['SLIDEV_VALIDATOR_ENTRY', previous.entry]]) {
       if (value === undefined) delete process.env[key]
