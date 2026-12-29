@@ -26,6 +26,10 @@ A fifth piece sits beside the addon: **`bin/slide-ids.mjs`**, the `slide-ids`
 command, writes the `id:` that everything here addresses. Consumers wire
 `--stamp` into whatever starts their dev server and `--check` into CI.
 
+The setup files only read the environment and wire up `src/`, which holds the
+behaviour. `identity.mjs`, `profiles.mjs`, `stamp.mjs` and `state.ts` stay at the
+root with their exports: decks import `profiles.mjs` from the package.
+
 ## Where an id comes from
 
 `<chapter>/<title-slug>` was the first design and it was wrong. Two slides in a

@@ -131,32 +131,41 @@ export function slugify(text) {
 }
 
 /**
- * Stateful id assigner for one load pass. `startFile` is called once per
- * markdown file (from `transformRawLines`), `next` once per slide of that file.
+ * Assigns the ids of one load pass. `startFile` is called once per markdown
+ * file (from `transformRawLines`), `next` once per slide of that file.
  */
-export function createIdAssigner(fileIndex) {
-  let fileSlug = 'unknown'
-  let counters = new Map()
+class SlideIdAssigner {
+  #fileIndex
+  #chapter = 'unknown'
+  #timesUsed = new Map()
 
-  return {
-    startFile(rawLines) {
-      fileSlug = fileIndex.get(hashContent(rawLines.join('\n'))) ?? 'unknown'
-      counters = new Map()
-    },
-    /**
-     * Which chapter file we are in. The id no longer says, so the editor's
-     * grouping asks here and the preparser hands the answer to the client.
-     */
-    file() {
-      return fileSlug
-    },
-    next(content, frontmatter) {
-      if (typeof frontmatter?.id === 'string' && frontmatter.id.trim())
-        return frontmatter.id.trim()
-      const slug = slugify(titleOf(content, frontmatter))
-      const n = (counters.get(slug) ?? 0) + 1
-      counters.set(slug, n)
-      return n === 1 ? `${fileSlug}/${slug}` : `${fileSlug}/${slug}~${n}`
-    },
+  constructor(fileIndex) {
+    this.#fileIndex = fileIndex
   }
+
+  startFile(rawLines) {
+    this.#chapter = this.#fileIndex.get(hashContent(rawLines.join('\n'))) ?? 'unknown'
+    this.#timesUsed = new Map()
+  }
+
+  /**
+   * Which chapter file we are in. The id no longer says, so the editor's
+   * grouping asks here and the preparser hands the answer to the client.
+   */
+  file() {
+    return this.#chapter
+  }
+
+  next(content, frontmatter) {
+    if (typeof frontmatter?.id === 'string' && frontmatter.id.trim())
+      return frontmatter.id.trim()
+    const slug = slugify(titleOf(content, frontmatter))
+    const n = (this.#timesUsed.get(slug) ?? 0) + 1
+    this.#timesUsed.set(slug, n)
+    return n === 1 ? `${this.#chapter}/${slug}` : `${this.#chapter}/${slug}~${n}`
+  }
+}
+
+export function createIdAssigner(fileIndex) {
+  return new SlideIdAssigner(fileIndex)
 }

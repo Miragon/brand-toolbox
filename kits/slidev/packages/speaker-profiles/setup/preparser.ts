@@ -25,63 +25,49 @@
  */
 import { createIdAssigner, indexMarkdownFiles } from '../identity.mjs'
 import { findProfilesRoot, hasCurrentFile, readProfile, resolveSpeaker } from '../profiles.mjs'
+import { SlideMarker } from '../src/slide-marker.mjs'
+
+/**
+ * A local `.current` picks the profile while working on the deck, but it must
+ * never quietly filter a build: someone would deploy a deck with slides
+ * missing and not notice. Build and export take SLIDEV_PROFILE and nothing
+ * else, so filtering a release is always a deliberate act.
+ */
+function selectSpeaker(profilesRoot: string, isDev: boolean) {
+  const speaker = resolveSpeaker(profilesRoot, { allowCurrentFile: isDev })
+  if (!speaker && !isDev && hasCurrentFile(profilesRoot))
+    console.log('[speaker-profiles] .slidev-profiles/.current is ignored outside dev - pass SLIDEV_PROFILE=<name> to filter a build')
+  return speaker
+}
+
+function readHiddenIds(profilesRoot: string, speaker: string | undefined) {
+  return new Set<string>(speaker ? readProfile(profilesRoot, speaker).hidden : [])
+}
 
 export default function ({ filepath, mode }: { filepath: string, headmatter: Record<string, unknown>, mode?: string }) {
   const userRoot = filepath.replace(/[\\/][^\\/]+$/, '')
   const profilesRoot = findProfilesRoot(userRoot)
   const isDev = mode === 'dev'
-
-  // A local `.current` picks the profile while working on the deck, but it must
-  // never quietly filter a build: someone would deploy a deck with slides
-  // missing and not notice. Build and export take SLIDEV_PROFILE and nothing
-  // else, so filtering a release is always a deliberate act.
-  const speaker = resolveSpeaker(profilesRoot, { allowCurrentFile: isDev })
-  if (!speaker && !isDev && hasCurrentFile(profilesRoot))
-    console.log('[speaker-profiles] .slidev-profiles/.current is ignored outside dev - pass SLIDEV_PROFILE=<name> to filter a build')
+  const speaker = selectSpeaker(profilesRoot, isDev)
 
   // Dev keeps every slide so the editor can show them. Build and export drop them.
-  const shouldHide = process.env.SLIDEV_PROFILE_HIDE === '1' || !isDev
-
-  const profile = speaker ? readProfile(profilesRoot, speaker) : undefined
-  const hidden = new Set<string>(profile?.hidden ?? [])
+  const removeHidden = process.env.SLIDEV_PROFILE_HIDE === '1' || !isDev
+  const hiddenIds = readHiddenIds(profilesRoot, speaker)
 
   if (speaker)
-    console.log(`[speaker-profiles] profile "${speaker}": ${hidden.size} slide(s) off, ${shouldHide ? 'removed from this build' : 'skipped at runtime'}`)
+    console.log(`[speaker-profiles] profile "${speaker}": ${hiddenIds.size} slide(s) off, ${removeHidden ? 'removed from this build' : 'skipped at runtime'}`)
   else
     console.log(`[speaker-profiles] no profile selected (${isDev ? 'set SLIDEV_PROFILE or .slidev-profiles/.current' : 'set SLIDEV_PROFILE'}) - showing the full deck`)
 
-  const assigner = createIdAssigner(indexMarkdownFiles(userRoot))
+  const marker = new SlideMarker({ assigner: createIdAssigner(indexMarkdownFiles(userRoot)), hiddenIds, removeHidden })
 
   return [{
     name: 'speaker-profiles',
     transformRawLines(lines: string[]) {
-      assigner.startFile(lines)
+      marker.startFile(lines)
     },
     transformSlide(content: string, frontmatter: any) {
-      // author intent, not ours to touch
-      if (frontmatter.hide === true || frontmatter.disabled === true)
-        return undefined
-
-      // A `src:` slide is an import wrapper, not a slide. Slidev merges its
-      // frontmatter over EVERY imported slide (`{...slide, ...override}`, the
-      // override wins), so anything injected here would clobber the ids of the
-      // whole chapter. Leave it alone and let the imported slides speak.
-      if (frontmatter.src)
-        return undefined
-
-      const id = assigner.next(content, frontmatter)
-      delete frontmatter.id
-      frontmatter['data-profile-id'] = id
-      // A stamped id says nothing about where the slide lives, so the chapter
-      // travels separately. The editor groups by it.
-      frontmatter['data-profile-chapter'] = assigner.file()
-
-      if (hidden.has(id)) {
-        if (shouldHide)
-          frontmatter.hide = true
-        else
-          frontmatter['data-profile-off'] = true
-      }
+      marker.mark(content, frontmatter)
       return undefined
     },
   }]
