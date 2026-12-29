@@ -1,6 +1,10 @@
 import { SourceText } from '../source-text.mjs'
+import { CodeFence } from './code-fence.mjs'
+import { ResourceReference } from './resource-reference.mjs'
 
 const SPEAKER_NOTES = /<!--[\s\S]*?-->/g
+const INLINE_CODE = /(`+)(?!`).*?(?<!`)\1(?!`)/g
+const COMMENTED_OUT_KEY = /^\s*#\s*[\w-]+:\s.*$/
 
 /**
  * An inline `style` / `:style` attribute, single- or double-quoted; group 2 is its
@@ -24,5 +28,27 @@ export class SlideText extends SourceText {
   linesWithInlineStyle(property) {
     const setsProperty = ([, , value]) => value.toLowerCase().includes(property)
     return this.withoutCodeAndNotes().lineNumbersWhere((line) => [...line.matchAll(STYLE_ATTR)].some(setsProperty))
+  }
+
+  /** Every file below `/resources/` that a slide shows. */
+  resourceReferences() {
+    return this.#linesOutsideCode().flatMap((line, index) => ResourceReference.allIn(line, index + 1))
+  }
+
+  /**
+   * The lines with everything emptied that no slide shows: speaker notes, commented-out
+   * frontmatter, inline code and fenced blocks, also one fence inside a longer one
+   * (`magic-move`). Every line stays, so line numbers do too.
+   */
+  #linesOutsideCode() {
+    let fence
+    return this.withoutNotes().lines.map((line) => {
+      if (fence) {
+        if (fence.isClosedBy(line)) fence = undefined
+        return ''
+      }
+      fence = CodeFence.openedBy(line)
+      return fence || COMMENTED_OUT_KEY.test(line) ? '' : new SourceText(line).blank(INLINE_CODE).content
+    })
   }
 }

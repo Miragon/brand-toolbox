@@ -26,6 +26,7 @@ import { BrandTokenDefined } from './source/brand-token-defined.mjs'
 import { WindowTabs } from './source/window-tabs.mjs'
 import { BpmnLint } from './source/bpmn-lint.mjs'
 import { DmnLint } from './source/dmn-lint.mjs'
+import { MissingResource } from './source/missing-resource.mjs'
 
 import { ElementOverflow } from './rendered/element-overflow.mjs'
 import { HeadingBlack } from './rendered/heading-black.mjs'
@@ -52,6 +53,7 @@ const registry = new RuleRegistry().register(
   new WindowTabs(),
   new BpmnLint(),
   new DmnLint(),
+  new MissingResource(),
   new ElementOverflow(),
   new HeadingBlack(),
   new CardWhite(),
