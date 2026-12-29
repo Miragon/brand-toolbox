@@ -1,5 +1,7 @@
-import { evaluateSlide } from './safe-area/model.mjs'
-import { loadSafeAreaConfig } from './safe-area/config.mjs'
+import { Deck } from '../../deck.mjs'
+import { SafeArea } from '../../safe-area/safe-area.mjs'
+import { Toolkit } from '../../toolkit.mjs'
+import { RenderedRule } from '../rendered-rule.mjs'
 
 /**
  * Author content must clear the global template overlays (page/chapter display,
@@ -10,34 +12,29 @@ import { loadSafeAreaConfig } from './safe-area/config.mjs'
  * frontmatter entry (a reason is required), which downgrades a collision to an
  * allowed exception — reported, never failing.
  */
-export const overlaySafeArea = {
-  id: 'overlay-safe-area',
-  type: 'rendered',
-  consumes: 'safeArea',
-  title: 'content clears the global overlays',
-  message: 'Author content must clear the global template overlays (page display, progress bar)',
-  meta: { category: 'required', default: 'error' },
-  evaluate(data, ctx) {
-    if (!data) return []
-    const config = loadSafeAreaConfig()
-    if (!config) return []
+export class OverlaySafeArea extends RenderedRule {
+  constructor() {
+    super({
+      id: 'overlay-safe-area',
+      consumes: 'safeArea',
+      title: 'content clears the global overlays',
+      message: 'Author content must clear the global template overlays (page display, progress bar)',
+      meta: { category: 'required', default: 'error' },
+    })
+  }
 
-    const rectMap = new Map(data.overlays.map((o) => [o.id, o.rect]))
-    const instances = config.overlays.map((descriptor) => ({ descriptor, rect: rectMap.get(descriptor.id) ?? null }))
-    const all = evaluateSlide(instances, data.content, { exceptions: data.exceptions, canvas: config.canvas })
+  evaluate(measurement, ctx) {
+    const safeArea = measurement && SafeArea.of(new Toolkit(Deck.current()))
+    if (!safeArea) return []
+    const violations = safeArea.violationsOn(measurement).filter(({ excepted }) => !excepted)
+    return safeArea.overlays.flatMap(({ id, label }) => this.#report(label, violations.filter(({ overlayId }) => overlayId === id), ctx))
+  }
 
-    const out = []
-    for (const o of config.overlays) {
-      const real = all.filter((v) => v.overlayId === o.id && !v.excepted)
-      if (!real.length) continue
-      const worst = [...real].sort((a, b) => b.intrusionPx - a.intrusionPx)[0]
-      const more = real.length > 1 ? ` (+${real.length - 1} more)` : ''
-      out.push({
-        file: ctx.file,
-        slide: ctx.slide,
-        message: `does not clear the ${o.label}: [${worst.code}] ${worst.content} ${worst.detail}${more} Move or shrink the element to clear the reserved zone.`,
-      })
-    }
-    return out
-  },
+  /** One violation per overlay: the worst collision, and how many more there are. */
+  #report(label, violations, { file, slide }) {
+    if (!violations.length) return []
+    const [worst, ...others] = violations.toSorted((a, b) => b.intrusionPx - a.intrusionPx)
+    const more = others.length ? ` (+${others.length} more)` : ''
+    return [{ file, slide, message: `does not clear the ${label}: [${worst.code}] ${worst.content} ${worst.detail}${more} Move or shrink the element to clear the reserved zone.` }]
+  }
 }
