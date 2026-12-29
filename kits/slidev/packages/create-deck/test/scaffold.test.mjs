@@ -8,9 +8,9 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -23,9 +23,9 @@ const HUB_TEMPLATE_VERSION = JSON.parse(readFileSync(join(HUB_TEMPLATE, 'package
 // ...and pins this repo's docs-starter in the hub site, without asking npm.
 const DOCS_STARTER_VERSION = JSON.parse(readFileSync(join(REPO_ROOT, 'kits', 'docs', 'packages', 'docs-starter', 'package.json'), 'utf8')).version
 
-const run = (args) =>
+const run = (args, skeleton = REPO_ROOT) =>
   execFileSync('node', [CLI, ...args], {
-    env: { ...process.env, CREATE_DECK_SKELETON: REPO_ROOT, CREATE_DECK_HUB_TEMPLATE: HUB_TEMPLATE, HUB_TEMPLATE_DOCS_STARTER_VERSION: DOCS_STARTER_VERSION },
+    env: { ...process.env, CREATE_DECK_SKELETON: skeleton, CREATE_DECK_HUB_TEMPLATE: HUB_TEMPLATE, HUB_TEMPLATE_DOCS_STARTER_VERSION: DOCS_STARTER_VERSION },
     encoding: 'utf8',
     stdio: 'pipe',
   })
@@ -102,6 +102,27 @@ test('omits the template-only files', () => {
     'deck/package.json', // workspace sub-manifest — replaced by the root package.json
   ]
   for (const f of forbidden) assert.ok(!existsSync(join(out, f)), `should not emit ${f}`)
+})
+
+test('leaves the node_modules of a local checkout behind', () => {
+  const checkout = target('checkout')
+  const deck = target()
+  try {
+    for (const path of ['kits/slidev/deck', 'kits/slidev/.slidev-profiles', 'kits/slidev/AGENTS.md', 'kits/slidev/CLAUDE.md', 'kits/slidev/.github', '.npmrc', '.gitignore', '.github']) {
+      cpSync(join(REPO_ROOT, path), join(checkout.dir, path), { recursive: true, filter: (from) => basename(from) !== 'node_modules' })
+    }
+    const installedVue = join(checkout.dir, 'kits/slidev/deck/node_modules/vue')
+    mkdirSync(installedVue, { recursive: true })
+    writeFileSync(join(installedVue, 'package.json'), '{}')
+
+    run([deck.dir], checkout.dir)
+
+    assert.ok(existsSync(join(deck.dir, 'deck/slides.md')))
+    assert.ok(!existsSync(join(deck.dir, 'deck/node_modules')), 'must not copy installed packages into the deck')
+  } finally {
+    checkout.cleanup()
+    deck.cleanup()
+  }
 })
 
 test('generates a clean standalone package.json', () => {

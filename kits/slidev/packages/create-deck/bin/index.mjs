@@ -190,7 +190,7 @@ async function fetchSkeleton(ref) {
     const from = join(src, rel)
     if (existsSync(from)) {
       await mkdir(dirname(join(scratch, rel)), { recursive: true })
-      await cp(from, join(scratch, rel), { recursive: true })
+      await cp(from, join(scratch, rel), { recursive: true, filter: (path) => basename(path) !== 'node_modules' })
     }
   }
   return scratch
