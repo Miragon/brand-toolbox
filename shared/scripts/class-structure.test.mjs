@@ -8,7 +8,13 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
-const PACKAGES = ['kits/slidev/packages/validator', 'kits/slidev/packages/create-deck', 'kits/slidev/packages/speaker-profiles']
+const PACKAGES = [
+  'kits/slidev/packages/validator',
+  'kits/slidev/packages/create-deck',
+  'kits/slidev/packages/speaker-profiles',
+  'kits/hub/packages/hub-template/lib/hub',
+  'kits/hub/packages/hub-template/auslieferung/schutz',
+]
 
 const IN_BROWSER = 'Playwright serialises it into the browser page'
 const PUBLIC = 'public export, a thin entry that delegates to a class'
@@ -36,6 +42,11 @@ const EXCEPTIONS = {
   'kits/slidev/packages/speaker-profiles/setup/preparser.ts': { reason: FRAMEWORK, functions: ['default'] },
   'kits/slidev/packages/speaker-profiles/setup/shortcuts.ts': { reason: FRAMEWORK, functions: ['default'] },
   'kits/slidev/packages/speaker-profiles/setup/vite-plugins.ts': { reason: FRAMEWORK, functions: ['default'] },
+  'kits/hub/packages/hub-template/lib/hub/config.mjs': { reason: PUBLIC, functions: ['resolveConfig', 'loginPath', 'startPath', 'langOf'] },
+  'kits/hub/packages/hub-template/lib/hub/gate.mjs': { reason: PUBLIC, functions: ['createGate'] },
+  'kits/hub/packages/hub-template/lib/hub/login.mjs': { reason: PUBLIC, functions: ['safeTarget', 'createLogin'] },
+  'kits/hub/packages/hub-template/lib/hub/login-page.mjs': { reason: PUBLIC, functions: ['renderLoginPage'] },
+  'kits/hub/packages/hub-template/lib/hub/logout.mjs': { reason: PUBLIC, functions: ['createLogout'] },
 }
 
 const DECLARATION = /^(?:export )?(?:default )?(?:async )?function\b\s*\*?\s*(\w*)/gm
@@ -48,7 +59,7 @@ const functionsIn = (source) => [
   ...[...source.matchAll(DEFAULT_ARROW)].map(() => 'default'),
 ]
 
-const SHIPPED = '{*,{bin,config,setup,src}/**/*}.{mjs,js,ts}'
+const SHIPPED = '{*,{access,bin,config,setup,src}/**/*}.{mjs,js,ts}'
 
 for (const dir of PACKAGES) {
   test(`${dir} keeps its behaviour in classes`, () => {

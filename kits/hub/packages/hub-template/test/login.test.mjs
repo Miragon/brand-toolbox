@@ -7,7 +7,11 @@ import test from "node:test";
 import { resolveConfig } from "../lib/hub/config.mjs";
 import { createLogin, safeTarget } from "../lib/hub/login.mjs";
 import { createLogout } from "../lib/hub/logout.mjs";
-import { credentialsFrom, verifySessionValue } from "../lib/hub/session.mjs";
+import { Credentials } from "../lib/hub/access/credentials.mjs";
+import { Session } from "../lib/hub/access/session.mjs";
+
+const credentialsFrom = (get, config) => Credentials.from(get, config);
+const verifySessionValue = (value, creds) => new Session(creds).verify(value);
 
 const raw = { slug: "demo", title: "Demo", locale: "de" };
 const config = resolveConfig(raw);

@@ -5,16 +5,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { resolveConfig } from "../lib/hub/config.mjs";
-import {
-    cookieValue,
-    createSessionValue,
-    credentialsFrom,
-    hasSession,
-    matchesCredentials,
-    sessionKeyMissing,
-    sessionSetCookie,
-    verifySessionValue,
-} from "../lib/hub/session.mjs";
+import { Credentials } from "../lib/hub/access/credentials.mjs";
+import { SessionCookie } from "../lib/hub/access/session-cookie.mjs";
+import { Session } from "../lib/hub/access/session.mjs";
+
+const credentialsFrom = (get, config) => Credentials.from(get, config);
+const matchesCredentials = (user, password, creds) => new Credentials(creds).match(user, password);
+const sessionKeyMissing = (creds) => new Credentials(creds).sessionKeyMissing;
+const createSessionValue = (creds, options) => new Session(new Credentials(creds)).createValue(options);
+const verifySessionValue = (value, creds, options) => new Session(new Credentials(creds)).verify(value, options);
+const hasSession = (request, creds) => new Session(creds).isCarriedBy(request);
+const sessionSetCookie = (creds, value, options) => new SessionCookie(creds.cookieName).setTo(value, options);
+const cookieValue = (header, name) => new SessionCookie(name).valueIn(header);
 
 const config = resolveConfig({ slug: "demo-training", title: "Demo" });
 const env = (vars) => (key) => vars[key];

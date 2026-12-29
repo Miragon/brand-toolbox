@@ -10,7 +10,7 @@
 // requests / and /api/termine of https://<slug>.on.miragon.io without the password, with
 // the build's own requests (schutz.mjs).
 //
-// GESCHUETZT set: the build's own measurement (schutzPruefen), no second rule.
+// GESCHUETZT set: the build's own measurement (Passwortregel), no second rule.
 // - geschuetzt: exit 0.
 // - offen: exit 2. The site answers without the password: whatever it shows is open,
 //   the content of the last protected build included, until a person sets the password
@@ -21,7 +21,7 @@
 // person sets the password. Yet content may still be online: a build that fails after
 // GESCHUETZT was emptied keeps the deploy before it, and a person may publish an older
 // deploy at Netlify. So it asks whether more than the placeholder is to be seen
-// (platzhalterPruefen, next to the build's rule in schutz.mjs, with the same requests and
+// (Platzhalterregel, next to the build's rule in schutz.mjs, with the same requests and
 // the same test for the function's JSON):
 // - offen: exit 2, content on / or the function's JSON on /api/termine.
 // - unklar: exit 3, only when an answer that may be content is cut off, or a 3xx leads
@@ -37,7 +37,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 import { Abbruch, PLATZHALTER, ZONE, geschuetztInToml, repoPruefen, slugAus } from "./bauen.mjs";
-import { geschuetztAus, platzhalterPruefen, schutzPruefen } from "./schutz.mjs";
+import { Passwortregel, Platzhalterregel } from "./schutz.mjs";
 
 /** Exit codes besides 0 (protected, or no content while GESCHUETZT is empty) and 1 (cannot check). */
 export const OFFEN = 2;
@@ -45,8 +45,8 @@ export const UNKLAR = 3;
 
 const USAGE = "Aufruf: hub-template nachpruefen";
 
-/** GESCHUETZT from netlify.toml: null while empty, else the status. Throws an Abbruch. */
-function geschuetztLesen(cwd) {
+/** The rule for GESCHUETZT from netlify.toml, null while it is empty. Throws an Abbruch. */
+function regelLesen(cwd) {
     const datei = join(cwd, "netlify.toml");
     if (!existsSync(datei)) throw new Abbruch("netlify.toml fehlt: Die Nachprüfung läuft nur im Repo einer Kundenseite.");
     const wert = geschuetztInToml(readFileSync(datei, "utf8"));
@@ -54,7 +54,7 @@ function geschuetztLesen(cwd) {
         throw new Abbruch('netlify.toml hat nicht genau eine Zeile `  GESCHUETZT = "<Status>"`. Die Datei aus dem gepinnten @miragon/hub-template übernehmen und den eigenen Wert von GESCHUETZT behalten (README, „Aktualisieren“).');
     }
     try {
-        return geschuetztAus(wert);
+        return Passwortregel.aus(wert);
     } catch (error) {
         throw new Abbruch(error.message);
     }
@@ -80,21 +80,21 @@ export function adresseAus(cwd, env = {}) {
  * @param {{info: (s: string) => void, fehler: (s: string) => void}} [optionen.log]
  */
 export async function nachpruefen({ cwd = process.cwd(), env = process.env, adresse, abruf, log = { info: console.log, fehler: console.error } } = {}) {
-    let geschuetzt;
+    let regel;
     let domain;
     try {
-        geschuetzt = geschuetztLesen(cwd);
+        regel = regelLesen(cwd);
         domain = adresseAus(cwd, env);
     } catch (error) {
         if (!(error instanceof Abbruch)) throw error;
         log.fehler(`Nicht geprüft: ${error.message}`);
         return 1;
     }
-    if (geschuetzt === null) return platzhalterNachpruefen(adresse ?? domain, domain, abruf, log);
-    const { schutz, meldungen } = await schutzPruefen(adresse ?? domain, geschuetzt, abruf);
+    if (regel === null) return platzhalterNachpruefen(adresse ?? domain, domain, abruf, log);
+    const { schutz, meldungen } = await regel.pruefen(adresse ?? domain, abruf);
     for (const { schutz: art, meldung } of meldungen) (art === "geschuetzt" ? log.info : log.fehler)(meldung);
     if (schutz === "geschuetzt") {
-        log.info(`${domain} ist geschützt: Beide Pfade antworten ohne Passwort mit ${geschuetzt}.`);
+        log.info(`${domain} ist geschützt: Beide Pfade antworten ohne Passwort mit ${regel.status}.`);
         return 0;
     }
     if (schutz === "offen") {
@@ -104,14 +104,14 @@ export async function nachpruefen({ cwd = process.cwd(), env = process.env, adre
         return OFFEN;
     }
     log.fehler(
-        `NICHT EINDEUTIG GESCHÜTZT: ${domain} antwortet nicht mit ${geschuetzt} auf beiden Pfaden, offen ist sie aber nicht nachweislich. Domain, Passwort und Status bei Netlify prüfen und von Hand messen (README, „Einrichten“, Schritt 8). Auch eine Störung bei Netlify oder ein Rate Limit kann das auslösen: Dann ist der nächste Lauf wieder grün.`,
+        `NICHT EINDEUTIG GESCHÜTZT: ${domain} antwortet nicht mit ${regel.status} auf beiden Pfaden, offen ist sie aber nicht nachweislich. Domain, Passwort und Status bei Netlify prüfen und von Hand messen (README, „Einrichten“, Schritt 8). Auch eine Störung bei Netlify oder ein Rate Limit kann das auslösen: Dann ist der nächste Lauf wieder grün.`,
     );
     return UNKLAR;
 }
 
 /** The check while GESCHUETZT is empty: only the placeholder may be seen without the password. Returns the exit code. */
 async function platzhalterNachpruefen(ziel, domain, abruf, log) {
-    const { schutz, meldungen } = await platzhalterPruefen(ziel, PLATZHALTER, abruf);
+    const { schutz, meldungen } = await new Platzhalterregel(PLATZHALTER).pruefen(ziel, abruf);
     if (schutz === "ohneInhalt") {
         log.info(`GESCHUETZT ist leer, und ${domain} zeigt ohne Passwort keinen Inhalt: ${meldungen.map((m) => m.meldung).join(" ")}`);
         return 0;
