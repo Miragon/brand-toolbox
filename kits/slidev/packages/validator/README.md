@@ -120,7 +120,8 @@ exceptions all fail loudly with a clear config error.
 - **Deliberately disabled** — `off`, or suppressed by a live exception (listed with
   where + why).
 - **Not run** — not applicable (rendered rules without `--rendered`; the built
-  Excalidraw check without a prior `npm run build`).
+  Excalidraw check without a prior `npm run build`; `missing-resource` without the
+  resource plugin).
 
 The header records the validator version, the resolved toolkit version, and the
 config, so a report — and a CI log — is self-describing.
@@ -146,6 +147,7 @@ config, so a report — and a CI log — is self-describing.
 | `window-tabs` | source | required | error |
 | `bpmn-lint` | source | required | error |
 | `dmn-lint` | source | required | error |
+| `missing-resource` | source | recommended | warn |
 | `element-overflow` | rendered | recommended | error |
 | `heading-black` | rendered | required | error |
 | `card-white` | rendered | required | error |
@@ -178,6 +180,17 @@ uncaptioned tabs and stay green.
 
 `bpmn-lint` and `dmn-lint` lint every `.bpmn` and `.dmn` file below the deck folder
 (see [BPMN and DMN models](#bpmn-and-dmn-models)).
+
+`missing-resource` names every `/resources/…` path on a slide that the deck does not
+serve, with file and line: the build never asks for a missing file, so a renamed image
+otherwise shows up as an empty slide. Which paths exist comes from the plugin
+`miragon-chapter-resources` in the deck's own Vite config, plus `public/resources/`; a deck
+without that plugin gets the rule reported as not run. Names are compared exactly, so a
+wrong upper or lower case is found on macOS too. Code samples, speaker notes, globs,
+placeholders (`:chapter`, `<chapter>`, `${name}`), URLs and paths without a file extension
+are ignored; a file name with a space or a bracket is only checked in quotes. Other root
+paths (`/logo.svg`) are not checked, because the theme and every addon can serve files from
+their own `public/` folder as well.
 
 `content-heading` has a per-slide opt-out (`allowMultilineHeading: true` in the
 slide frontmatter). `overlay-safe-area` reads the toolkit-owned safe-area model and
@@ -261,9 +274,10 @@ reproducible.
   `src/rules/index.mjs`. A `SourceRule` implements `findViolations(sources)`; a
   `RenderedRule` implements `evaluate(measurement, slide)` and names the per-slide
   measurement it `consumes`.
-- `src/deck-sources.mjs` — what the source rules check: the deck's slide files and diagrams
-  and the lint findings of its models. Resolved once per run, because Slidev's loader,
-  bpmnlint and dmnlint are async.
+- `src/deck-sources.mjs` — what the source rules check: the deck's slide files and diagrams,
+  the lint findings of its models and the resources it serves (`src/served-resources.mjs`).
+  Resolved once per run, because Slidev's loader, bpmnlint, dmnlint and the deck's Vite
+  config are async.
 - `src/model-lint/` — one linter class per modelling language. `LintConfig` finds the lint
   config of a model and the packages it names.
 - `src/rendered-runner.mjs` — boots/reuses Slidev, drives Chromium, measures: a

@@ -27,7 +27,7 @@ export { selfInfo, resolvedToolkitVersion, compat } from './versions.mjs'
 export async function validate(opts = {}) {
   const config = await loadConfig(opts.configPath)
 
-  const sources = await DeckSources.of(Deck.current())
+  const sources = await DeckSources.of(Deck.current(), { resolveResources: config.needs('missing-resource') })
   const rendering = opts.rendered ? await measureDeck(renderingOptions(opts, config)) : undefined
   const results = runRules(allRules, config, { sources, measured: rendering?.measured })
 
