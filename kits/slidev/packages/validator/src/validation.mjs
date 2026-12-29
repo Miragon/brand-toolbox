@@ -17,7 +17,7 @@ export class Validation {
 
   async run() {
     const config = await loadConfig(this.#options.configPath)
-    const sources = await DeckSources.of(Deck.current())
+    const sources = await DeckSources.of(Deck.current(), { resolveResources: config.needs('missing-resource') })
     const rendering = this.#options.rendered ? await this.#rendering(config).measure() : undefined
     const { results, summary } = RuleRun.of(allRules, config, { sources, measured: rendering?.measured })
     return { results, summary, meta: this.#meta(config, rendering), config }
