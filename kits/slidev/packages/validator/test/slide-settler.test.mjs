@@ -3,7 +3,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-chromium'
-import { trackRequests, waitForSettledSlide } from '../src/settle.mjs'
+import { RequestTracker } from '../src/request-tracker.mjs'
+import { SlideSettler } from '../src/slide-settler.mjs'
+
+const trackers = new WeakMap()
+const trackRequests = (page) => trackers.set(page, new RequestTracker(page))
+const waitForSettledSlide = (page, n) => new SlideSettler(page, trackers.get(page)).settle(n)
 
 const ORIGIN = 'http://deck.test'
 const DIAGRAM = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200"/><text y="20">diagram</text></svg>'

@@ -5,8 +5,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { chromium } from 'playwright-chromium'
-import { trackRequests } from '../src/settle.mjs'
-import { warmUp } from '../src/warm-up.mjs'
+import { DeckWindow } from '../src/deck-window.mjs'
 
 const WINDOW = { width: 990, height: 557 }
 
@@ -22,11 +21,8 @@ async function openDeck(html, options) {
   await once(server, 'listening')
   const browser = await chromium.launch({ headless: true })
   try {
-    const page = await browser.newPage({ viewport: WINDOW })
-    trackRequests(page)
-    await page.goto(`http://localhost:${server.address().port}`)
-    await warmUp(page, options)
-    return await page.evaluate(() => window.__slidev__.nav.slides.map(({ meta }) => meta.__preloaded === true))
+    const deck = await DeckWindow.open(browser, `http://localhost:${server.address().port}`, WINDOW, options)
+    return await deck.evaluate(() => window.__slidev__.nav.slides.map(({ meta }) => meta.__preloaded === true))
   } finally {
     await browser.close()
     server.closeAllConnections()

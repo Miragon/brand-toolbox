@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-chromium'
-import { measureSlide } from '../src/rules/rendered/measure.mjs'
+import { measureSlide } from '../../src/measure/slide.mjs'
 
 const CANVAS = 'width: 980px; height: 552px; position: relative; overflow: hidden'
 

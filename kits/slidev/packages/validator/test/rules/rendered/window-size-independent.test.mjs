@@ -1,19 +1,17 @@
-// `window-size-independent` on synthetic layouts (no browser), the `--entry`
-// option and the helpers that follow it.
+// The rule on synthetic layouts, no browser.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { join, dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-import { windowSizeIndependent, describeChange } from '../src/rules/rendered/window-size-independent.mjs'
-import { runRenderedRules } from '../src/engine.mjs'
-import { loadConfig } from '../src/config.mjs'
-import { deckEntry, deckDir, inDeckDir, repoRoot } from '../src/helpers.mjs'
+import { loadConfig } from '../../../src/config.mjs'
+import { LayoutComparison } from '../../../src/layout-comparison.mjs'
+import { RuleRun } from '../../../src/rule-run.mjs'
+import { WindowSizeIndependent } from '../../../src/rules/rendered/window-size-independent.mjs'
 
-const TEST_DIR = dirname(fileURLToPath(import.meta.url))
-const CLI = join(TEST_DIR, '..', 'bin', 'index.mjs')
+const describeChange = (reference, other) => new LayoutComparison(reference, other).change
+const runRules = (rules, config, run) => RuleRun.of(rules, config, run).results
+
+const windowSizeIndependent = new WindowSizeIndependent()
 
 const title = (height, fontSize) => ['h2.content-title', 80, 79.2, 820, height, fontSize]
 const paragraph = (top) => ['p', 80, top, 820, 24, '16px']
@@ -59,55 +57,7 @@ test('a slide measured in one window only is not judged', () => {
 test('the engine hands the rule the windowLayouts measurement and fails the deck', async () => {
   const config = await loadConfig()
   const measured = [{ slide: 9, file: 'example.md', metrics: {}, safeArea: null, windowLayouts: windowLayouts([title(41, '33.66px')], [title(96, '46.4px')]) }]
-  const [result] = runRenderedRules([windowSizeIndependent], config, measured)
+  const [result] = runRules([windowSizeIndependent], config, { measured })
   assert.equal(result.status, 'error')
   assert.equal(result.errors.length, 1)
-})
-
-test('the deck entry defaults to deck/slides.md and follows SLIDEV_VALIDATOR_ENTRY', () => {
-  const previous = { root: process.env.SLIDEV_VALIDATOR_ROOT, entry: process.env.SLIDEV_VALIDATOR_ENTRY }
-  process.env.SLIDEV_VALIDATOR_ROOT = '/decks/talk'
-  try {
-    delete process.env.SLIDEV_VALIDATOR_ENTRY
-    assert.equal(deckEntry(), '/decks/talk/deck/slides.md')
-    assert.equal(deckDir(), '/decks/talk/deck')
-    assert.equal(inDeckDir('deck/**/*.vue'), 'deck/**/*.vue')
-
-    process.env.SLIDEV_VALIDATOR_ENTRY = 'example.md'
-    assert.equal(deckEntry(), '/decks/talk/example.md')
-    assert.equal(deckDir(), '/decks/talk')
-    assert.equal(inDeckDir('deck/**/*.vue'), '**/*.vue')
-    assert.equal(inDeckDir('packages/toolkit/**/*.vue'), 'packages/toolkit/**/*.vue')
-
-    process.env.SLIDEV_VALIDATOR_ENTRY = 'slides/talk.md'
-    assert.equal(inDeckDir('deck/**/*.excalidraw.svg'), 'slides/**/*.excalidraw.svg')
-  } finally {
-    for (const [key, value] of [['SLIDEV_VALIDATOR_ROOT', previous.root], ['SLIDEV_VALIDATOR_ENTRY', previous.entry]]) {
-      if (value === undefined) delete process.env[key]
-      else process.env[key] = value
-    }
-  }
-})
-
-// Slidev runs in the root, so a relative root resolved again from there pointed outside the deck.
-test('a relative SLIDEV_VALIDATOR_ROOT resolves against the working directory', () => {
-  const previous = { root: process.env.SLIDEV_VALIDATOR_ROOT, entry: process.env.SLIDEV_VALIDATOR_ENTRY }
-  process.env.SLIDEV_VALIDATOR_ROOT = '..'
-  delete process.env.SLIDEV_VALIDATOR_ENTRY
-  try {
-    assert.equal(repoRoot(), resolve('..'))
-    assert.equal(deckEntry(), resolve('..', 'deck', 'slides.md'))
-  } finally {
-    for (const [key, value] of [['SLIDEV_VALIDATOR_ROOT', previous.root], ['SLIDEV_VALIDATOR_ENTRY', previous.entry]]) {
-      if (value === undefined) delete process.env[key]
-      else process.env[key] = value
-    }
-  }
-})
-
-test('--entry with a missing file stops with exit code 2', () => {
-  assert.throws(
-    () => execFileSync('node', [CLI, '--entry', 'no-such-deck.md'], { cwd: TEST_DIR, stdio: 'pipe' }),
-    (err) => err.status === 2 && /Deck entry not found: no-such-deck\.md/.test(err.stderr.toString()),
-  )
 })

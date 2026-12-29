@@ -1,9 +1,11 @@
-// Unit tests for the content-heading rule's pure core (ported from #109's spec).
-// @source-lane equivalent: no browser. Width-based cases belong to the DOM checks.
-
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { scanHeading } from '../src/rules/source/content-heading.mjs'
+
+import { ruleById } from '../../../src/rules/index.mjs'
+import { ContentTitle } from '../../../src/slide/content-title.mjs'
+import { checkSlides } from '../../support/deck-root.mjs'
+
+const scanHeading = (title, layout, allowMultilineHeading) => new ContentTitle({ title, layout, allowMultilineHeading }).problems
 
 test('short single-line heading passes', () => {
   assert.deepEqual(scanHeading('Slides are Markdown', 'content'), [])
@@ -76,4 +78,13 @@ test('opt-out suppresses both checks', () => {
 test('empty / whitespace-only title is a no-op', () => {
   assert.deepEqual(scanHeading(undefined, 'content'), [])
   assert.deepEqual(scanHeading('   ', 'content'), [])
+})
+
+test('the rule reports the slide with its file and line, and passes a clean one', async () => {
+  const rule = ruleById('content-heading')
+  const [violation, ...others] = await checkSlides(rule, `---\nlayout: content\ntitle: ${'x'.repeat(45)}\n---\n`)
+  assert.deepEqual(others, [])
+  assert.deepEqual([violation.file, violation.line], ['deck/slides.md', 1])
+  assert.match(violation.message, /^content heading is 45 characters/)
+  assert.deepEqual(await checkSlides(rule, '---\nlayout: content\ntitle: Short\n---\n'), [])
 })

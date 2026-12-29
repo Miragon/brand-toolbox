@@ -3,7 +3,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-chromium'
-import { ensureSameStyles } from '../src/same-styles.mjs'
+import { StylesheetSync } from '../src/stylesheet-sync.mjs'
+
+const ensureSameStyles = (page, otherPage, reload) => new StylesheetSync(page, otherPage, reload).ensureSame()
 
 const ORIGIN = 'http://deck.test'
 const EARLY_SHEET = '.text { color: black }'
