@@ -9,16 +9,16 @@ name: PR Title
 # every new deck repo, where it would redden ordinary PR titles like "Slides for
 # the kickoff" for no reason. The repo guard below skips it there; a skipped job
 # counts as passing, so it never blocks a merge either.
+#
+# No concurrency group: release-please pushes and edits its PR at the same moment,
+# which starts two runs, and a cancelled run of this required check blocks the merge.
+# Parallel runs agree, because the action reads the current title from the API.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
   pull-requests: read
-
-concurrency:
-  group: pr-title-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
 
 jobs:
   validate-pr-title:
