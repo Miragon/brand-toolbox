@@ -34,10 +34,10 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@miragon/bpmnlint-plugin-rules": "0.26.0",
+    "@miragon/bpmnlint-plugin-rules": "0.27.0",
     "bpmnlint": "12.2.0",
     "dmnlint": "2.0.0",
-    "markdown-it": "15.1.1",
+    "markdown-it": "15.2.0",
     "zeebe-bpmn-moddle": "2.1.0"
   },
   "devDependencies": {
