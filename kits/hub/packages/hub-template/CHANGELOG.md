@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.9.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.8.0...hub-template-v0.9.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* the packages and the projects they scaffold require Node 26 or newer. Customer pages must copy the updated netlify.toml.
+
+### Features
+
+* require Node 26 everywhere ([#451](https://github.com/Miragon/brand-toolbox/issues/451)) ([48f5558](https://github.com/Miragon/brand-toolbox/commit/48f55589b49bdecc9ba778aa584b43a9d25ab384))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 8 updates ([#443](https://github.com/Miragon/brand-toolbox/issues/443)) ([f8339f9](https://github.com/Miragon/brand-toolbox/commit/f8339f9994302d753ae7569c4049c5ffe271e85a))
+* **deps:** bump vite override to 6.4.6 (GHSA-p4f5-76q4-ffq7) ([#449](https://github.com/Miragon/brand-toolbox/issues/449)) ([9ade234](https://github.com/Miragon/brand-toolbox/commit/9ade23470a4c2fa6c269a55c28757a3346bbe52a))
+* **hub-template:** keep the redirect after the sign-in on this site ([#496](https://github.com/Miragon/brand-toolbox/issues/496)) ([198f332](https://github.com/Miragon/brand-toolbox/commit/198f3322038e13f2a48478018da8603dadd119be))
+* run repos made from the kits on the newest Node 26 patch ([#478](https://github.com/Miragon/brand-toolbox/issues/478)) ([43a6632](https://github.com/Miragon/brand-toolbox/commit/43a66329c2a06947a9b65a005e842a232f7d8f19))
+
 ## [0.8.0](https://github.com/Miragon/brand-toolbox/compare/hub-template-v0.7.0...hub-template-v0.8.0) (2026-12-18)
 
 
