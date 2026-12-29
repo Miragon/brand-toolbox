@@ -36,8 +36,8 @@ export function trackRequests(page) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
- * Resolve once the page has had no request in flight for `quietMs`, or at the
- * deadline. A response often starts the next request (an inline SVG with an
+ * Resolve true once the page has had no request in flight for `quietMs`, or false at
+ * the deadline. A response often starts the next request (an inline SVG with an
  * image in it), so a short quiet period beats a single empty moment.
  */
 export async function waitForNoRequests(page, { quietMs = 0, deadline }) {
@@ -46,9 +46,10 @@ export async function waitForNoRequests(page, { quietMs = 0, deadline }) {
   while (Date.now() < deadline) {
     if (inFlight.size) quietSince = null
     else quietSince ??= Date.now()
-    if (quietSince !== null && Date.now() - quietSince >= quietMs) return
+    if (quietSince !== null && Date.now() - quietSince >= quietMs) return true
     await sleep(50)
   }
+  return false
 }
 
 /**
