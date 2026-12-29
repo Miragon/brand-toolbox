@@ -12,11 +12,11 @@
 //   and Netlify keeps the deploy that is online.
 //
 // An open customer page always answers 2xx on /, because every deploy has an
-// index.html (bauen.mjs checks it). A 404 proves nothing: a site without a deploy
+// index.html (bau/stand.mjs checks it). A 404 proves nothing: a site without a deploy
 // may answer it with or without the password, so GESCHUETZT is never 404.
 //
 // While GESCHUETZT is empty the build publishes only the placeholder, open on purpose
-// (PLATZHALTER in bauen.mjs). The daily check (nachpruefen.mjs, decision 37) then
+// (PLATZHALTER in bau/ausgabe.mjs). The daily check (nachpruefen.mjs, decision 37) then
 // requests the same two paths the same way and asks only whether more than the
 // placeholder is to be seen (Platzhalterregel):
 // - offen: / answers 2xx with a body, read in full, that does not contain the

@@ -33,44 +33,107 @@ const ANTWORT_MAX = 100_000;
 const BERATER_MAX = 200;
 const SCHLUESSEL = /^ks_[A-Za-z0-9-]+_[A-Za-z0-9_-]+$/;
 const REFERENZ = /^[A-Za-z0-9._-]{1,500}$/;
+const KOPFZEILEN = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 
-export default async function termine(request) {
-    if (request.method !== "GET") return antwort(405, { fehler: "methode" }, { allow: "GET" });
-    const ziel = hubAdresse(process.env.HUB_URL);
-    const schluessel = process.env.KUNDENSEITE_SCHLUESSEL ?? "";
-    if (!ziel || !SCHLUESSEL.test(schluessel)) {
-        console.error("termine: not configured");
-        return antwort(503, { fehler: "nicht-eingerichtet" });
+/** One request of the page for the customer's appointments. */
+class Terminabruf {
+    #ziel;
+    #schluessel;
+
+    constructor({ HUB_URL: basis, KUNDENSEITE_SCHLUESSEL: schluessel = "" }) {
+        this.#ziel = this.#hubAdresse(basis);
+        this.#schluessel = schluessel;
     }
 
-    let daten;
-    try {
-        const res = await fetch(ziel, {
-            headers: { authorization: `Bearer ${schluessel}`, accept: "application/json" },
+    async antwort() {
+        if (!this.#ziel || !SCHLUESSEL.test(this.#schluessel)) {
+            console.error("termine: not configured");
+            return this.#json(503, { fehler: "nicht-eingerichtet" });
+        }
+        let res;
+        let daten;
+        try {
+            res = await this.#hubFragen();
+            daten = res.ok ? await this.#gelesen(res) : await res.body?.cancel();
+        } catch (error) {
+            return this.#gescheitert(error);
+        }
+        if (!res.ok) {
+            console.error(`termine: hub answered ${res.status}`);
+            return this.#json(502, { fehler: "hub" });
+        }
+        if (!Array.isArray(daten?.termine)) {
+            console.error("termine: hub answer has no list");
+            return this.#json(502, { fehler: "hub" });
+        }
+        return this.#json(200, this.#nurFelder(daten));
+    }
+
+    /** The hub endpoint: https only, plain http only on the loopback (tests). */
+    #hubAdresse(basis) {
+        let url;
+        try {
+            url = new URL(PFAD, basis || HUB_URL);
+        } catch {
+            return null;
+        }
+        const lokal = url.protocol === "http:" && url.hostname === "127.0.0.1";
+        if ((url.protocol !== "https:" && !lokal) || url.username || url.password) return null;
+        return url;
+    }
+
+    #hubFragen() {
+        return fetch(this.#ziel, {
+            headers: { authorization: `Bearer ${this.#schluessel}`, accept: "application/json" },
             redirect: "error",
             signal: AbortSignal.timeout(FRIST_MS),
         });
-        if (!res.ok) {
-            await res.body?.cancel();
-            console.error(`termine: hub answered ${res.status}`);
-            return antwort(502, { fehler: "hub" });
-        }
-        const text = await res.text();
-        daten = text.length <= ANTWORT_MAX ? JSON.parse(text) : null;
-    } catch (error) {
-        const frist = error?.name === "TimeoutError" || error?.name === "AbortError";
-        console.error(`termine: hub ${frist ? "timed out" : "failed"} (${fehlerName(error)})`);
-        return antwort(frist ? 504 : 502, { fehler: "hub" });
     }
 
-    if (!Array.isArray(daten?.termine)) {
-        console.error("termine: hub answer has no list");
-        return antwort(502, { fehler: "hub" });
+    async #gelesen(res) {
+        const text = await res.text();
+        return text.length <= ANTWORT_MAX ? JSON.parse(text) : null;
     }
-    return antwort(200, {
-        termine: daten.termine.flatMap(nurFelder).slice(0, HOECHSTENS),
-        referenz: typeof daten.referenz === "string" && REFERENZ.test(daten.referenz) ? daten.referenz : null,
-    });
+
+    #gescheitert(error) {
+        const frist = error?.name === "TimeoutError" || error?.name === "AbortError";
+        console.error(`termine: hub ${frist ? "timed out" : "failed"} (${this.#fehlerName(error)})`);
+        return this.#json(frist ? 504 : 502, { fehler: "hub" });
+    }
+
+    /** Only the class of an error, never its message: that may quote the request. */
+    #fehlerName(error) {
+        return typeof error?.name === "string" && /^[A-Za-z]{1,40}$/.test(error.name) ? error.name : "Error";
+    }
+
+    #nurFelder({ termine, referenz }) {
+        return {
+            termine: termine.flatMap((termin) => this.#termin(termin)).slice(0, HOECHSTENS),
+            referenz: typeof referenz === "string" && REFERENZ.test(referenz) ? referenz : null,
+        };
+    }
+
+    /** A new object with the three fields, or nothing when one is missing or odd. */
+    #termin(termin) {
+        if (typeof termin !== "object" || termin === null) return [];
+        const { beginn, ende, berater } = termin;
+        if (!this.#istZeitpunkt(beginn) || !this.#istZeitpunkt(ende)) return [];
+        if (typeof berater !== "string" || !berater.trim() || berater.length > BERATER_MAX) return [];
+        return [{ beginn, ende, berater }];
+    }
+
+    #istZeitpunkt(wert) {
+        return typeof wert === "string" && wert.length <= 40 && !Number.isNaN(Date.parse(wert));
+    }
+
+    #json(status, body) {
+        return new Response(JSON.stringify(body), { status, headers: KOPFZEILEN });
+    }
+}
+
+export default async function termine(request) {
+    if (request.method === "GET") return new Terminabruf(process.env).antwort();
+    return new Response(JSON.stringify({ fehler: "methode" }), { status: 405, headers: { ...KOPFZEILEN, allow: "GET" } });
 }
 
 // Netlify reads this statically. With its own path the function answers only
@@ -81,41 +144,3 @@ export const config = {
     region: "fra",
     rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };
-
-/** The hub endpoint: https only, plain http only on the loopback (tests). */
-function hubAdresse(basis) {
-    let url;
-    try {
-        url = new URL(PFAD, basis || HUB_URL);
-    } catch {
-        return null;
-    }
-    const lokal = url.protocol === "http:" && url.hostname === "127.0.0.1";
-    if ((url.protocol !== "https:" && !lokal) || url.username || url.password) return null;
-    return url;
-}
-
-/** A new object with the three fields, or nothing when one is missing or odd. */
-function nurFelder(termin) {
-    if (typeof termin !== "object" || termin === null) return [];
-    const { beginn, ende, berater } = termin;
-    if (!zeitpunkt(beginn) || !zeitpunkt(ende)) return [];
-    if (typeof berater !== "string" || !berater.trim() || berater.length > BERATER_MAX) return [];
-    return [{ beginn, ende, berater }];
-}
-
-function zeitpunkt(wert) {
-    return typeof wert === "string" && wert.length <= 40 && !Number.isNaN(Date.parse(wert));
-}
-
-/** Only the class of an error, never its message: that may quote the request. */
-function fehlerName(error) {
-    return typeof error?.name === "string" && /^[A-Za-z]{1,40}$/.test(error.name) ? error.name : "Error";
-}
-
-function antwort(status, body, headers = {}) {
-    return new Response(JSON.stringify(body), {
-        status,
-        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
-    });
-}

@@ -11,9 +11,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test, { after } from "node:test";
 
-import { PLATZHALTER } from "../auslieferung/bauen.mjs";
-import { OFFEN, UNKLAR, adresseAus, nachpruefen } from "../auslieferung/nachpruefen.mjs";
+import { PLATZHALTER } from "../auslieferung/bau/ausgabe.mjs";
+import { Nachpruefung, OFFEN, UNKLAR } from "../auslieferung/nachpruefen.mjs";
 import { FRIST, GEHEIM, GESCHUETZT_401, HTML, JSON_FEHLER, JSON_TERMINE, SZENARIEN, freierPort, ohneAntwort, produktion } from "./produktion.mjs";
+
+const nachpruefen = (optionen) => new Nachpruefung(optionen).laufen();
+const adresseAus = (cwd, env = {}) => new Nachpruefung({ cwd, env }).adresse;
 
 const TEMPLATE = fileURLToPath(new URL("../templates/kundenseite/", import.meta.url));
 const EXAMPLE = fileURLToPath(new URL("../../../example/", import.meta.url));

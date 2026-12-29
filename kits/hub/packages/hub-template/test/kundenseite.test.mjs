@@ -12,8 +12,15 @@ import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test, { after } from "node:test";
 
-import { AUSGABE_FUNCTIONS, AUSGABE_SITE, PLATZHALTER } from "../auslieferung/bauen.mjs";
-import { NAME_MAX, checkKunde, writeKundenseite } from "../kundenseite.mjs";
+import { AUSGABE_FUNCTIONS, AUSGABE_SITE, PLATZHALTER } from "../auslieferung/bau/ausgabe.mjs";
+import { Kundenseite } from "../kundenseite.mjs";
+import { Kunde, NAME_MAX } from "../src/kundenseite/kunde.mjs";
+
+const checkKunde = (raw) => ({ ...Kunde.aus(raw) });
+const writeKundenseite = async (target, raw) => {
+    const kunde = Kunde.aus(raw);
+    return { kunde: { ...kunde }, written: await new Kundenseite(kunde).writeTo(target) };
+};
 
 const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
 const EXAMPLE = fileURLToPath(new URL("../../../example/", import.meta.url));

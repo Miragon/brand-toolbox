@@ -19,9 +19,17 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test, { after } from "node:test";
 
-import { AUSGABE, AUSGABE_FUNCTIONS, AUSGABE_SITE, bauen } from "../auslieferung/bauen.mjs";
-import { writeKundenseite } from "../kundenseite.mjs";
+import { AUSGABE, AUSGABE_FUNCTIONS, AUSGABE_SITE } from "../auslieferung/bau/ausgabe.mjs";
+import { Bau } from "../auslieferung/bauen.mjs";
+import { Kundenseite } from "../kundenseite.mjs";
+import { Kunde } from "../src/kundenseite/kunde.mjs";
 import { DATEIEN, LISTE, PLUGIN, SKILL_NAME, STATUS_ZEILE, URL_DATEIEN, beispiele, verweise } from "./skill.mjs";
+
+const bauen = (optionen) => new Bau(optionen).laufen();
+const writeKundenseite = async (target, raw) => {
+    const kunde = Kunde.aus(raw);
+    return { kunde: { ...kunde }, written: await new Kundenseite(kunde).writeTo(target) };
+};
 
 const EXAMPLE = fileURLToPath(new URL("../../../example/", import.meta.url));
 const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
