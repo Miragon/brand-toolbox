@@ -26,6 +26,11 @@ A fifth piece sits beside the addon: **`bin/slide-ids.mjs`**, the `slide-ids`
 command, writes the `id:` that everything here addresses. Consumers wire
 `--stamp` into whatever starts their dev server and `--check` into CI.
 
+The setup files only read the environment and wire up `src/`, which holds the
+behaviour in classes. `profiles.mjs`, `stamp.mjs` and `identity.mjs` at the root are
+thin entries for other packages: decks import `profiles.mjs`. `state.ts` holds the
+one `SpeakerSelection` every part of the client shares.
+
 ## Where an id comes from
 
 `<chapter>/<title-slug>` was the first design and it was wrong. Two slides in a
@@ -37,7 +42,7 @@ slide they never chose. Renaming a title had the same effect from the other end.
 So the id is a random `s-xxxxxxxx` in the slide's frontmatter, written once by
 the `slide-ids` CLI (`bin/slide-ids.mjs`) and never again. It survives retitling, reordering,
 moving to another chapter and having anything inserted around it. The derived
-form still exists in `identity.mjs` as the fallback for the minutes between
+form still exists in `SlideIdAssigner` as the fallback for the minutes between
 writing a slide and stamping it, and `check:ids` is what stops that fallback
 from ever reaching `main`.
 
@@ -50,7 +55,7 @@ editor groups by that rather than by an id prefix.
 Nothing here may assume a particular folder layout. Two places used to:
 
 **The chapter label comes from the folder path, not the file name**
-(`chapterLabel` in `identity.mjs`). A deck is free to call every one of its files
+(`MarkdownFile.chapterIn`). A deck is free to call every one of its files
 `slides.md` and tell them apart by folder, and both developer trainings do
 exactly that. A basename would collapse such a deck into a single group of 500
 slides and turn "all off per chapter" into "all off". The first path segment is
@@ -70,7 +75,7 @@ speaker the day the line is deleted. The file on disk keeps its `hide: true`.
 number of ways to start one - the two developer trainings have a script per
 chapter, eight and nine of them - and a `predev` hook would have to be repeated
 in each and would be forgotten in one. `setup/vite-plugins.ts` calls
-`stampSlides` once per server start instead. It holds `.slidev-profiles/.stamp.lock`
+`Deck.stamp` once per server start instead. It holds `.slidev-profiles/.stamp.lock`
 while it writes, because those decks are meant to be run several at once and two
 servers starting together on an unstamped deck would both mint ids; the loser
 skips, which is safe because stamping is idempotent. It never throws: a

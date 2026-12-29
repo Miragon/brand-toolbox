@@ -13,17 +13,17 @@
  */
 import { useSlideContext } from '@slidev/client'
 import { computed } from 'vue'
-import { ensureLoaded, isHidden } from './state'
+import { selection } from './state'
 
 const { $renderContext, $frontmatter } = useSlideContext()
 
 // the standalone /overview/ page renders these without a GlobalTop above them
-ensureLoaded()
+selection.ensureLoaded()
 
 const id = computed(() => ($frontmatter as any)?.['data-profile-id'] as string | undefined)
 const show = computed(() =>
   (['overview', 'previewNext'].includes($renderContext.value))
-  && isHidden(id.value),
+  && selection.isHidden(id.value),
 )
 </script>
 

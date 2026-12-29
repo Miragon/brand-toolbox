@@ -6,13 +6,18 @@
   },
   "overrides": [
     {
-      "files": ["kits/slidev/packages/validator/**"],
+      "files": ["kits/slidev/packages/validator/**", "kits/slidev/packages/create-deck/**", "kits/slidev/packages/speaker-profiles/**"],
       "rules": {
         "max-classes-per-file": ["error", 1],
         "import/no-cycle": "error",
         "max-lines-per-function": ["error", { "max": 30, "skipBlankLines": true, "skipComments": true }],
         "max-params": ["error", 4]
       }
+    },
+    {
+      // A test of a whole scaffold run lists every file it expects: splitting it would hide what one run emits.
+      "files": ["kits/slidev/packages/create-deck/test/scaffold.test.mjs"],
+      "rules": { "max-lines-per-function": "off" }
     }
   ]
 }

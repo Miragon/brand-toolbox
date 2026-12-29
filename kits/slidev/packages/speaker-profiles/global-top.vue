@@ -17,35 +17,17 @@
  */
 import { useNav } from '@slidev/client'
 import { computed, onMounted, ref, watch } from 'vue'
-import {
-  dirty,
-  drift,
-  editable,
-  editorOpen,
-  hiddenCount,
-  hiddenIds,
-  initFromSlides,
-  isHidden,
-  isSlideOff,
-  ensureLoaded,
-  ready,
-  save,
-  saveError,
-  saveState,
-  slideChapter,
-  slideId,
-  slideTitle,
-  speaker,
-  toggle,
-} from './state'
+import { RouteSlide } from './src/route-slide'
+import { selection } from './state'
 
 const nav = useNav()
+const { dirty, editable, editorOpen, hiddenCount, ready, saveError, saveState, speaker } = selection
 
-initFromSlides(nav.slides.value)
-onMounted(ensureLoaded)
+selection.initFromSlides(nav.slides.value)
+onMounted(() => selection.ensureLoaded())
 
-const currentIds = computed(() => nav.slides.value.map(route => slideId(route)).filter(Boolean) as string[])
-const currentIsOff = computed(() => ready.value && !nav.isPrintMode.value && isSlideOff(nav.slides.value, nav.currentSlideNo.value))
+const currentIds = computed(() => nav.slides.value.map(route => new RouteSlide(route).id).filter(Boolean) as string[])
+const currentIsOff = computed(() => ready.value && !nav.isPrintMode.value && selection.isSlideOff(nav.slides.value, nav.currentSlideNo.value))
 
 /**
  * Editing means the play view with the controls on screen. The presenter window
@@ -67,17 +49,17 @@ watch([() => nav.currentSlideNo.value, ready], ([no, isReady]) => {
   // it on again. The red frame says what is off; `npm run dev` does the skipping.
   if (!isReady || editing.value || nav.isPrintMode.value)
     return
-  if (!isSlideOff(nav.slides.value, no))
+  if (!selection.isSlideOff(nav.slides.value, no))
     return
   const step = nav.navDirection.value >= 0 ? 1 : -1
   let target = no + step
-  while (target >= 1 && target <= nav.slides.value.length && isSlideOff(nav.slides.value, target))
+  while (target >= 1 && target <= nav.slides.value.length && selection.isSlideOff(nav.slides.value, target))
     target += step
   if (target >= 1 && target <= nav.slides.value.length)
     nav.go(target)
 }, { flush: 'post', immediate: true })
 
-const currentId = computed(() => slideId(nav.slides.value[nav.currentSlideNo.value - 1]))
+const currentId = computed(() => new RouteSlide(nav.slides.value[nav.currentSlideNo.value - 1]).id)
 const onCount = computed(() => nav.slides.value.length - hiddenCount.value)
 
 /**
@@ -92,28 +74,27 @@ const onCount = computed(() => nav.slides.value.length - hiddenCount.value)
 async function toggleCurrent() {
   if (!currentId.value)
     return
-  toggle(currentId.value)
-  await save(currentIds.value)
+  selection.toggle(currentId.value)
+  await selection.save(currentIds.value)
 }
 
 const chapters = computed(() => {
   const groups: { name: string, slides: { no: number, id: string, title: string, off: boolean }[] }[] = []
   for (const route of nav.slides.value) {
-    const id = slideId(route)
+    const { id, title, chapter: name } = new RouteSlide(route)
     if (!id)
       continue
-    const name = slideChapter(route)
     let group = groups.at(-1)
     if (!group || group.name !== name) {
       group = { name, slides: [] }
       groups.push(group)
     }
-    group.slides.push({ no: route.no, id, title: slideTitle(route), off: isHidden(id) })
+    group.slides.push({ no: route.no, id, title, off: selection.isHidden(id) })
   }
   return groups
 })
 
-const changes = computed(() => drift(currentIds.value))
+const changes = computed(() => selection.drift(currentIds.value))
 
 /**
  * The slides that appeared since this profile was last saved, by name.
@@ -125,16 +106,13 @@ const changes = computed(() => drift(currentIds.value))
 const addedSlides = computed(() => {
   const added = new Set(changes.value.added)
   return nav.slides.value
-    .filter(route => added.has(slideId(route) ?? ''))
-    .map(route => ({ no: route.no, title: slideTitle(route), chapter: slideChapter(route) }))
+    .map(route => ({ no: route.no, slide: new RouteSlide(route) }))
+    .filter(({ slide }) => added.has(slide.id ?? ''))
+    .map(({ no, slide }) => ({ no, title: slide.title, chapter: slide.chapter }))
 })
 
 function hideAllNew() {
-  const next = new Set(hiddenIds.value)
-  for (const id of changes.value.added)
-    next.add(id)
-  hiddenIds.value = next
-  dirty.value = true
+  selection.hideAll(changes.value.added)
 }
 
 /**
@@ -159,18 +137,8 @@ watch(showNotice, (visible) => {
 })
 
 function toggleChapter(name: string, off: boolean) {
-  const next = new Set(hiddenIds.value)
-  for (const group of chapters.value) {
-    if (group.name !== name)
-      continue
-    for (const slide of group.slides) {
-      if (off)
-        next.add(slide.id)
-      else
-        next.delete(slide.id)
-    }
-  }
-  hiddenIds.value = next
+  const slides = chapters.value.filter(group => group.name === name).flatMap(group => group.slides)
+  selection.switchAll(slides.map(slide => slide.id), { off })
 }
 
 function goTo(no: number) {
@@ -228,7 +196,7 @@ function goTo(no: number) {
           <span v-if="saveState === 'saving'" class="sp-note">saving…</span>
           <span v-else-if="saveState === 'saved'" class="sp-note sp-ok">saved</span>
           <span v-else-if="saveState === 'error'" class="sp-note sp-err">{{ saveError }}</span>
-          <button class="sp-btn sp-primary" @click="save(currentIds)">
+          <button class="sp-btn sp-primary" @click="selection.save(currentIds)">
             Save profile
           </button>
           <button class="sp-btn" @click="editorOpen = false">
@@ -271,7 +239,7 @@ function goTo(no: number) {
             class="sp-row"
             :class="{ 'sp-row-off': slide.off, 'sp-row-current': slide.no === nav.currentSlideNo.value }"
           >
-            <input type="checkbox" :checked="!slide.off" @change="toggle(slide.id)">
+            <input type="checkbox" :checked="!slide.off" @change="selection.toggle(slide.id)">
             <span class="sp-no" @click.prevent="goTo(slide.no)">{{ slide.no }}</span>
             <span class="sp-title">{{ slide.title }}</span>
           </label>

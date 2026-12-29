@@ -22,141 +22,38 @@
  * hash up in an index of the deck's markdown files. That keeps Slidev in charge
  * of splitting slides, which is the fragile part we do not want to re-implement.
  */
-import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { basename, extname, join, relative, sep } from 'node:path'
+import { DeckFolder } from './src/deck-folder.mjs'
+import { MarkdownFile } from './src/markdown-file.mjs'
+import { MarkdownText } from './src/markdown-text.mjs'
+import { SlideTitle } from './src/slide-title.mjs'
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', 'public', 'resources', '.slidev'])
-
-/**
- * Folder names that only say "slides live in here" and carry no meaning of
- * their own. Dropped from the front of a label so the useful part leads.
- */
-const CONTAINER_DIRS = new Set(['chapter', 'chapters', 'content', 'contents', 'slides', 'pages', 'src'])
-
-/**
- * The label a slide's file contributes to the editor's grouping.
- *
- * Deliberately NOT the file name. A deck is free to call every one of its files
- * `slides.md` and tell them apart by folder (both developer trainings do), and
- * a basename would then collapse the whole deck into one group. The folder path
- * is what actually says where a slide sits, at any nesting depth:
- *
- *   chapter/03-bpmn-foundations/03-bpmn-foundations.md -> 03-bpmn-foundations
- *   content/1-fundamentals/01-about-miragon/slides.md  -> 1-fundamentals/01-about-miragon
- *   slides.md                                          -> slides
- */
+/** The label a slide's file contributes to the editor's grouping. */
 export function chapterLabel(root, file) {
-  const segments = relative(root, file).split(sep)
-  const dirs = segments.slice(0, -1)
-  if (!dirs.length)
-    return basename(file, extname(file))
-  const trimmed = CONTAINER_DIRS.has(dirs[0]) ? dirs.slice(1) : dirs
-  return (trimmed.length ? trimmed : dirs).join('/')
+  return new MarkdownFile(file).chapterIn(root)
 }
 
 export function normalise(text) {
-  return text.split(/\r?\n/).join('\n')
+  return new MarkdownText(text).normalised
 }
 
 export function hashContent(text) {
-  return createHash('sha1').update(normalise(text)).digest('hex')
+  return new MarkdownText(text).hash
 }
 
 /** Every markdown file under the deck, absolute paths, in a stable order. */
 export function walkMarkdownFiles(root) {
-  const found = []
-  const walk = (dir) => {
-    let entries
-    try {
-      entries = readdirSync(dir)
-    }
-    catch {
-      return
-    }
-    for (const entry of entries.sort()) {
-      if (SKIP_DIRS.has(entry) || entry.startsWith('.'))
-        continue
-      const full = join(dir, entry)
-      let stat
-      try {
-        stat = statSync(full)
-      }
-      catch {
-        continue
-      }
-      if (stat.isDirectory())
-        walk(full)
-      else if (extname(entry) === '.md')
-        found.push(full)
-    }
-  }
-  walk(root)
-  return found
+  return new DeckFolder(root).markdownFiles.map(({ path }) => path)
 }
 
 /** Map sha1(file content) -> chapter label, for every markdown file under the deck. */
 export function indexMarkdownFiles(root) {
-  const index = new Map()
-  for (const file of walkMarkdownFiles(root)) {
-    try {
-      index.set(hashContent(readFileSync(file, 'utf-8')), chapterLabel(root, file))
-    }
-    catch {
-      // unreadable file, skip
-    }
-  }
-  return index
+  return new DeckFolder(root).chaptersByHash
 }
 
-const RE_HEADING = /^\s{0,3}#{1,6}\s+(.+?)\s*$/m
-
 export function titleOf(content, frontmatter) {
-  if (typeof frontmatter?.title === 'string' && frontmatter.title.trim())
-    return frontmatter.title.trim()
-  const heading = content.match(RE_HEADING)
-  if (heading)
-    return heading[1].replace(/\*\*/g, '').replace(/`/g, '').trim()
-  return ''
+  return SlideTitle.of(content, frontmatter).text
 }
 
 export function slugify(text) {
-  return text
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60) || 'untitled'
-}
-
-/**
- * Stateful id assigner for one load pass. `startFile` is called once per
- * markdown file (from `transformRawLines`), `next` once per slide of that file.
- */
-export function createIdAssigner(fileIndex) {
-  let fileSlug = 'unknown'
-  let counters = new Map()
-
-  return {
-    startFile(rawLines) {
-      fileSlug = fileIndex.get(hashContent(rawLines.join('\n'))) ?? 'unknown'
-      counters = new Map()
-    },
-    /**
-     * Which chapter file we are in. The id no longer says, so the editor's
-     * grouping asks here and the preparser hands the answer to the client.
-     */
-    file() {
-      return fileSlug
-    },
-    next(content, frontmatter) {
-      if (typeof frontmatter?.id === 'string' && frontmatter.id.trim())
-        return frontmatter.id.trim()
-      const slug = slugify(titleOf(content, frontmatter))
-      const n = (counters.get(slug) ?? 0) + 1
-      counters.set(slug, n)
-      return n === 1 ? `${fileSlug}/${slug}` : `${fileSlug}/${slug}~${n}`
-    },
-  }
+  return new SlideTitle(text).slug
 }
