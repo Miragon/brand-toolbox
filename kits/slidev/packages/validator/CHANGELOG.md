@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.13.0](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.12.2...slidev-validator-v0.13.0) (2026-12-29)
+
+
+### Features
+
+* **slidev-validator:** report resources a slide shows but the deck does not serve ([#486](https://github.com/Miragon/brand-toolbox/issues/486)) ([ff98360](https://github.com/Miragon/brand-toolbox/commit/ff98360cdb40b155a9795e22ffcde924379547a9))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 4 updates ([#500](https://github.com/Miragon/brand-toolbox/issues/500)) ([077966f](https://github.com/Miragon/brand-toolbox/commit/077966fb9a816b12647c4a973faf70c7d9989ccd))
+* **slidev-validator:** wait for every slide to be preloaded before measuring ([#489](https://github.com/Miragon/brand-toolbox/issues/489)) ([841d3f7](https://github.com/Miragon/brand-toolbox/commit/841d3f7bb50ea7957ee27f075d645505f91f0cde))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <4 to >=3.0.4
+
 ## [0.12.2](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.12.1...slidev-validator-v0.12.2) (2026-12-29)
 
 
