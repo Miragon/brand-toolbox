@@ -1,7 +1,8 @@
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { matchesAny } from '../../glob.mjs'
-import { inDeckDir, repoRoot, toRel } from '../../helpers.mjs'
+import { SourceFile } from '../../source-file.mjs'
+import { lineOf } from '../../text.mjs'
+import { SourceRule } from '../source-rule.mjs'
 
 /**
  * Every `var(--miragon-*)` must resolve to a token that theme.css actually defines.
@@ -28,7 +29,7 @@ import { inDeckDir, repoRoot, toRel } from '../../helpers.mjs'
 /** Where a token may be DEFINED. theme.css is the single token file by design. */
 const DEFINITION_FILES = ['packages/toolkit/styles/theme.css']
 
-/** Where a token may be USED (`deck/` stands for the deck's folder, see `inDeckDir`). */
+/** Where a token may be USED (`deck/` stands for the deck's folder, see `Deck.glob`). */
 const USAGE_GLOBS = [
   'packages/toolkit/**/*.vue',
   'packages/toolkit/**/*.css',
@@ -40,9 +41,6 @@ const USAGE_GLOBS = [
 const DEFINITION = /^\s*(--miragon-[a-z0-9-]+)\s*:/gm
 /** A literal, closed reference. `[^)]*` keeps `var(--x, fallback)` in scope. */
 const USAGE = /var\(\s*(--miragon-[a-z0-9-]+)\s*[),]/g
-
-/** 1-based line number of a character offset. */
-const lineOf = (src, index) => src.slice(0, index).split('\n').length
 
 /** Pure core (fixture-free, testable): the token names a stylesheet defines. */
 export function definedTokens(css) {
@@ -68,70 +66,34 @@ export function undefinedUsages(src, defined) {
 /** Directory names never worth walking. */
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.slidev', 'coverage'])
 
-/** The literal path prefix of a glob, i.e. everything before its first wildcard. */
-function globRoot(glob) {
-  const out = []
-  for (const seg of glob.split('/')) {
-    if (seg.includes('*') || seg.includes('?')) break
-    out.push(seg)
+export class BrandTokenDefined extends SourceRule {
+  constructor() {
+    super({
+      id: 'brand-token-defined',
+      title: 'every brand token reference resolves',
+      message: 'var(--miragon-*) must point at a token theme.css defines',
+      meta: { category: 'required', default: 'error' },
+    })
   }
-  return out.join('/')
-}
 
-/** Absolute paths of every file matching USAGE_GLOBS. */
-function usageFiles() {
-  const usageGlobs = USAGE_GLOBS.map(inDeckDir)
-  const files = new Set()
-  const walk = (dir) => {
-    if (!existsSync(dir)) return
-    for (const name of readdirSync(dir)) {
-      if (SKIP_DIRS.has(name)) continue
-      const p = join(dir, name)
-      let st
-      try {
-        st = statSync(p)
-      } catch {
-        continue
-      }
-      if (st.isDirectory()) walk(p)
-      else if (matchesAny(toRel(p), usageGlobs)) files.add(p)
-    }
-  }
-  for (const r of new Set(usageGlobs.map(globRoot))) walk(join(repoRoot(), r))
-  return [...files].sort()
-}
-
-export const brandTokenDefined = {
-  id: 'brand-token-defined',
-  type: 'source',
-  title: 'every brand token reference resolves',
-  message: 'var(--miragon-*) must point at a token theme.css defines',
-  meta: { category: 'required', default: 'error' },
-  check() {
-    const root = repoRoot()
-    const themeFiles = DEFINITION_FILES.map((f) => join(root, f)).filter((f) => existsSync(f))
+  findViolations({ deck }) {
+    const themeFiles = DEFINITION_FILES.map((file) => join(deck.root, file)).filter((file) => existsSync(file))
     if (!themeFiles.length) {
       // A scaffolded deck consumes the toolkit from node_modules and vendors no
       // theme.css. Nothing to check is NOT a pass, so report it as such.
       return { skipped: 'no bundled theme.css in this repo (the toolkit ships it from node_modules)' }
     }
-
-    const defined = new Set()
-    for (const f of themeFiles) {
-      for (const t of definedTokens(readFileSync(f, 'utf8'))) defined.add(t)
-    }
-
-    const offenders = []
-    for (const abs of usageFiles()) {
-      const src = readFileSync(abs, 'utf8')
-      for (const u of undefinedUsages(src, defined)) {
-        offenders.push({
-          file: toRel(abs),
-          line: u.line,
-          message: `${u.token} is never defined in packages/toolkit/styles/theme.css. CSS drops the declaration silently and the element inherits instead, so this renders wrong on exactly the slides that use it. Define the token, or point the reference at an existing one.`,
-        })
-      }
-    }
-    return offenders
-  },
+    const defined = new Set(themeFiles.flatMap((file) => [...definedTokens(readFileSync(file, 'utf8'))]))
+    return deck
+      .filesMatching(USAGE_GLOBS, { skipDirs: SKIP_DIRS })
+      .map((path) => SourceFile.load(deck, path))
+      .flatMap((file) =>
+        undefinedUsages(file.text, defined).map(({ token, line }) =>
+          file.violation(
+            `${token} is never defined in packages/toolkit/styles/theme.css. CSS drops the declaration silently and the element inherits instead, so this renders wrong on exactly the slides that use it. Define the token, or point the reference at an existing one.`,
+            line,
+          ),
+        ),
+      )
+  }
 }

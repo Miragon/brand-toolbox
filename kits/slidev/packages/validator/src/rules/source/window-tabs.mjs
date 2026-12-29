@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { parseSync } from '@slidev/parser'
-import { toRel } from '../../helpers.mjs'
+import { SourceRule } from '../source-rule.mjs'
 
 /**
  * The `window` layout takes every per-tab setting from one `tabs:` list. Vue drops
@@ -36,24 +34,19 @@ export function scanWindowSlide(frontmatter = {}) {
   return frontmatter.tabs.flatMap(scanTab)
 }
 
-export const windowTabs = {
-  id: 'window-tabs',
-  type: 'source',
-  title: 'window slides configure their tabs in `tabs:`',
-  message: 'A window slide takes label, icon, caption and lang per tab from `tabs:`',
-  meta: { category: 'required', default: 'error' },
-  check({ sourceFiles = [] } = {}) {
-    const offenders = []
-    for (const file of sourceFiles) {
-      const rel = toRel(file)
-      const parsed = parseSync(readFileSync(file, 'utf8'), file)
-      for (const slide of parsed.slides) {
-        if (slide.frontmatter?.src) continue
-        for (const reason of scanWindowSlide(slide.frontmatter)) {
-          offenders.push({ file: rel, line: (slide.start ?? 0) + 1, message: reason })
-        }
-      }
-    }
-    return offenders
-  },
+export class WindowTabs extends SourceRule {
+  constructor() {
+    super({
+      id: 'window-tabs',
+      title: 'window slides configure their tabs in `tabs:`',
+      message: 'A window slide takes label, icon, caption and lang per tab from `tabs:`',
+      meta: { category: 'required', default: 'error' },
+    })
+  }
+
+  findViolations({ slideFiles }) {
+    return slideFiles.flatMap((file) =>
+      file.slides.flatMap(({ frontmatter, line }) => scanWindowSlide(frontmatter).map((reason) => file.violation(reason, line))),
+    )
+  }
 }

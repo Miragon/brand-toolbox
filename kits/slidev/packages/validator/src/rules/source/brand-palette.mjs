@@ -1,8 +1,9 @@
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { inDeckDir, repoRoot, toRel } from '../../helpers.mjs'
 import { matchesAny } from '../../glob.mjs'
+import { SourceFile } from '../../source-file.mjs'
+import { blank } from '../../text.mjs'
+import { SourceRule } from '../source-rule.mjs'
 
 /**
  * Every colour literal must be a Miragon palette value.
@@ -33,9 +34,6 @@ import { matchesAny } from '../../glob.mjs'
  */
 
 const BRAND = JSON.parse(readFileSync(fileURLToPath(new URL('./brand-palette.json', import.meta.url)), 'utf8'))
-
-/** Directory names never worth walking. */
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.slidev', '.vite', 'coverage'])
 
 /**
  * Which comment syntaxes a file actually has. `//` is a comment in TS/JS and in
@@ -76,7 +74,7 @@ function commentRe(ext) {
 export function blankComments(source, ext) {
   const re = commentRe(ext)
   if (!re) return source
-  return source.replace(re, (m) => m.replace(/[^\n]/g, ' '))
+  return blank(source, re)
 }
 
 /** The extension of a path, lowercased, including the dot ('' if none). */
@@ -288,43 +286,6 @@ export function findOffPaletteColors(source, relPath) {
   return found.sort((a, b) => a.line - b.line || a.column - b.column)
 }
 
-/** The literal path prefix of a glob, i.e. everything before its first wildcard. */
-function globRoot(glob) {
-  const out = []
-  for (const seg of glob.split('/')) {
-    if (seg.includes('*') || seg.includes('?')) break
-    out.push(seg)
-  }
-  return out.join('/')
-}
-
-/** Every file under the configured `scan.include` globs, minus `scan.exclude`. */
-export function scanFiles() {
-  const include = BRAND.scan.include.map(inDeckDir)
-  const exclude = (BRAND.scan.exclude ?? []).map(inDeckDir)
-  const files = new Set()
-  const walk = (dir) => {
-    if (!existsSync(dir)) return
-    for (const name of readdirSync(dir)) {
-      if (SKIP_DIRS.has(name)) continue
-      const p = join(dir, name)
-      let st
-      try {
-        st = statSync(p)
-      } catch {
-        continue
-      }
-      if (st.isDirectory()) walk(p)
-      else {
-        const rel = toRel(p)
-        if (matchesAny(rel, include) && !matchesAny(rel, exclude)) files.add(p)
-      }
-    }
-  }
-  for (const root of new Set(include.map(globRoot))) walk(join(repoRoot(), root))
-  return [...files].sort()
-}
-
 /** A short, readable window of the offending line (Excalidraw SVGs are one huge line). */
 function excerpt(line, column) {
   const from = Math.max(0, column - 40)
@@ -332,31 +293,28 @@ function excerpt(line, column) {
   return `${from > 0 ? '…' : ''}${line.slice(from, to).trim()}${to < line.length ? '…' : ''}`
 }
 
-export const brandPalette = {
-  id: 'brand-palette',
-  type: 'source',
-  title: 'colours come from the Miragon palette',
-  message: 'Colour literals must be Miragon palette values',
-  meta: { category: 'required', default: 'error' },
-  check() {
-    const files = scanFiles()
+function describe({ value, nearest, line, column }, file) {
+  const hint = nearest ? ` (nearest allowed: ${nearest.hex} ${nearest.name})` : ''
+  return `${value} is not a Miragon palette colour${hint}. Use a brand token or derive the shade with color-mix(); the palette is src/rules/source/brand-palette.json.  →  ${excerpt(file.lines[line - 1] ?? '', column)}`
+}
+
+export class BrandPalette extends SourceRule {
+  constructor() {
+    super({
+      id: 'brand-palette',
+      title: 'colours come from the Miragon palette',
+      message: 'Colour literals must be Miragon palette values',
+      meta: { category: 'required', default: 'error' },
+    })
+  }
+
+  findViolations({ deck }) {
+    const files = deck.filesMatching(BRAND.scan.include, { except: BRAND.scan.exclude })
     if (!files.length) {
       return { skipped: 'nothing in scope (no vendored toolkit sources and no committed Excalidraw diagrams)' }
     }
-    const offenders = []
-    for (const file of files) {
-      const rel = toRel(file)
-      const src = readFileSync(file, 'utf8')
-      const byLine = src.split('\n')
-      for (const v of findOffPaletteColors(src, rel)) {
-        const near = v.nearest ? ` (nearest allowed: ${v.nearest.hex} ${v.nearest.name})` : ''
-        offenders.push({
-          file: rel,
-          line: v.line,
-          message: `${v.value} is not a Miragon palette colour${near}. Use a brand token or derive the shade with color-mix(); the palette is src/rules/source/brand-palette.json.  →  ${excerpt(byLine[v.line - 1] ?? '', v.column)}`,
-        })
-      }
-    }
-    return offenders
-  },
+    return files
+      .map((path) => SourceFile.load(deck, path))
+      .flatMap((file) => findOffPaletteColors(file.text, file.relPath).map((color) => file.violation(describe(color, file), color.line)))
+  }
 }

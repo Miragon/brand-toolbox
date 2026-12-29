@@ -9,19 +9,13 @@
 
 import { RuleResult } from './rule-result.mjs'
 
-/**
- * Run the source rules that are active (or referenced by an exception) and classify
- * them. `context` carries the pre-resolved file lists (`sourceFiles`,
- * `excalidrawFiles`) and the model lint results (`bpmnFindings`, `dmnFindings`), so
- * the async work (Slidev's loader, bpmnlint, dmnlint) happens ONCE up front and each
- * rule's sync `check()` just consumes the resolved set.
- */
-export function runSourceRules(rules, config, context = {}) {
+/** Run the source rules that are active (or referenced by an exception) on the deck's sources and classify them. */
+export function runSourceRules(rules, config, sources) {
   return rules.map((rule) => {
     if (!config.needs(rule.id)) return RuleResult.off(rule)
     let outcome
     try {
-      outcome = rule.check(context)
+      outcome = rule.check(sources)
     } catch (err) {
       outcome = [{ file: undefined, message: `rule threw: ${err.message}` }]
     }

@@ -1,7 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { parseSync } from '@slidev/parser'
 import MarkdownIt from 'markdown-it'
-import { toRel } from '../../helpers.mjs'
+import { SourceRule } from '../source-rule.mjs'
 
 /**
  * Keep bullet lists to one level. Split the slide instead of sub-bullets.
@@ -31,25 +29,22 @@ export function countNestedLists(content) {
   return nested
 }
 
-export const noNestedBullets = {
-  id: 'no-nested-bullets',
-  type: 'source',
-  title: 'no nested bullets',
-  message: 'Bullet lists must stay at one level',
-  meta: { category: 'recommended', default: 'warn' },
-  check({ sourceFiles = [] } = {}) {
-    const offenders = []
-    for (const file of sourceFiles) {
-      const rel = toRel(file)
-      const parsed = parseSync(readFileSync(file, 'utf8'), file)
-      for (const s of parsed.slides) {
-        if (s.frontmatter?.src) continue // import stub — the body lives in the imported file
-        const n = countNestedLists(s.content)
-        if (n > 0) {
-          offenders.push({ file: rel, line: (s.start ?? 0) + 1, message: `${n} nested list(s). Keep to one level; split the slide instead of sub-bullets.` })
-        }
-      }
-    }
-    return offenders
-  },
+export class NoNestedBullets extends SourceRule {
+  constructor() {
+    super({
+      id: 'no-nested-bullets',
+      title: 'no nested bullets',
+      message: 'Bullet lists must stay at one level',
+      meta: { category: 'recommended', default: 'warn' },
+    })
+  }
+
+  findViolations({ slideFiles }) {
+    return slideFiles.flatMap((file) =>
+      file.slides
+        .map(({ content, line }) => ({ line, nested: countNestedLists(content) }))
+        .filter(({ nested }) => nested > 0)
+        .map(({ line, nested }) => file.violation(`${nested} nested list(s). Keep to one level; split the slide instead of sub-bullets.`, line)),
+    )
+  }
 }

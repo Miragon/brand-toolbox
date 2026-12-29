@@ -9,11 +9,10 @@
  */
 
 import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { repoRoot } from './helpers.mjs'
+import { Deck } from './deck.mjs'
+import { Toolkit } from './toolkit.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -23,21 +22,9 @@ export function selfInfo() {
   return { version: pkg.version, toolkitRange: pkg.peerDependencies?.['@miragon/slidev-toolkit'] ?? '*' }
 }
 
-/** The installed toolkit version resolved from the deck root, or null. */
+/** The version of the toolkit the deck uses, or null. */
 export function resolvedToolkitVersion() {
-  try {
-    const from = pathToFileURL(join(repoRoot(), 'package.json'))
-    const p = createRequire(from).resolve('@miragon/slidev-toolkit/package.json')
-    return JSON.parse(readFileSync(p, 'utf8')).version
-  } catch {
-    // In the monorepo the workspace symlink may not be resolvable from a bare cwd;
-    // fall back to the in-repo source.
-    try {
-      return JSON.parse(readFileSync(join(repoRoot(), 'packages', 'toolkit', 'package.json'), 'utf8')).version
-    } catch {
-      return null
-    }
-  }
+  return new Toolkit(Deck.current()).version
 }
 
 function parseVer(v) {

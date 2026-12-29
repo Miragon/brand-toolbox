@@ -45,3 +45,10 @@ export function matchesAny(relPath, globs) {
   const p = String(relPath).split('\\').join('/')
   return globs.some((g) => globToRegExp(g).test(p))
 }
+
+/** The literal path prefix of a glob, i.e. everything before its first wildcard. */
+export function globRoot(glob) {
+  const segments = glob.split('/')
+  const wildcard = segments.findIndex((segment) => /[*?]/.test(segment))
+  return (wildcard === -1 ? segments : segments.slice(0, wildcard)).join('/')
+}

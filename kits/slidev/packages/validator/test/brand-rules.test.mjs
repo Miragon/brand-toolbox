@@ -13,9 +13,9 @@ import assert from 'node:assert/strict'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { findOffPaletteColors, blankComments, parseHex, parseRgbFn, toHex, allowedFor, brandPalette } from '../src/rules/source/brand-palette.mjs'
-import { checkLogoSvg, normalizeFill, brandLogoAsset } from '../src/rules/source/brand-logo-asset.mjs'
-import { definedTokens, undefinedUsages, brandTokenDefined } from '../src/rules/source/brand-token-defined.mjs'
+import { findOffPaletteColors, blankComments, parseHex, parseRgbFn, toHex, allowedFor } from '../src/rules/source/brand-palette.mjs'
+import { checkLogoSvg, normalizeFill } from '../src/rules/source/brand-logo-asset.mjs'
+import { definedTokens, undefinedUsages } from '../src/rules/source/brand-token-defined.mjs'
 import { ruleById } from '../src/rules/index.mjs'
 import required from '../src/presets/required.mjs'
 import recommended from '../src/presets/recommended.mjs'
@@ -211,7 +211,7 @@ test('palette: rgb() parses both the comma and the space/slash notation', () => 
 
 test('palette: the repo itself is clean', async () => {
   await withRoot(REPO_ROOT, () => {
-    const out = brandPalette.check()
+    const out = ruleById('brand-palette').check()
     assert.ok(Array.isArray(out), `rule was skipped: ${out.skipped}`)
     assert.deepEqual(out.map((o) => `${o.file}:${o.line} ${o.message}`), [])
   })
@@ -258,7 +258,7 @@ test('logo: a stripped fill is caught, and so is a missing viewBox', () => {
 
 test('logo: the repo\'s bundled assets are the official vectors', async () => {
   await withRoot(REPO_ROOT, () => {
-    const out = brandLogoAsset.check()
+    const out = ruleById('brand-logo-asset').check()
     assert.ok(Array.isArray(out), `rule was skipped: ${out.skipped}`)
     assert.deepEqual(out.map((o) => `${o.file}:${o.line} ${o.message}`), [])
   })
@@ -266,7 +266,7 @@ test('logo: the repo\'s bundled assets are the official vectors', async () => {
 
 test('logo: a repo that vendors no assets is reported as not-applicable, never as a pass', async () => {
   await withRoot(join(TEST_DIR, 'fixtures', 'nested-deck'), () => {
-    assert.match(brandLogoAsset.check().skipped, /no bundled logo assets/)
+    assert.match(ruleById('brand-logo-asset').check().skipped, /no bundled logo assets/)
   })
 })
 
@@ -312,7 +312,7 @@ test('token: definitions are read from :root, not from usages', () => {
 
 test('token: every reference in the repo resolves', async () => {
   await withRoot(REPO_ROOT, () => {
-    const out = brandTokenDefined.check()
+    const out = ruleById('brand-token-defined').check()
     assert.ok(Array.isArray(out), `rule was skipped: ${out.skipped}`)
     assert.deepEqual(out.map((o) => `${o.file}:${o.line} ${o.token ?? o.message.split(' ')[0]}`), [])
   })
@@ -320,6 +320,6 @@ test('token: every reference in the repo resolves', async () => {
 
 test('token: a repo that vendors no theme.css is reported as not-applicable, never as a pass', async () => {
   await withRoot(join(TEST_DIR, 'fixtures', 'nested-deck'), () => {
-    assert.match(brandTokenDefined.check().skipped, /no bundled theme\.css/)
+    assert.match(ruleById('brand-token-defined').check().skipped, /no bundled theme\.css/)
   })
 })

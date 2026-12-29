@@ -19,8 +19,7 @@ import { loadConfig, ConfigError } from '../src/config.mjs'
 import { runRenderedRules, summarize } from '../src/engine.mjs'
 import { RuleResult } from '../src/rule-result.mjs'
 import { renderedRules, ruleById, knownRuleIds } from '../src/rules/index.mjs'
-import { slideSourceFiles, excalidrawSvgFiles, toRel } from '../src/helpers.mjs'
-import { sanctionedLayout } from '../src/rules/source/sanctioned-layout.mjs'
+import { Deck } from '../src/deck.mjs'
 import recommended from '../src/presets/recommended.mjs'
 import required from '../src/presets/required.mjs'
 import { satisfies } from '../src/versions.mjs'
@@ -41,6 +40,12 @@ async function withRoot(root, fn) {
     if (prev === undefined) delete process.env.SLIDEV_VALIDATOR_ROOT
     else process.env.SLIDEV_VALIDATOR_ROOT = prev
   }
+}
+
+/** Files of the current deck, repo-relative and sorted. */
+async function relativePaths(filesOf) {
+  const deck = Deck.current()
+  return (await filesOf(deck)).map((file) => deck.relative(file)).sort()
 }
 
 /** Write a temp config file and load it (explicit path — no deck needed). */
@@ -232,7 +237,7 @@ test('rendered rules are skipped (not applicable) when the run did not happen', 
 
 test('flat reference deck resolves to the entry + one file per chapter (unchanged)', async () => {
   await withRoot(REPO_ROOT, async () => {
-    const rel = (await slideSourceFiles()).map(toRel).sort()
+    const rel = await relativePaths((deck) => deck.slideFiles())
     assert.deepEqual(rel, [
       'deck/chapter/01-intro/01-intro.md',
       'deck/chapter/02-slidev/02-slidev.md',
@@ -246,7 +251,7 @@ test('flat reference deck resolves to the entry + one file per chapter (unchange
 
 test('nested deck (content/<topic>/<chapter>, no deck/chapter/) scans EVERY source file, following src: to any depth', async () => {
   await withRoot(NESTED_DECK, async () => {
-    const rel = (await slideSourceFiles()).map(toRel).sort()
+    const rel = await relativePaths((deck) => deck.slideFiles())
     // The old flat discovery returned only ['deck/slides.md'] here — a false green.
     assert.deepEqual(rel, [
       'deck/content/topic-a/01-intro/parts/extra.md', // proves arbitrary-depth src: nesting
@@ -261,7 +266,7 @@ test('nested deck (content/<topic>/<chapter>, no deck/chapter/) scans EVERY sour
 
 test('excalidraw discovery finds diagrams under nested resources/ folders', async () => {
   await withRoot(NESTED_DECK, async () => {
-    const rel = excalidrawSvgFiles().map(toRel).sort()
+    const rel = await relativePaths((deck) => deck.excalidrawFiles())
     assert.deepEqual(rel, [
       'deck/content/topic-a/01-intro/resources/diagram-a.excalidraw.svg',
       'deck/content/topic-b/01-overview/resources/diagram-b.excalidraw.svg',
@@ -273,7 +278,7 @@ test('excalidraw discovery finds diagrams under nested resources/ folders', asyn
 
 test('sanctioned-layout accepts deck-local deck/layouts/*.vue, still rejects unknown', async () => {
   await withRoot(DECK_LOCAL_LAYOUT, async () => {
-    const offenders = sanctionedLayout.check({ sourceFiles: [join(DECK_LOCAL_LAYOUT, 'deck', 'slides.md')] })
+    const offenders = ruleById('sanctioned-layout').check({ sourceFiles: [join(DECK_LOCAL_LAYOUT, 'deck', 'slides.md')] })
     // `default` (builtin) and `reference-repo` (deck-local) pass; only `bar` is flagged
     assert.equal(offenders.length, 1)
     assert.match(offenders[0].message, /layout: bar is not a sanctioned archetype/)
