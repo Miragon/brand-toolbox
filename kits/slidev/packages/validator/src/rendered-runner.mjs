@@ -15,7 +15,8 @@ import { describeChange, measureLayout } from './rules/rendered/window-size-inde
 import { ensureSameStyles } from './same-styles.mjs'
 import { slideFileMap } from './slide-files.mjs'
 import { startSlidevServer } from './slidev-server.mjs'
-import { trackRequests, waitForNoRequests, waitForSettledSlide } from './settle.mjs'
+import { trackRequests, waitForSettledSlide } from './settle.mjs'
+import { warmUp } from './warm-up.mjs'
 
 /** Resolve true when the URL answers, false on timeout. */
 async function waitForServer(url, timeoutMs) {
@@ -80,39 +81,23 @@ async function retryAfterReload(page, step) {
   }
 }
 
-/** Slidev mounts every slide this long after the deck opens. */
-const PRELOAD_ALL_AFTER_MS = 3000
-
-/** How long Vite may take to compile every slide of a large deck on a cold cache. */
-const WARM_UP_TIMEOUT_MS = 180_000
-
-/**
- * Let the deck load every slide before the first one is measured. Vite compiles
- * them all now, and a dependency it finds late reloads the page here instead of
- * under a slide being measured.
- */
-async function warmUp(page) {
-  await page.waitForTimeout(PRELOAD_ALL_AFTER_MS + 500)
-  await waitForNoRequests(page, { quietMs: 1000, deadline: Date.now() + WARM_UP_TIMEOUT_MS })
-}
-
 /** Open the deck in a new browser window of the given size and let it load. */
-async function openDeck(browser, url, viewport) {
+async function openDeck(browser, url, viewport, log) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', baseURL: url })
   const page = await context.newPage()
   trackRequests(page)
-  await loadDeck(page)
+  await loadDeck(page, log)
   return page
 }
 
 /** Load the deck from its first slide, also to replace what the page holds. */
-async function loadDeck(page) {
+async function loadDeck(page, log) {
   await page.goto('/1').catch((err) => {
     if (!RELOADED.test(err.message)) throw err
   })
   await retryAfterReload(page, async () => {
     await waitForSlidev(page)
-    await warmUp(page)
+    await warmUp(page, { log })
   })
 }
 
@@ -138,10 +123,10 @@ export async function measureDeck({ port, pages, compareWindows = true, log = ()
   const stop = await ensureServer(url, port, log)
   const browser = await chromium.launch({ headless: true })
   try {
-    const page = await openDeck(browser, url, VALIDATOR_WINDOW)
+    const page = await openDeck(browser, url, VALIDATOR_WINDOW, log)
     // The same deck in a presentation-sized window, for `window-size-independent`.
-    const presentationPage = compareWindows ? await openDeck(browser, url, PRESENTATION_WINDOW) : null
-    if (presentationPage && !(await ensureSameStyles(page, presentationPage, loadDeck))) {
+    const presentationPage = compareWindows ? await openDeck(browser, url, PRESENTATION_WINDOW, log) : null
+    if (presentationPage && !(await ensureSameStyles(page, presentationPage, (deckPage) => loadDeck(deckPage, log)))) {
       log('The two windows still hold different stylesheets after several reloads: window-size-independent may report differences that are none.')
     }
 
