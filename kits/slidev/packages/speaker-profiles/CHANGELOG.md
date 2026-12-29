@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/Miragon/brand-toolbox/compare/slidev-speaker-profiles-v0.4.0...slidev-speaker-profiles-v0.4.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 9 updates ([#473](https://github.com/Miragon/brand-toolbox/issues/473)) ([afd6917](https://github.com/Miragon/brand-toolbox/commit/afd691741e1eef6f61a636db69ac19a7f32c38d1))
+
 ## [0.4.0](https://github.com/Miragon/brand-toolbox/compare/slidev-speaker-profiles-v0.3.7...slidev-speaker-profiles-v0.4.0) (2026-12-23)
 
 

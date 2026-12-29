@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.2](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.12.1...slidev-validator-v0.12.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 9 updates ([#473](https://github.com/Miragon/brand-toolbox/issues/473)) ([afd6917](https://github.com/Miragon/brand-toolbox/commit/afd691741e1eef6f61a636db69ac19a7f32c38d1))
+* **slidev-validator:** hold endless animations at their start while measuring ([#480](https://github.com/Miragon/brand-toolbox/issues/480)) ([b73f7aa](https://github.com/Miragon/brand-toolbox/commit/b73f7aaba2be7f86dd240ff35afd53c4b62162b2))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @miragon/slidev-toolkit bumped from >=2.0.0 <4 to >=3.0.3
+
 ## [0.12.1](https://github.com/Miragon/brand-toolbox/compare/slidev-validator-v0.12.0...slidev-validator-v0.12.1) (2026-12-23)
 
 

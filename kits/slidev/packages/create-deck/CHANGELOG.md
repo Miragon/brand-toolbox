@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.4](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v2.0.3...create-slidev-deck-v2.0.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **create-slidev-deck:** skip node_modules when copying a local skeleton ([#476](https://github.com/Miragon/brand-toolbox/issues/476)) ([281d33c](https://github.com/Miragon/brand-toolbox/commit/281d33caf2807170712b9ba2799113c6e0a4a39d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @miragon/slidev-speaker-profiles bumped from 0.4.0 to 0.4.1
+    * @miragon/slidev-toolkit bumped from 3.0.2 to 3.0.3
+    * @miragon/slidev-validator bumped from 0.12.1 to 0.12.2
+
 ## [2.0.3](https://github.com/Miragon/brand-toolbox/compare/create-slidev-deck-v2.0.2...create-slidev-deck-v2.0.3) (2026-12-25)
 
 
