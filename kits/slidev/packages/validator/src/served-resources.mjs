@@ -18,23 +18,34 @@ export class ServedResources {
   static async of(deck) {
     const configPath = VITE_CONFIGS.map((name) => join(deck.dir, name)).find((path) => existsSync(path))
     if (!configPath) return ServedResources.unknown(`the deck has no Vite config with the plugin ${PLUGIN}`)
-    const configName = deck.relative(configPath)
+    const configFile = deck.relative(configPath)
+    let step = 'load the Vite config'
     try {
       const plugin = await loadPlugin(configPath)
-      if (!plugin) return ServedResources.unknown(`${configName} has no plugin ${PLUGIN}`)
-      return new ServedResources([...writtenBy(plugin, deck), ...publicResources(deck)])
+      if (!plugin) return ServedResources.unknown(`${configFile} has no plugin ${PLUGIN}`)
+      step = `run the plugin ${PLUGIN}`
+      return new ServedResources([...(await writtenBy(plugin, deck)), ...publicResources(deck)])
     } catch (err) {
-      return ServedResources.unknown(`cannot run the plugin ${PLUGIN} of ${configName}: ${err.message.split('\n')[0]}`)
+      const reason = String(err?.message ?? err).split('\n')[0]
+      return new ServedResources([], { failure: { file: configFile, message: `cannot ${step}: ${reason}` } })
     }
   }
 
+  /** The deck does not say which resources it serves. */
   static unknown(reason) {
-    return new ServedResources([], reason)
+    return new ServedResources([], { unknownBecause: reason })
   }
 
-  constructor(paths, unknownBecause = null) {
+  /**
+   * @param {string[]} paths
+   * @param {object} [unresolved]
+   * @param {string} [unresolved.unknownBecause]  why the deck does not say what it serves
+   * @param {{ file: string, message: string }} [unresolved.failure]  what broke in the config that would say it
+   */
+  constructor(paths, { unknownBecause = null, failure = null } = {}) {
     this.#paths = new Set(paths)
     this.unknownBecause = unknownBecause
+    this.failure = failure
   }
 
   /** Compares names, not files, so a wrong upper or lower case also counts as missing on macOS. */
@@ -44,15 +55,16 @@ export class ServedResources {
 }
 
 async function loadPlugin(configPath) {
-  const { default: config } = await import(pathToFileURL(configPath).href)
+  const { default: exported } = await import(pathToFileURL(configPath).href)
+  const config = await (typeof exported === 'function' ? exported({ command: 'build', mode: 'production' }) : exported)
   return [config?.plugins].flat(Infinity).find((plugin) => plugin?.name === PLUGIN)
 }
 
-function writtenBy(plugin, deck) {
+async function writtenBy(plugin, deck) {
   const outDir = mkdtempSync(join(tmpdir(), 'slidev-validator-resources-'))
   try {
-    plugin.configResolved({ root: deck.dir, build: { outDir } })
-    plugin.writeBundle()
+    await plugin.configResolved({ root: deck.dir, build: { outDir } })
+    await plugin.writeBundle()
     return urlsBelow(outDir)
   } finally {
     rmSync(outDir, { recursive: true })

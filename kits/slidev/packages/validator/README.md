@@ -40,8 +40,8 @@ To adopt it in an existing deck, see [MIGRATION.md](../../MIGRATION.md).
 }
 ```
 
-It declares a peer dependency on `@miragon/slidev-toolkit` (`>=1.15.0 <2`) — the
-theme whose layouts and brand invariants the rules enforce.
+It declares a peer dependency on `@miragon/slidev-toolkit` (the range is in
+[`package.json`](package.json)) — the theme whose layouts and brand invariants the rules enforce.
 
 ## CLI
 
@@ -120,8 +120,8 @@ exceptions all fail loudly with a clear config error.
 - **Deliberately disabled** — `off`, or suppressed by a live exception (listed with
   where + why).
 - **Not run** — not applicable (rendered rules without `--rendered`; the built
-  Excalidraw check without a prior `npm run build`; `missing-resource` without the
-  resource plugin).
+  Excalidraw check without a prior `npm run build`; `missing-resource` in a deck
+  without the resource plugin).
 
 The header records the validator version, the resolved toolkit version, and the
 config, so a report — and a CI log — is self-describing.
@@ -185,8 +185,10 @@ uncaptioned tabs and stay green.
 serve, with file and line: the build never asks for a missing file, so a renamed image
 otherwise shows up as an empty slide. Which paths exist comes from the plugin
 `miragon-chapter-resources` in the deck's own Vite config, plus `public/resources/`; a deck
-without that plugin gets the rule reported as not run. Names are compared exactly, so a
-wrong upper or lower case is found on macOS too. Code samples, speaker notes, globs,
+without a Vite config or without that plugin gets the rule reported as not run. When the
+config cannot be loaded or the plugin throws, that is a finding on the config file, at the
+severity the deck configured, so the check never goes quiet. Names are compared exactly,
+so a wrong upper or lower case is found on macOS too. Code samples, speaker notes, globs,
 placeholders (`:chapter`, `<chapter>`, `${name}`), URLs and paths without a file extension
 are ignored; a file name with a space or a bracket is only checked in quotes. Other root
 paths (`/logo.svg`) are not checked, because the theme and every addon can serve files from

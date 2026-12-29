@@ -111,7 +111,37 @@ test('a deck that does not tell which resources it serves is reported as not app
   assert.match(await reasonWith({}), /has no Vite config/)
   assert.match(await reasonWith({ 'deck/vite.config.ts': 'export default { plugins: [{ name: "other" }] }' }), /deck\/vite\.config\.ts has no plugin miragon-chapter-resources/)
   assert.match(await reasonWith({ 'deck/vite.config.mjs': 'export default ({ mode }) => ({ mode })' }), /has no plugin/)
-  assert.match(await reasonWith({ 'deck/vite.config.ts': 'import "not-installed"\nexport default {}' }), /cannot run the plugin .*not-installed/)
+})
+
+const pluginThat = (writeBundle) => `export default { plugins: [{ name: 'miragon-chapter-resources', configResolved() {}, ${writeBundle} }] }`
+
+/** The one finding of a deck with this Vite config, after checking that it follows the configured severity. */
+async function failureWith(viteConfig) {
+  const files = { 'deck/slides.md': '# Deck\n', 'deck/vite.config.ts': viteConfig }
+  const asWarning = await check(files)
+  assert.equal(asWarning.status, 'warn')
+  const asError = await check(files, { 'missing-resource': 'error' })
+  assert.equal(asError.status, 'error')
+  for (const findings of [asWarning.warns, asError.errors]) assert.deepEqual(findings.map(({ file }) => file), ['deck/vite.config.ts'])
+  return asError.errors[0].message
+}
+
+test('a Vite config that cannot be loaded is a finding with the reason, never skipped', async () => {
+  assert.match(await failureWith('import "not-installed"\nexport default {}'), /^cannot load the Vite config: .*not-installed.* No \/resources\/ path of the deck was checked\.$/)
+  assert.match(await failureWith('enum Mode { Dev }\nexport default {}'), /^cannot load the Vite config: /)
+  assert.match(await failureWith('export default () => { throw "no mode" }'), /^cannot load the Vite config: no mode\./)
+})
+
+test('a plugin that throws or rejects is a finding with the reason, never skipped', async () => {
+  assert.match(await failureWith(pluginThat('writeBundle() { throw new Error("disk full") }')), /^cannot run the plugin miragon-chapter-resources: disk full\./)
+  assert.match(await failureWith(pluginThat('async writeBundle() { throw new Error("disk full") }')), /^cannot run the plugin miragon-chapter-resources: disk full\./)
+})
+
+test('a Vite config that is a function is resolved like in the build', async () => {
+  const asFunction = VITE_CONFIG.replace('export default {', 'export default () => ({').replace(/\}\s*$/, '})\n')
+  const result = await check({ 'deck/vite.config.ts': asFunction, 'deck/slides.md': '![](/resources/01-intro/idea.png)\n' })
+  assert.equal(result.warns.length, 1)
+  assert.match(result.warns[0].message, /idea\.png does not exist/)
 })
 
 test('a deck that switches the rule off does not run its Vite config', async () => {

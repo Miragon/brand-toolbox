@@ -51,7 +51,10 @@ export class MissingResource extends SourceRule {
   }
 
   findViolations({ slideFiles, servedResources }) {
-    if (servedResources.unknownBecause) return { skipped: servedResources.unknownBecause }
+    const { unknownBecause, failure } = servedResources
+    if (unknownBecause) return { skipped: unknownBecause }
+    // Skipping here would keep a deck green that relies on the rule.
+    if (failure) return [{ file: failure.file, message: `${failure.message}. No /resources/ path of the deck was checked.` }]
     return slideFiles.flatMap((file) =>
       findResourcePaths(file.text)
         .filter(({ path }) => !servedResources.has(path))
