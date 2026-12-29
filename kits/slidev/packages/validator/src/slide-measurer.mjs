@@ -29,9 +29,9 @@ export class SlideMeasurer {
   #safeAreas = loadSafeAreaConfig()
 
   static async open(browser, url, { compareWindows, log }) {
-    const validatorWindow = await DeckWindow.open(browser, url, VALIDATOR_WINDOW)
+    const validatorWindow = await DeckWindow.open(browser, url, VALIDATOR_WINDOW, { log })
     if (!compareWindows) return new SlideMeasurer(validatorWindow, null)
-    const presentationWindow = await DeckWindow.open(browser, url, PRESENTATION_WINDOW)
+    const presentationWindow = await DeckWindow.open(browser, url, PRESENTATION_WINDOW, { log })
     if (!(await ensureSameStyles(validatorWindow, presentationWindow, (window) => window.load()))) {
       log('The two windows still hold different stylesheets after several reloads: window-size-independent may report differences that are none.')
     }

@@ -5,27 +5,34 @@ const RELOADED = /Execution context was destroyed|reading 'nav'|__slidev__|navig
 
 const MAX_ATTEMPTS = 3
 
-/** Slidev mounts every slide this long after the deck opens. */
-const PRELOAD_ALL_AFTER_MS = 3000
-
-/** How long Vite may take to compile every slide of a large deck on a cold cache. */
+/** The longest a cold Vite cache may take to compile every slide of a large deck. */
 const WARM_UP_TIMEOUT_MS = 180_000
+
+/** Slidev marks the first slides as soon as it shows them, so a deck without a mark by then has none. */
+const FIRST_MARK_TIMEOUT_MS = 30_000
+
+/** Slidev preloads every slide this long after the deck opens. */
+const PRELOAD_ALL_AFTER_MS = 3000
 
 /** The deck, open in a browser window of its own. */
 export class DeckWindow {
   #page
+  #log
+  #timeouts
 
-  static async open(browser, url, size) {
+  static async open(browser, url, size, options) {
     const context = await browser.newContext({ viewport: size, reducedMotion: 'reduce', baseURL: url })
     const page = await context.newPage()
     trackRequests(page)
-    const window = new DeckWindow(page, size)
+    const window = new DeckWindow(page, size, options)
     await window.load()
     return window
   }
 
-  constructor(page, { width, height }) {
+  constructor(page, { width, height }, { log = () => {}, warmUpTimeoutMs = WARM_UP_TIMEOUT_MS, firstMarkTimeoutMs = FIRST_MARK_TIMEOUT_MS } = {}) {
     this.#page = page
+    this.#log = log
+    this.#timeouts = { warmUpTimeoutMs, firstMarkTimeoutMs }
     this.name = `${width}x${height}`
   }
 
@@ -77,11 +84,45 @@ export class DeckWindow {
   /**
    * Let the deck load every slide before the first one is measured. Vite compiles
    * them all now, and a dependency it finds late reloads the page here instead of
-   * under a slide being measured.
+   * under a slide being measured. A window opened before that also keeps the
+   * stylesheet UnoCSS had generated so far.
    */
   async #warmUp() {
+    const { warmUpTimeoutMs } = this.#timeouts
+    const deadline = Date.now() + warmUpTimeoutMs
+    const loaded = (await this.#waitForPreload(deadline)) && (await waitForNoRequests(this.#page, { quietMs: 1000, deadline }))
+    if (!loaded) {
+      throw new Error(`The deck was still loading its slides after ${warmUpTimeoutMs / 1000} s in the ${this.name} window, so nothing was measured. Run the check again, with less load on the machine.`)
+    }
+  }
+
+  /** Resolve true once Slidev has started to load every slide, or false at the deadline. */
+  async #waitForPreload(deadline) {
+    if (await this.#marksPreloadedSlides()) {
+      return this.#holds(() => window.__slidev__.nav.slides.every(({ meta }) => meta.preload === false || meta.__preloaded), deadline - Date.now())
+    }
+    this.#log('This Slidev version does not say which slides it has preloaded: the warm-up waits a fixed time instead, and on a slow machine slides may be measured half-loaded.')
     await this.#page.waitForTimeout(PRELOAD_ALL_AFTER_MS + 500)
-    await waitForNoRequests(this.#page, { quietMs: 1000, deadline: Date.now() + WARM_UP_TIMEOUT_MS })
+    return true
+  }
+
+  /** `__preloaded` is internal to Slidev, so a version may come without it. */
+  #marksPreloadedSlides() {
+    return this.#holds(() => {
+      const { slides } = window.__slidev__.nav
+      return slides.some(({ meta }) => meta.__preloaded) || slides.every(({ meta }) => meta.preload === false)
+    }, this.#timeouts.firstMarkTimeoutMs)
+  }
+
+  /** Whether the condition comes true in the page within the time. */
+  async #holds(condition, timeoutMs) {
+    try {
+      await this.#page.waitForFunction(condition, null, { timeout: Math.max(1, timeoutMs) })
+      return true
+    } catch (err) {
+      if (err.name === 'TimeoutError') return false
+      throw err
+    }
   }
 
   /**
