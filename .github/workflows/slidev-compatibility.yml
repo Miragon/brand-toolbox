@@ -38,7 +38,8 @@ jobs:
           done
           CREATE_DECK_SKELETON="$PWD" node kits/slidev/packages/create-deck/bin/index.mjs "$RUNNER_TEMP/sample-deck"
           cd "$RUNNER_TEMP/sample-deck"
-          npm install --no-save "$RUNNER_TEMP"/packages/*.tgz @slidev/cli@latest
+          install_latest_slidev() { npm install --no-save "$RUNNER_TEMP"/packages/*.tgz @slidev/cli@latest "$@"; }
+          install_latest_slidev || install_latest_slidev --min-release-age=8
           npx slidev --version
 
       - name: Build the deck
