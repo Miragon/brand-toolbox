@@ -31,7 +31,6 @@ updates:
       include: scope
     labels:
       - dependencies
-      - npm
     cooldown:
       default-days: 7
       semver-major-days: 14
@@ -72,7 +71,6 @@ updates:
       include: scope
     labels:
       - dependencies
-      - github-actions
     cooldown:
       default-days: 7
     groups:
