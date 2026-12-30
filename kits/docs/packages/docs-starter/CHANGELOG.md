@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v3.0.0...docs-starter-v3.0.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm group with 9 updates ([#473](https://github.com/Miragon/brand-toolbox/issues/473)) ([afd6917](https://github.com/Miragon/brand-toolbox/commit/afd691741e1eef6f61a636db69ac19a7f32c38d1))
+
 ## [3.0.0](https://github.com/Miragon/brand-toolbox/compare/docs-starter-v2.3.0...docs-starter-v3.0.0) (2026-12-23)
 
 
